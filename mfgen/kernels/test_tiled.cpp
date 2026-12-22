@@ -11,6 +11,7 @@
 // as higher GFLOP/s). This is a DEVELOPMENT sanity check on whatever machine it
 // runs on, not a paper measurement: paper numbers come from bench/ on Shakti.
 #include "tiled.hpp"
+#include "fixed.hpp"
 #include "apply_1d.hpp"
 #include "evenodd_rect.hpp"
 #include <algorithm>
@@ -47,7 +48,16 @@ WRAP(k_m4_q4k2, contract_tiled2<4, 4, 2>)
 static void k_eo4_q2k2(const double* S, const double* u, double* v, int q, int d, int s) { contract_eo_tiled<4, 2, 2, false>(S, u, v, q, d, s); }
 static void k_eo4_q1k4(const double* S, const double* u, double* v, int q, int d, int s) { contract_eo_tiled<4, 1, 4, false>(S, u, v, q, d, s); }
 static void k_eo4d_q2k2(const double* S, const double* u, double* v, int q, int d, int s) { contract_eo_tiled<4, 2, 2, true>(S, u, v, q, d, s); }
+static void k_fx4_q2k4(const double* S, const double* u, double* v, int q, int d, int s) { fx_any<4, 2, 4>(S, u, v, q, d, s, 1); }
+static void k_fx4_q4k2(const double* S, const double* u, double* v, int q, int d, int s) { fx_any<4, 4, 2>(S, u, v, q, d, s, 1); }
+static void k_eofx4_q2k2(const double* S, const double* u, double* v, int q, int d, int s) { eo_any<4, 2, 2, false>(S, u, v, q, d, s, 1); }
+static void k_eofx4_q1k4(const double* S, const double* u, double* v, int q, int d, int s) { eo_any<4, 1, 4, false>(S, u, v, q, d, s, 1); }
+static void k_eofx4d_q2k2(const double* S, const double* u, double* v, int q, int d, int s) { eo_any<4, 2, 2, true>(S, u, v, q, d, s, 1); }
 #if defined(__AVX512F__)
+static void k_fx8_q4k4(const double* S, const double* u, double* v, int q, int d, int s) { fx_any<8, 4, 4>(S, u, v, q, d, s, 1); }
+static void k_eofx8_q2k4(const double* S, const double* u, double* v, int q, int d, int s) { eo_any<8, 2, 4, false>(S, u, v, q, d, s, 1); }
+static void k_eofx8_q4k2(const double* S, const double* u, double* v, int q, int d, int s) { eo_any<8, 4, 2, false>(S, u, v, q, d, s, 1); }
+static void k_eofx8d_q2k4(const double* S, const double* u, double* v, int q, int d, int s) { eo_any<8, 2, 4, true>(S, u, v, q, d, s, 1); }
 WRAP(k_m8_q4k4, contract_tiled2<8, 4, 4>)
 static void k_eo8_q2k4(const double* S, const double* u, double* v, int q, int d, int s) { contract_eo_tiled<8, 2, 4, false>(S, u, v, q, d, s); }
 static void k_eo8d_q2k4(const double* S, const double* u, double* v, int q, int d, int s) { contract_eo_tiled<8, 2, 4, true>(S, u, v, q, d, s); }
@@ -62,9 +72,13 @@ static std::vector<K> kernels() {
       {"t4_q2k4", 4, k_t4_q2k4},   {"t4_q4k2", 4, k_t4_q4k2},     {"t4_q4k3", 4, k_t4_q4k3},
       {"m4_q2k4", 4, k_m4_q2k4},   {"m4_q4k2", 4, k_m4_q4k2},
       {"eo4_q2k2", 4, k_eo4_q2k2}, {"eo4_q1k4", 4, k_eo4_q1k4},   {"eo4d_q2k2", 4, k_eo4d_q2k2, true},
+      {"fx4_q2k4", 4, k_fx4_q2k4}, {"fx4_q4k2", 4, k_fx4_q4k2},
+      {"eofx4_q2k2", 4, k_eofx4_q2k2}, {"eofx4_q1k4", 4, k_eofx4_q1k4}, {"eofx4d_q2k2", 4, k_eofx4d_q2k2, true},
 #if defined(__AVX512F__)
       {"t8_q4k4_reg", 8, k_t8_q4k4r}, {"t8_q4k4_mem", 8, k_t8_q4k4m}, {"t8_q4k6_reg", 8, k_t8_q4k6r},
       {"m8_q4k4", 8, k_m8_q4k4},   {"eo8_q2k4", 8, k_eo8_q2k4},   {"eo8d_q2k4", 8, k_eo8d_q2k4, true},
+      {"fx8_q4k4", 8, k_fx8_q4k4}, {"eofx8_q2k4", 8, k_eofx8_q2k4}, {"eofx8_q4k2", 8, k_eofx8_q4k2},
+      {"eofx8d_q2k4", 8, k_eofx8d_q2k4, true},
 #endif
   };
   return ks;
@@ -120,6 +134,28 @@ static int test_strided(std::mt19937_64& rng) {
       contract_mid<4, 4, 2>(S.data(), u, v, nq, nd, no, ni); chk("mid<4,4,2>", S);
       contract_mid_eo<4, 2, 2, false>(S.data(), u, v, nq, nd, no, ni); chk("eo<4,2,2>", S);
       contract_mid_eo<4, 2, 2, true>(A.data(), u, v, nq, nd, no, ni); chk("eo_deriv<4,2,2>", A);
+      fx_any<4, 2, 4>(S.data(), u, v, nq, nd, no, ni); chk("fx<4,2,4>", S);
+      eo_any<4, 2, 2, false>(S.data(), u, v, nq, nd, no, ni); chk("eofx<4,2,2>", S);
+      eo_any<4, 1, 4, false>(S.data(), u, v, nq, nd, no, ni); chk("eofx<4,1,4>", S);
+      eo_any<4, 2, 2, true>(A.data(), u, v, nq, nd, no, ni); chk("eofx_deriv<4,2,2>", A);
+      // transposed shapes (integration direction: rows = nd, contract = nq)
+      {
+        std::vector<double> St((size_t)nd * nq), At((size_t)nd * nq);
+        for (int a = 0; a < nd; ++a) for (int c = 0; c < nq; ++c) { St[a * nq + c] = S[c * nd + a]; At[a * nq + c] = A[c * nd + a]; }
+        size_t nu2 = (size_t)no * nq * ni * 4, nv2 = (size_t)no * nd * ni * 4;
+        double* u2 = aalloc(nu2); double* v2 = aalloc(nv2); double* r2 = aalloc(nv2);
+        for (size_t j = 0; j < nu2; ++j) u2[j] = dist(rng);
+        auto chk2 = [&](const char* nm, const std::vector<double>& M) {
+          contract_mid_ref<4>(M.data(), u2, r2, nd, nq, no, ni);
+          double e = 0, n = 0;
+          for (size_t j = 0; j < nv2; ++j) { e = std::max(e, std::abs(v2[j] - r2[j])); n = std::max(n, std::abs(r2[j])); }
+          if (e > 1e-13 * std::max(1.0, n)) { printf("FAIL strided-T %s p=%d err=%.3e\n", nm, p, e); ++fails; }
+        };
+        fx_any<4, 2, 4>(St.data(), u2, v2, nd, nq, no, ni); chk2("fxT", St);
+        eo_any<4, 2, 2, false>(St.data(), u2, v2, nd, nq, no, ni); chk2("eofxT", St);
+        eo_any<4, 2, 2, true>(At.data(), u2, v2, nd, nq, no, ni); chk2("eofxT_deriv", At);
+        free(u2); free(v2); free(r2);
+      }
       free(u); free(v); free(r);
     }
   }

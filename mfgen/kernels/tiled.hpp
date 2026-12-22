@@ -42,6 +42,9 @@ namespace mfg {
 
 enum Bcast { BCAST_REG = 0, BCAST_MEM = 1 };
 
+// strided contraction entry point: (S, u, v, n_rows_out, n_contract, n_out, n_in)
+using MidFn = void (*)(const double*, const double*, double*, int, int, int, int);
+
 // ---------------------------------------------------------------- ISA traits
 template <int W> struct Vec;
 

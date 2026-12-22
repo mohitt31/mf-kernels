@@ -59,6 +59,10 @@ fi
 $CXX $FLAGS512 $INC mfgen/kernels/test_tiled.cpp -o build_shakti/test_tiled_$MFG_CC
 taskset -c 0 build_shakti/test_tiled_$MFG_CC --reps 31 --csv "$OUT/tiled.csv"
 
+# 3b) Claim C1 at kernel level: within-element contiguous-axis contraction, broadcast-load vs forced permute
+$CXX $FLAGS512 -Imfgen/kernels mfgen/kernels/within_bench.cpp -o build_shakti/within_$MFG_CC
+taskset -c 0 build_shakti/within_$MFG_CC --reps 31 --csv "$OUT/within.csv"
+
 # 4) full BP1/BP3 operator, every rep as a row (section 6.6 schema)
 $CXX $FLAGS512 $INC mfgen/bench/bench_op.cpp -o build_shakti/bench_op_$MFG_CC
 taskset -c 0 build_shakti/bench_op_$MFG_CC --target 2000000 --reps 31 --csv "$OUT/bench_op.csv"

@@ -55,3 +55,33 @@ MFK_AUDIT void audit_t8_q4k6_reg(const double* S, const double* u, double* v, in
 MFK_AUDIT void audit_t8_q8k2_reg(const double* S, const double* u, double* v, int q, int d, int s)
 { contract_tiled<8, 8, 2, BCAST_REG>(S, u, v, q, d, s); }
 #endif
+
+// ---- compile-time-specialised kernels (fixed.hpp), BP shape p = 8: NQ = 10, ND = 9 ----
+#include "fixed.hpp"
+#if defined(__AVX2__) && defined(__FMA__)
+MFK_AUDIT void audit_fx4_p8(const double* S, const double* u, double* v, int no, int ni)
+{ contract_fx<4, 10, 9, 2, 4>(S, u, v, no, ni); }
+MFK_AUDIT void audit_eofx4_p8(const double* S, const double* u, double* v, int no, int ni)
+{ contract_eo_fx<4, 10, 9, 2, 2, false>(S, u, v, no, ni); }
+MFK_AUDIT void audit_fx4_p4(const double* S, const double* u, double* v, int no, int ni)
+{ contract_fx<4, 6, 5, 2, 4>(S, u, v, no, ni); }
+MFK_AUDIT void audit_eofx4_p4(const double* S, const double* u, double* v, int no, int ni)
+{ contract_eo_fx<4, 6, 5, 2, 2, false>(S, u, v, no, ni); }
+#endif
+#if defined(__AVX512F__)
+MFK_AUDIT void audit_fx8_p8(const double* S, const double* u, double* v, int no, int ni)
+{ contract_fx<8, 10, 9, 4, 4>(S, u, v, no, ni); }
+MFK_AUDIT void audit_eofx8_p8(const double* S, const double* u, double* v, int no, int ni)
+{ contract_eo_fx<8, 10, 9, 4, 2, false>(S, u, v, no, ni); }
+#endif
+
+// ---- within-element contiguous-axis contraction (within.hpp), p = 6: NQ = 8, ND = 7 ----
+#include "within.hpp"
+#if defined(__AVX2__) && defined(__FMA__)
+MFK_AUDIT void audit_wx4_bcast_p6(const double* ST, const double* u, double* v, int n) { passx_within<4, 8, 7, 4, X_BCAST>(ST, u, v, n); }
+MFK_AUDIT void audit_wx4_perm_p6(const double* ST, const double* u, double* v, int n)  { passx_within<4, 8, 7, 4, X_PERM>(ST, u, v, n); }
+#endif
+#if defined(__AVX512F__)
+MFK_AUDIT void audit_wx8_bcast_p6(const double* ST, const double* u, double* v, int n) { passx_within<8, 8, 7, 4, X_BCAST>(ST, u, v, n); }
+MFK_AUDIT void audit_wx8_perm_p6(const double* ST, const double* u, double* v, int n)  { passx_within<8, 8, 7, 4, X_PERM>(ST, u, v, n); }
+#endif

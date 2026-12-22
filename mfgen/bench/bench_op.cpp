@@ -34,6 +34,7 @@
 #include "aligned_buffer.hpp"
 #include "tiled.hpp"
 #include "operator_fused.hpp"
+#include "fixed.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -127,6 +128,10 @@ int main(int argc, char** argv){
     {"fused_t4q2k4", nullptr, nullptr, M_t4,  M_t4},     // transpose-free, direct tiled
     {"fused_t4q4k2", nullptr, nullptr, M_t4b, M_t4b},
     {"fused_eo4",    nullptr, nullptr, M_eo4v, M_eo4d},  // transpose-free, tiled even-odd
+    {"fx_t4q2k4",    nullptr, nullptr, mfg::fx_any<4,2,4>, mfg::fx_any<4,2,4>},                 // + compile-time shapes
+    {"fx_t4q4k2",    nullptr, nullptr, mfg::fx_any<4,4,2>, mfg::fx_any<4,4,2>},
+    {"fx_eo4q2k2",   nullptr, nullptr, mfg::eo_any<4,2,2,false>, mfg::eo_any<4,2,2,true>},
+    {"fx_eo4q1k4",   nullptr, nullptr, mfg::eo_any<4,1,4,false>, mfg::eo_any<4,1,4,true>},
   };
   if(strcmp(var_sel,"all")){
     std::vector<Variant> keep; keep.push_back(variants[0]);           // naive kept as correctness reference
@@ -236,9 +241,11 @@ int main(int argc, char** argv){
         if(f){
           const char* vn=variants[vi].name;
           const char* eo=(!strcmp(vn,"evenodd")||strstr(vn,"eo"))?"eo_all":"direct";
+          // fx_* : compile-time specialised strided kernels (fixed.hpp)
           const char* tile=!strncmp(vn,"t4_",3)? vn+3 : (!strcmp(vn,"blocked")?"q2k1":
-                           (!strcmp(vn,"fused_eo4")?"q2k2": (!strncmp(vn,"fused_t4",8)? vn+8 : "q1k1")));
-          const char* layout=strncmp(vn,"fused",5)? "cross_element_transposed" : "cross_element_strided";
+                           (!strcmp(vn,"fused_eo4")?"q2k2": (!strncmp(vn,"fused_t4",8)? vn+8 :
+                           (!strncmp(vn,"fx_t4",5)? vn+5 : (!strncmp(vn,"fx_eo4",6)? vn+6 : "q1k1")))));
+          const char* layout=(strncmp(vn,"fused",5) && strncmp(vn,"fx_",3))? "cross_element_transposed" : "cross_element_strided";
           // NOTE: ts is sorted; rows carry every rep (order irrelevant for bootstrap)
           for(int r=0;r<(int)ts.size();++r)
             fprintf(f,"%ld,%s,%s,%s,%s,%s,avx2,%s,\"%s\",%s,%s,%s,%s,%d,%d,%s,affine,%ld,%ld,1,1,%s,%d,%.6e,%.6e,%.4f,%.3e\n",
