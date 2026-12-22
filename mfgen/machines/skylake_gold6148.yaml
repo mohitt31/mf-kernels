@@ -38,6 +38,7 @@ caches:
   L1d_bytes: 32768
   L2_bytes: 1048576
   L3_bytes_per_core: 1441792     # 27.5 MB / 20 cores
+  L1_L2_bytes_per_cycle: 32      # assumed sustained (64 B/c peak); measure in P1 (likwid / L2 microbench)
 measured:   # fill from P1 microbench + STREAM; keep null until measured
   f_scalar_hz: null
   f_avx2_hz: null

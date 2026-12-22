@@ -63,6 +63,13 @@ taskset -c 0 build_shakti/test_tiled_$MFG_CC --reps 31 --csv "$OUT/tiled.csv"
 $CXX $FLAGS512 -Imfgen/kernels mfgen/kernels/within_bench.cpp -o build_shakti/within_$MFG_CC
 taskset -c 0 build_shakti/within_$MFG_CC --reps 31 --csv "$OUT/within.csv"
 
+# 3c) Claim C1 end to end: BP1 operator in CROSS vs WITHIN layout (p=1..8 and the p=9..15 extension).
+#     Compare with the frozen model-v1 predictions (results/frozen_pred_skylake_v1.txt, sha256 recorded).
+$CXX $FLAGS512 -Imfgen/kernels mfgen/kernels/layout_bench.cpp -o build_shakti/layout_$MFG_CC
+taskset -c 0 build_shakti/layout_$MFG_CC --reps 31 --csv "$OUT/layout.csv"
+$CXX $FLAGS512 -DMFG_LAYOUT_EXT -Imfgen/kernels mfgen/kernels/layout_bench.cpp -o build_shakti/layout_ext_$MFG_CC
+taskset -c 0 build_shakti/layout_ext_$MFG_CC --reps 15 --csv "$OUT/layout_ext.csv"
+
 # 4) full BP1/BP3 operator, every rep as a row (section 6.6 schema)
 $CXX $FLAGS512 $INC mfgen/bench/bench_op.cpp -o build_shakti/bench_op_$MFG_CC
 taskset -c 0 build_shakti/bench_op_$MFG_CC --target 2000000 --reps 31 --csv "$OUT/bench_op.csv"

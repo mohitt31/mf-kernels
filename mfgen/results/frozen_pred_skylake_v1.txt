@@ -1,0 +1,38 @@
+model v1, machine = skylake_gold6148 (cycles from YAML only; ratios are clock-free)
+
+1) even-odd / direct speedup, strided middle pass (best fair config each):
+   p          1      2      3      4      5      6      7      8
+   W=4     1.00   0.92   1.04   0.85   0.92   0.89   0.96   0.83
+   W=8     1.15   1.18   1.31   1.35   1.18   1.31   1.29   1.20
+
+2) within-element pass x, BCAST time / PERM time  (<1 = PERM slower):
+   W=4 k2    0.91   0.93   0.95   0.92   0.93   0.94   0.95   0.93
+   W=4 k4    0.86   0.89   0.92   0.88   0.89   0.90   0.94   0.92
+   W=8 k2    0.91   0.93   0.95   0.96   0.96   0.97   0.97   0.95
+   W=8 k4    0.86   0.89   0.91   0.92   0.93   0.94   0.69   0.67
+
+3) BP1 mass operator, FLOP/cycle per core (best config per layout):
+   W=4 cross           6.46   8.47   9.54  10.12   9.22   9.77   9.41   9.98
+   W=4 within_bcast    3.96   6.54   5.61   6.47   8.88  11.16   8.70   8.98
+   W=4 within_perm     3.83   6.36   5.46   6.30   8.62  10.86   8.51   8.78
+   W=4 predicted winner        C      C      C      C      C      W      C      C
+   W=4 cross: share of time in L2 term     0%    0%    0%    0%   15%   13%   52%   49%
+   W=8 cross          12.92  16.95  19.09  14.53  11.25  11.32  12.38  13.37
+   W=8 within_bcast    3.96   6.54   9.36  11.00  14.90  18.16  12.59  13.40
+   W=8 within_perm     3.83   6.36   9.08  10.74  14.54  17.76  11.77  11.91
+   W=8 predicted winner        C      C      C      C      W      W      W      W
+   W=8 cross: share of time in L2 term     0%    0%    0%   28%   64%   71%   68%   66%
+
+4) sensitivity: predicted BP1 winner vs the one unmeasured input (L1<->L2 B/cycle):
+   bw=  16 W=4    C  C  C  C  W  W  W  W
+   bw=  16 W=8    C  C  C  C  W  W  W  W
+   bw=  24 W=4    C  C  C  C  W  W  W  W
+   bw=  24 W=8    C  C  C  C  W  W  W  W
+   bw=  32 W=4    C  C  C  C  C  W  C  C
+   bw=  32 W=8    C  C  C  C  W  W  W  W
+   bw=  48 W=4    C  C  C  C  C  W  C  C
+   bw=  48 W=8    C  C  C  C  W  W  C  C
+   bw=  64 W=4    C  C  C  C  C  W  C  C
+   bw=  64 W=8    C  C  C  C  C  W  C  C
+   bw= inf W=4    C  C  C  C  C  C  C  C
+   bw= inf W=8    C  C  C  C  C  C  C  C

@@ -13,13 +13,15 @@ This folder is the start of `mf-gen`, the model-guided sum-factorization generat
 | `kernels/tiled.hpp` (part 2) | `contract_mid<W,QB,KB>`: strided "middle-index" contraction that covers all three passes **without memory transposes** (old 1D kernels = special case `n_in = 1`). `contract_mid_eo<W,QB,KB,DERIV>`: tiled even-odd (values and derivatives, odd/even n_q and n_d) with `2*QB*KB` chains, for the fair equal-ILP comparison. NEON `Vec<2>` traits. |
 | `kernels/fixed.hpp` | Compile-time-specialised strided kernels, one per (NQ, ND) shape: `contract_fx` (direct) and `contract_eo_fx` (even-odd with E/O in registers and fused pre-combine), plus runtime dispatch `fx_any` / `eo_any`. Spectators walked incrementally (no division). This is the form mf-gen will emit, written by hand for both algorithms so the comparison is fair. |
 | `kernels/within.hpp`, `kernels/within_bench.cpp` | Within-element layout, contraction along the contiguous axis: broadcast-from-memory (load port) vs in-register lane broadcast with `vpermpd` (shuffle port, forced via inline asm). The direct kernel-level test of Claim C1. |
+| `kernels/layout.hpp`, `kernels/layout_bench.cpp` | Full BP1 mass operator in CROSS-element (W elements in lanes) and WITHIN-element (x contiguous, padded) layout, WITHIN in broadcast and forced-permute form, checked against a scalar reference. `-DMFG_LAYOUT_EXT` adds p = 9..15. The end-to-end test of Claim C1. |
 | `kernels/operator_fused.hpp` | Transpose-free BP1/BP3 element operators. Gradient in 7 contractions (instead of 9) and its transpose in 8 (instead of 9), by sharing passes. |
 | `kernels/test_tiled.cpp` | Correctness of all kernels vs a scalar reference (p = 1..8, three pass shapes) + in-cache 1D throughput. |
 | `audit/neon_tu.cpp` | NEON instantiations, cross-compiled to aarch64 and analysed with llvm-mca (`apple-m1` model: an old-core estimate, see finding 11). |
 | `microbench/neon_microbench.cpp` | Run on the M4: FMA latency and throughput from 1..24 independent `fmla` chains, plus a clock estimate. Fills `machines/apple_m4.yaml`. |
 | `microbench/gen_microbench.py` | Generates literal-asm microbenchmarks: clock per ISA license, **port test for Claim C1** (k FMA + m vpermpd), simple vs indexed stores, DSB loop-size sweep. |
 | `model/model_v0.py` | Section 2 model: exact port-scheduling bound, latency/accumulator bound, front-end bound, tiled-kernel composition with tails. Parameters only from `machines/*.yaml`. |
-| `machines/*.yaml` | Skylake Gold 6148 (Shakti), Zen 3 EPYC 7763 (held-out), Apple M4. Every field marked verified or assumed. |
+| `model/model_v1.py` | Kernel- and operator-level model built from the kernel source structure: `contract_fx` (tiles, q-tails, spectator tail), `contract_eo_fx` (pre-combine, X/Y channels, recombine, odd middle row, E/O register pressure), `passx_within` (BCAST vs PERM), and BP1 in both layouts with an ECM-style L1-L2 term. `predict` (frozen-style table + L2-bandwidth sensitivity) and `validate` (clock-free ratios vs dev CSVs). |
+| `machines/*.yaml` | Skylake Gold 6148 (Shakti), Zen 3 EPYC 7763 (held-out), Apple M4, and `dev_goldencove` (the dev VM, shape checks only). Every field marked verified or assumed. |
 | `bench/bench_op.cpp` | Full CEED BP1/BP3 operator (gather, sum factorization, Q-function, scatter) with old and tiled kernels, correctness vs naive, one CSV row per repetition in the section 6.6 schema. |
 | `bench/stats.py` | Hierarchical bootstrap (allocations, then reps): medians with 95% CIs, and paired ratio-of-medians comparisons. |
 | `slurm/` | `shakti_env.sh` (day-one discovery), `shakti_bench.sbatch` (audit + microbench + kernels + operator per compiler), `shakti_stream.sbatch` (STREAM 1..40 threads). Edit the `CHANGE_ME` partition and module names after running `shakti_env.sh`. |
@@ -45,6 +47,15 @@ This folder is the start of `mf-gen`, the model-guided sum-factorization generat
 17. Audit/model limits found: for fully unrolled specialised kernels the audit's innermost-loop heuristic sometimes picks a tail or setup loop, and the model has no even-odd or permute-specific terms yet. Model vs llvm-mca over all 80 loops is therefore median 1.4% but 90th percentile 19.4%. A function-level audit mode and model v1 terms are on the list.
 18. Dev-VM caveats found and handled: `add reg, imm` chains are eliminated at rename on this CPU (fixed: the scalar clock now uses an `imul` chain), and the FMA-latency clock estimate is noisy on a shared VM (on Shakti, cross-check with `perf stat` cycles, which the sbatch does).
 
+### Part 4: layout end to end + model v1
+
+19. **Within-element layout does NOT beat cross-element on the dev CPU up to p = 8** (full BP1 operator, best config per layout, median of 6 runs, `results/layout_dev_summary.csv`). WITHIN / CROSS speed: AVX-512 0.31 (p=1) rising to 0.94 (p=6), then 0.62-0.68 at p = 7-8; AVX2 0.65-0.99, one tie at p = 2. In the p = 9..15 extension (2 runs) the two layouts are roughly level: WITHIN wins slightly only at p = 13-14 on AVX-512 (1.03-1.08) and p = 9, 14 on AVX2.
+20. **WITHIN performance is governed by lane padding, not by L1.** It peaks exactly where n_q is a multiple of W (p = 6 for W = 8: n_q = 8; p = 14: n_q = 16) and drops right after (p = 7: n_q = 9 padded to 16). The CROSS layout's scratch leaves L1 already at p = 4 (W = 8: 63 KiB) and reaches 1.4 MiB at p = 14, yet CROSS barely slows down: its scratch is streamed in order, and the L2 keeps up on this CPU. **The C1 causal chain as written ("switch layout beyond the L1 working-set limit q*") is not supported here.** The switch, if it exists, is an L2-bandwidth effect (finding 22).
+21. **Port-5 tax inside the WITHIN layout is visible at operator level, in the predicted direction.** Forced permute vs broadcast, full BP1, median: AVX-512 PERM is 6-18% slower at p = 1-7 (ratio 0.82-0.94); AVX2 PERM is within noise of broadcast (0.92-1.02). Consistent with finding 16, smaller than the kernel-level effect because the y/z passes do not permute.
+22. **Model v1 (`model/model_v1.py validate`, clock-free ratios vs dev data).** Even-odd vs direct: crossover predicted at p = 3 for AVX-512 and measured at p = 3, winner right 8/8 (AVX2: predicted p = 2, measured p = 3, 6/8). BP1 layout winner right 7/8 for both widths (Spearman 0.67 / 0.79). The miss is AVX-512 p = 6, where the model's L2 term (assumed 48 B/cycle) makes CROSS too slow. PERM/BCAST direction right, magnitude off by 0.08-0.21 on average (the model over-penalises AVX-512 k8 permutes: 0.55 predicted vs about 0.8 measured).
+23. **Frozen Skylake predictions recorded** (`results/frozen_pred_skylake_v1.txt`, sha256 in `.sha256`, committed before any Shakti run). Headline: even-odd beats direct at all p on AVX-512 (1.15-1.35) but not on AVX2 (0.83-1.04), because E/O register pressure spills with only 16 ymm registers. The BP1 layout winner depends on one unmeasured number, the sustained L1-L2 bandwidth: with 64 B/cycle CROSS wins everywhere except p = 6; at 32 B/cycle WITHIN wins for p >= 5 on AVX-512; with infinite bandwidth CROSS always wins. P1 must measure that bandwidth (microbench, not kernel timings) before the comparison. That turns C1 into a falsifiable, one-parameter prediction.
+24. Caveats: dev VM (Emerald Rapids class, not Skylake), gather/scatter excluded in both layouts (it favours WITHIN, whose element data is contiguous), and only 6 runs (2 for p > 8).
+
 ## Reproduce (any x86-64 with AVX2; AVX-512 parts need AVX-512)
 
 ```bash
@@ -57,6 +68,9 @@ python3 mfgen/microbench/gen_microbench.py > mb.cpp && g++ -O2 -march=native mb.
 g++ -O3 -march=native -std=c++17 -Iinclude/mfk -Ibenchmarks/mfem-comparison/include -Imfgen/kernels \
     mfgen/bench/bench_op.cpp -o bench_op && taskset -c 0 ./bench_op --csv op.csv
 python3 mfgen/bench/stats.py compare op.csv --a t4_q2k4 --b blocked
+g++ -O3 -march=native -std=c++17 -Imfgen/kernels mfgen/kernels/layout_bench.cpp -o layout && ./layout --csv layout.csv
+python3 mfgen/model/model_v1.py predict --machine skylake_gold6148
+python3 mfgen/model/model_v1.py validate --machine dev_goldencove
 ```
 
 ## P0 checklist status
@@ -77,7 +91,7 @@ python3 mfgen/bench/stats.py compare op.csv --a t4_q2k4 --b blocked
 - [x] Low-p fix for the strided operator (incremental spectator walk in fixed.hpp; finding 13)
 - [x] Within-element layout, contiguous-axis pass, broadcast vs forced permute (findings 15-16)
 - [ ] Gather/scatter fused into the element loop
-- [ ] Within-element full interpolation (passes y/z via contract_fx with x-blocks) and hybrid layout, to test the layout switch end to end
+- [x] Within-element full BP1 operator vs cross-element, p = 1..15 (findings 19-21). Hybrid layout not built: the data says it is only worth it where WITHIN wins (p = 13-14 here, model-dependent on Skylake)
 - [ ] Audit: function-level mode for fully unrolled kernels
-- [ ] Model v1: even-odd, permute and strided-tile counts, register/spill term, ECM terms
-- [ ] Model v1: ECM / memory terms (needs STREAM from P1)
+- [x] Model v1: even-odd, permute and strided-tile counts, register/spill term, ECM-style L1-L2 term (findings 22-23)
+- [ ] Model v1: measured L1-L2 bandwidth and DRAM terms (needs P1 microbench + STREAM)

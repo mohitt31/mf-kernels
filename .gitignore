@@ -20,3 +20,4 @@ build_mfgen/
 build/
 build_shakti/
 mfgen/results/asm/
+__pycache__/

@@ -1,0 +1,41 @@
+# Development VM: "Intel(R) Xeon(R) Processor @ 2.10GHz", family 6 model 207
+# (Emerald Rapids, Golden Cove / Raptor Cove cores), 2 vCPUs, noisy shared host.
+# Used ONLY to check the SHAPE of model v1 against dev measurements. Nothing from
+# this machine goes into the paper. Every field is "assumed" unless noted.
+name: dev_goldencove
+isa_modes:
+  avx512:
+    W: 8
+    R: 32
+    ports:
+      fma:   [p0, p5]        # p0 = fused p0+p1 512-bit unit, p5 = 2nd 512-bit FMA (server part) (assumed)
+      add:   [p0, p5]
+      shuf:  [p5]            # 512-bit lane-crossing permutes on p5 only (assumed, uops.info GLC)
+      load:  [p2, p3]        # 512-bit loads: 2 per cycle (assumed)
+      store_data: [p4, p9]
+      store_addr_simple:  [p7, p8]
+      store_addr_indexed: [p2, p3]
+    bcast_mem_folds_into_fma: true
+  avx2:
+    W: 4
+    R: 16
+    ports:
+      fma:   [p0, p1]
+      add:   [p0, p1, p5]
+      shuf:  [p5]            # vpermpd ymm (lane crossing) on p5 only (assumed)
+      load:  [p2, p3, p11]   # 3 x 256-bit loads per cycle (assumed)
+      store_data: [p4, p9]
+      store_addr_simple:  [p7, p8]
+      store_addr_indexed: [p2, p3, p11]
+    bcast_mem_folds_into_fma: false
+latency:
+  fma: 4
+  shuf: 3
+issue_width_fused: 6
+dsb_uops: 4096
+caches:
+  L1d_bytes: 49152           # lscpu: 96 KiB / 2 instances (measured)
+  L2_bytes: 2097152          # lscpu: 4 MiB / 2 instances (measured)
+  L1_L2_bytes_per_cycle: 48  # assumed sustained (64 B/c peak)
+measured:
+  f_avx512_hz: null
