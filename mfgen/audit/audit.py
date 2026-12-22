@@ -252,6 +252,7 @@ def main():
                 row["fma_per_cycle_mca"] = (round(c["N_FMA"] / cyc, 3) if cyc else None)
                 row["latency_bound"] = (cyc is not None and rt is not None and cyc > 1.2 * rt)
                 rows.append(row)
+    audit_aarch64(rows, args.keep_asm)
     keys = ["compiler", "compiler_version", "target", "kernel", "N_INST", "N_FMA", "N_LD", "N_ST",
             "N_ST_IDX", "N_SH", "N_BLEND", "N_ADD", "N_SCALAR", "N_OTHER", "A_chains",
             "spill_st", "spill_ld", "n_fma_loops", "mca_rthroughput", "mca_cycles_per_iter",
@@ -260,6 +261,90 @@ def main():
         w = csv.DictWriter(f, fieldnames=keys); w.writeheader()
         for r in rows: w.writerow({k: r.get(k, "") for k in keys})
     print(f"wrote {len(rows)} rows -> {args.out}")
+
+
+
+# =============================================================== aarch64 / NEON
+# Cross-compiled with clang --target=aarch64-linux-gnu -mcpu=apple-m1 and analysed
+# with llvm-mca's apple-m1 model: an ESTIMATE for Apple M-series until the M4
+# microbench calibrates the real descriptor.
+NEON_TU = os.path.join(ROOT, "mfgen", "audit", "neon_tu.cpp")
+A64_BR = re.compile(r"^\s*(b\.\w+|cbnz|cbz|tbnz|tbz|b)\s+(?:[wx]\d+,\s*)?(?:#\d+,\s*)?(\.L\w+)")
+
+
+def a64_classify(insns):
+    c = Counter(); chain_of, n_chain, chains = {}, 0, set()
+    for ln in insns:
+        mn = ln.strip().split()[0].lower()
+        ops = [o.strip() for o in ln.strip().split(None, 1)[1].split(",")] if len(ln.strip().split(None, 1)) > 1 else []
+        c["N_INST"] += 1
+        if mn in ("fmla", "fmls"):
+            c["N_FMA"] += 1
+            d = ops[0].split(".")[0]
+            cid = chain_of.get(d)
+            if cid is None: cid = n_chain; n_chain += 1
+            chain_of[d] = cid; chains.add(cid)
+        elif mn in ("ldr", "ldur", "ld1", "ld1r", "ldp") and ops and ops[0].startswith(("q", "v", "{", "d")):
+            c["N_LD"] += 2 if mn == "ldp" else 1
+            if ops[0].strip("{").split(".")[0] in chain_of: del chain_of[ops[0].strip("{").split(".")[0]]
+        elif mn in ("str", "stur", "st1", "stp") and ops and ops[0].startswith(("q", "v", "{", "d")):
+            c["N_ST"] += 2 if mn == "stp" else 1
+        elif mn in ("fadd", "fsub", "fmul"):
+            c["N_ADD"] += 1
+        elif mn in ("dup", "zip1", "zip2", "ext", "trn1", "trn2", "mov") and ops and ops[0].startswith("v"):
+            c["N_SH"] += 1
+        else:
+            c["N_OTHER"] += 1
+    c["A_chains"] = len(chains)
+    return c
+
+
+def audit_aarch64(rows, keep_asm):
+    if not shutil.which("clang++"):
+        return
+    s_path = os.path.join(keep_asm, "clang_aarch64_apple-m1.s")
+    r = subprocess.run(["clang++", "--target=aarch64-linux-gnu", "-O3", "-mcpu=apple-m1", "-std=c++17", "-S",
+                        "-fno-asynchronous-unwind-tables", "-fno-exceptions", "-ffreestanding",
+                        f"-I{os.path.join(ROOT, 'mfgen', 'kernels')}", NEON_TU, "-o", s_path],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        print("aarch64 cross-compile skipped:", r.stderr[:300]); return
+    lines = open(s_path).read().splitlines()
+    for fname, body in sorted(split_functions(lines).items()):
+        labels = {m.group(1): i for i, l in enumerate(body) if (m := re.match(r"^(\.L\w+):", l.strip()))}
+        loops = []
+        for j, l in enumerate(body):
+            m = A64_BR.match(l)
+            if m and m.group(2) in labels and labels[m.group(2)] < j:
+                loops.append((labels[m.group(2)], j))
+        isins = lambda l: l.strip() and not l.strip().startswith(("//", ".")) and not l.strip().endswith(":")
+        fl = [(a, b) for a, b in loops if any(isins(x) and x.split()[0] == "fmla" for x in body[a:b + 1])]
+        inner = [(a, b) for a, b in fl if not any((a2, b2) != (a, b) and a <= a2 and b2 <= b for a2, b2 in loops)]
+        row = dict(compiler="clang++", compiler_version="cross aarch64", target="apple-m1(est)",
+                   kernel=fname.replace("audit_", ""))
+        if not inner:
+            row["note"] = "no FMA loop"; rows.append(row); continue
+        a, b = max(inner, key=lambda t: sum(1 for x in body[t[0]:t[1] + 1] if isins(x) and x.split()[0] == "fmla"))
+        insns = [x.split("//")[0] for x in body[a + 1:b + 1] if isins(x)]
+        c = a64_classify(insns)
+        row.update({k: c.get(k, 0) for k in ("N_INST", "N_FMA", "N_LD", "N_ST", "N_SH", "N_ADD", "N_OTHER", "A_chains")})
+        body_for_mca = [x for x in insns if not A64_BR.match(x)]
+        with tempfile.NamedTemporaryFile("w", suffix=".s", delete=False) as f:
+            f.write("\n".join(body_for_mca) + "\n"); path = f.name
+        m = subprocess.run(["llvm-mca", "-mtriple=aarch64", "-mcpu=apple-m1", "-iterations=200", path],
+                           capture_output=True, text=True, timeout=60)
+        os.unlink(path)
+        tc = re.search(r"Total Cycles:\s*(\d+)", m.stdout); it = re.search(r"Iterations:\s*(\d+)", m.stdout)
+        rt = re.search(r"Block RThroughput:\s*([\d.]+)", m.stdout)
+        if tc and it:
+            cyc = int(tc.group(1)) / int(it.group(1))
+            row["mca_cycles_per_iter"] = round(cyc, 3)
+            row["mca_rthroughput"] = float(rt.group(1)) if rt else None
+            row["fma_per_cycle_mca"] = round(c["N_FMA"] / cyc, 3)
+            row["latency_bound"] = bool(rt and cyc > 1.2 * float(rt.group(1)))
+        else:
+            row["note"] = "llvm-mca failed: " + (m.stderr or "")[:120].replace("\n", " ")
+        rows.append(row)
 
 
 if __name__ == "__main__":

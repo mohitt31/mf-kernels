@@ -33,7 +33,7 @@ static double* aalloc(size_t n) {
 }
 
 using Fn = void (*)(const double*, const double*, double*, int, int, int);
-struct K { const char* name; int W; Fn f; };
+struct K { const char* name; int W; Fn f; bool antisym = false; };
 
 #define WRAP(name, ...) static void name(const double* S, const double* u, double* v, int q, int d, int s) { __VA_ARGS__(S, u, v, q, d, s); }
 WRAP(k_avx2, mfk::apply_1d_avx2)
@@ -42,7 +42,15 @@ WRAP(k_eo, mfk::apply_1d_evenodd_rect)
 WRAP(k_t4_q2k4, contract_tiled<4, 2, 4>)
 WRAP(k_t4_q4k2, contract_tiled<4, 4, 2>)
 WRAP(k_t4_q4k3, contract_tiled<4, 4, 3>)
+WRAP(k_m4_q2k4, contract_tiled2<4, 2, 4>)
+WRAP(k_m4_q4k2, contract_tiled2<4, 4, 2>)
+static void k_eo4_q2k2(const double* S, const double* u, double* v, int q, int d, int s) { contract_eo_tiled<4, 2, 2, false>(S, u, v, q, d, s); }
+static void k_eo4_q1k4(const double* S, const double* u, double* v, int q, int d, int s) { contract_eo_tiled<4, 1, 4, false>(S, u, v, q, d, s); }
+static void k_eo4d_q2k2(const double* S, const double* u, double* v, int q, int d, int s) { contract_eo_tiled<4, 2, 2, true>(S, u, v, q, d, s); }
 #if defined(__AVX512F__)
+WRAP(k_m8_q4k4, contract_tiled2<8, 4, 4>)
+static void k_eo8_q2k4(const double* S, const double* u, double* v, int q, int d, int s) { contract_eo_tiled<8, 2, 4, false>(S, u, v, q, d, s); }
+static void k_eo8d_q2k4(const double* S, const double* u, double* v, int q, int d, int s) { contract_eo_tiled<8, 2, 4, true>(S, u, v, q, d, s); }
 WRAP(k_t8_q4k4r, contract_tiled<8, 4, 4, BCAST_REG>)
 WRAP(k_t8_q4k4m, contract_tiled<8, 4, 4, BCAST_MEM>)
 WRAP(k_t8_q4k6r, contract_tiled<8, 4, 6, BCAST_REG>)
@@ -52,8 +60,11 @@ static std::vector<K> kernels() {
   std::vector<K> ks = {
       {"mfk_avx2", 4, k_avx2},     {"mfk_blocked", 4, k_blocked}, {"mfk_evenodd", 4, k_eo},
       {"t4_q2k4", 4, k_t4_q2k4},   {"t4_q4k2", 4, k_t4_q4k2},     {"t4_q4k3", 4, k_t4_q4k3},
+      {"m4_q2k4", 4, k_m4_q2k4},   {"m4_q4k2", 4, k_m4_q4k2},
+      {"eo4_q2k2", 4, k_eo4_q2k2}, {"eo4_q1k4", 4, k_eo4_q1k4},   {"eo4d_q2k2", 4, k_eo4d_q2k2, true},
 #if defined(__AVX512F__)
       {"t8_q4k4_reg", 8, k_t8_q4k4r}, {"t8_q4k4_mem", 8, k_t8_q4k4m}, {"t8_q4k6_reg", 8, k_t8_q4k6r},
+      {"m8_q4k4", 8, k_m8_q4k4},   {"eo8_q2k4", 8, k_eo8_q2k4},   {"eo8d_q2k4", 8, k_eo8d_q2k4, true},
 #endif
   };
   return ks;
@@ -69,6 +80,51 @@ static void make_sym(std::vector<double>& S, int nq, int nd, std::mt19937_64& rn
       double a = S[q * nd + i], b = S[(nq - 1 - q) * nd + (nd - 1 - i)];
       S[q * nd + i] = S[(nq - 1 - q) * nd + (nd - 1 - i)] = 0.5 * (a + b);
     }
+}
+
+static void make_antisym(std::vector<double>& S, int nq, int nd, std::mt19937_64& rng) {
+  std::uniform_real_distribution<double> d(-1, 1);
+  S.resize((size_t)nq * nd);
+  for (auto& x : S) x = d(rng);
+  for (int q = 0; q < nq; ++q)
+    for (int i = 0; i < nd; ++i) {
+      int q2 = nq - 1 - q, i2 = nd - 1 - i;
+      if (q2 * nd + i2 < q * nd + i) continue;
+      double a = S[q * nd + i], b = S[q2 * nd + i2];
+      double m = 0.5 * (a - b);
+      S[q * nd + i] = m; S[q2 * nd + i2] = -m;   // self-mirrored entry becomes 0
+    }
+}
+
+// strided (n_in > 1) correctness of contract_mid and contract_mid_eo
+static int test_strided(std::mt19937_64& rng) {
+  std::uniform_real_distribution<double> dist(-1, 1);
+  int fails = 0;
+  for (int p = 1; p <= 8; ++p) {
+    int nd = p + 1, nq = p + 2;
+    std::vector<double> S, A;
+    make_sym(S, nq, nd, rng); make_antisym(A, nq, nd, rng);
+    int shapes[3][2] = {{nd * nd, 1}, {nd, nq}, {1, nq * nq}};   // passes x, y, z
+    for (auto& sh : shapes) {
+      int no = sh[0], ni = sh[1];
+      size_t nu = (size_t)no * nd * ni * 4, nv = (size_t)no * nq * ni * 4;
+      double* u = aalloc(nu); double* v = aalloc(nv); double* r = aalloc(nv);
+      for (size_t j = 0; j < nu; ++j) u[j] = dist(rng);
+      auto chk = [&](const char* nm, const std::vector<double>& M) {
+        contract_mid_ref<4>(M.data(), u, r, nq, nd, no, ni);
+        double e = 0, n = 0;
+        for (size_t j = 0; j < nv; ++j) { e = std::max(e, std::abs(v[j] - r[j])); n = std::max(n, std::abs(r[j])); }
+        if (e > 1e-13 * std::max(1.0, n)) { printf("FAIL strided %s p=%d out=%d in=%d err=%.3e\n", nm, p, no, ni, e); ++fails; }
+      };
+      contract_mid<4, 2, 4>(S.data(), u, v, nq, nd, no, ni); chk("mid<4,2,4>", S);
+      contract_mid<4, 4, 2>(S.data(), u, v, nq, nd, no, ni); chk("mid<4,4,2>", S);
+      contract_mid_eo<4, 2, 2, false>(S.data(), u, v, nq, nd, no, ni); chk("eo<4,2,2>", S);
+      contract_mid_eo<4, 2, 2, true>(A.data(), u, v, nq, nd, no, ni); chk("eo_deriv<4,2,2>", A);
+      free(u); free(v); free(r);
+    }
+  }
+  printf("strided correctness (passes x/y/z, direct + even-odd values/derivs): %s\n", fails ? "FAILED" : "all pass");
+  return fails;
 }
 
 int main(int argc, char** argv) {
@@ -87,11 +143,12 @@ int main(int argc, char** argv) {
   int fails = 0;
   for (int p = 1; p <= 8; ++p) {
     int nd = p + 1, nq = p + 2;
-    std::vector<double> S;
-    make_sym(S, nq, nd, rng);
+    std::vector<double> Ssym, Santi;
+    make_sym(Ssym, nq, nd, rng); make_antisym(Santi, nq, nd, rng);
     int specs[3] = {nd * nd, nd * nq, nq * nq};
     for (const K& k : ks)
       for (int s : specs) {
+        const std::vector<double>& S = k.antisym ? Santi : Ssym;
         double* u = aalloc((size_t)s * nd * k.W);
         double* v = aalloc((size_t)s * nq * k.W);
         double* r = aalloc((size_t)s * nq * k.W);
@@ -112,6 +169,7 @@ int main(int argc, char** argv) {
       }
   }
   printf("correctness: %s (%zu kernels x p=1..8 x 3 pass shapes)\n", fails ? "FAILED" : "all pass", ks.size());
+  fails += test_strided(rng);
   if (fails) return 1;
 
   // ---------------- throughput (middle pass, in cache)
@@ -125,7 +183,7 @@ int main(int argc, char** argv) {
     for (int p = 1; p <= 8; ++p) {
       int nd = p + 1, nq = p + 2, s = nq * nd;
       std::vector<double> S;
-      make_sym(S, nq, nd, rng);
+      if (k.antisym) make_antisym(S, nq, nd, rng); else make_sym(S, nq, nd, rng);
       double* u = aalloc((size_t)s * nd * k.W);
       double* v = aalloc((size_t)s * nq * k.W);
       for (size_t j = 0; j < (size_t)s * nd * k.W; ++j) u[j] = dist(rng);

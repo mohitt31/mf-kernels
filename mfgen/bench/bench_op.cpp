@@ -33,6 +33,7 @@
 #include "bp_operator.hpp"
 #include "aligned_buffer.hpp"
 #include "tiled.hpp"
+#include "operator_fused.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -54,6 +55,11 @@ static void K_eo_der (const double*S,const double*u,double*v,int q,int d,int s){
 static void K_t4_q2k4(const double*S,const double*u,double*v,int q,int d,int s){mfg::contract_tiled<4,2,4>(S,u,v,q,d,s);}
 static void K_t4_q4k2(const double*S,const double*u,double*v,int q,int d,int s){mfg::contract_tiled<4,4,2>(S,u,v,q,d,s);}
 static void K_t4_q4k3(const double*S,const double*u,double*v,int q,int d,int s){mfg::contract_tiled<4,4,3>(S,u,v,q,d,s);}
+// transpose-free operator kernels (strided contraction), W = 4
+static void M_t4  (const double*S,const double*u,double*v,int q,int d,int no,int ni){mfg::contract_mid<4,2,4>(S,u,v,q,d,no,ni);}
+static void M_t4b (const double*S,const double*u,double*v,int q,int d,int no,int ni){mfg::contract_mid<4,4,2>(S,u,v,q,d,no,ni);}
+static void M_eo4v(const double*S,const double*u,double*v,int q,int d,int no,int ni){mfg::contract_mid_eo<4,2,2,false>(S,u,v,q,d,no,ni);}
+static void M_eo4d(const double*S,const double*u,double*v,int q,int d,int no,int ni){mfg::contract_mid_eo<4,2,2,true>(S,u,v,q,d,no,ni);}
 static const char* envs(const char* k, const char* dflt=""){ const char* v=getenv(k); return v? v: dflt; }
 
 static inline double now_s(){
@@ -61,7 +67,7 @@ static inline double now_s(){
       std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
-struct Variant { const char* name; Apply1DFn Kv,Kd; };
+struct Variant { const char* name; Apply1DFn Kv,Kd; mfg::MidFn Mv=nullptr, Md=nullptr; };
 
 // Structured Q_p mesh on [0,1]^3: n elements per dim, side h = 1/n. Global node
 // grid is (n*p+1)^3, lexicographic with x fastest. Element-local node order is
@@ -118,6 +124,9 @@ int main(int argc, char** argv){
     {"t4_q2k4", K_t4_q2k4, K_t4_q2k4},
     {"t4_q4k2", K_t4_q4k2, K_t4_q4k2},
     {"t4_q4k3", K_t4_q4k3, K_t4_q4k3},
+    {"fused_t4q2k4", nullptr, nullptr, M_t4,  M_t4},     // transpose-free, direct tiled
+    {"fused_t4q4k2", nullptr, nullptr, M_t4b, M_t4b},
+    {"fused_eo4",    nullptr, nullptr, M_eo4v, M_eo4d},  // transpose-free, tiled even-odd
   };
   if(strcmp(var_sel,"all")){
     std::vector<Variant> keep; keep.push_back(variants[0]);           // naive kept as correctness reference
@@ -168,20 +177,32 @@ int main(int argc, char** argv){
       auto Q =make_aligned<double>((size_t)nq3*lanes);
       auto Gx=make_aligned<double>((size_t)nq3*lanes),Gy=make_aligned<double>((size_t)nq3*lanes),Gz=make_aligned<double>((size_t)nq3*lanes);
       auto acc=make_aligned<double>((size_t)nd3*lanes);
+      auto tx=make_aligned<double>((size_t)nq3*lanes), ta=make_aligned<double>((size_t)nq3*lanes);
+      auto tb=make_aligned<double>((size_t)nq3*lanes), tc=make_aligned<double>((size_t)nq3*lanes);
 
       // full operator apply: G (gather) -> element op -> G^T (scatter-add)
+      const bool skip_gs = getenv("MFG_SKIP_GS") != nullptr;   // diagnostic: element op only
       auto apply=[&](const Variant& V){
-        std::fill(vg.begin(),vg.end(),0.0);
+        if(!skip_gs) std::fill(vg.begin(),vg.end(),0.0);
         for(int b=0;b<nbatch;++b){
           long e0=(long)b*lanes;
           int act=(int)std::min((long)lanes,nelem-e0);
           // gather
-          for(int j=0;j<nd3;++j)for(int l=0;l<lanes;++l){
+          if(!skip_gs) for(int j=0;j<nd3;++j)for(int l=0;l<lanes;++l){
             long e=e0+l; double val=0.0;
             if(l<act) val=ug[mesh.emap[(size_t)e*nd3+j]];
             ue[(size_t)j*lanes+l]=val;
           }
           // element apply
+          if(V.Mv){
+            if(is_bp1)
+              mfg::bp1_elem_f<lanes>(V.Mv,B.data(),Bt.data(),ue.get(),ve.get(),qd1.data(),
+                                     t1.get(),t2.get(),Q.get(),nq,nd);
+            else
+              mfg::bp3_elem_f<lanes>(V.Mv,V.Md,B.data(),dB.data(),Bt.data(),dBt.data(),ue.get(),ve.get(),
+                                     qd6.data(),Gx.get(),Gy.get(),Gz.get(),tx.get(),ta.get(),tb.get(),
+                                     tc.get(),acc.get(),nq,nd);
+          } else
           if(is_bp1)
             bp1_elem(V.Kv,B.data(),Bt.data(),ue.get(),ve.get(),qd1.data(),
                      t1.get(),t2.get(),Q.get(),nq,nd);
@@ -190,7 +211,7 @@ int main(int argc, char** argv){
                      ue.get(),ve.get(),qd6.data(),t1.get(),t2.get(),
                      Gx.get(),Gy.get(),Gz.get(),acc.get(),nq,nd);
           // scatter-add
-          for(int l=0;l<act;++l){ long e=e0+l;
+          if(!skip_gs) for(int l=0;l<act;++l){ long e=e0+l;
             for(int j=0;j<nd3;++j) vg[mesh.emap[(size_t)e*nd3+j]]+=ve[(size_t)j*lanes+l];
           }
         }
@@ -214,14 +235,16 @@ int main(int argc, char** argv){
                (check && relerr>1e-12)? "WRONG":"");
         if(f){
           const char* vn=variants[vi].name;
-          const char* eo=!strcmp(vn,"evenodd")?"eo_all":"direct";
-          const char* tile=!strncmp(vn,"t4_",3)? vn+3 : (!strcmp(vn,"blocked")?"q2k1":"q1k1");
+          const char* eo=(!strcmp(vn,"evenodd")||strstr(vn,"eo"))?"eo_all":"direct";
+          const char* tile=!strncmp(vn,"t4_",3)? vn+3 : (!strcmp(vn,"blocked")?"q2k1":
+                           (!strcmp(vn,"fused_eo4")?"q2k2": (!strncmp(vn,"fused_t4",8)? vn+8 : "q1k1")));
+          const char* layout=strncmp(vn,"fused",5)? "cross_element_transposed" : "cross_element_strided";
           // NOTE: ts is sorted; rows carry every rep (order irrelevant for bootstrap)
           for(int r=0;r<(int)ts.size();++r)
-            fprintf(f,"%ld,%s,%s,%s,%s,%s,avx2,%s,\"%s\",%s,cross_element,%s,%s,%d,%d,%s,affine,%ld,%ld,1,1,%s,%d,%.6e,%.6e,%.4f,%.3e\n",
+            fprintf(f,"%ld,%s,%s,%s,%s,%s,avx2,%s,\"%s\",%s,%s,%s,%s,%d,%d,%s,affine,%ld,%ld,1,1,%s,%d,%.6e,%.6e,%.4f,%.3e\n",
               tstamp,envs("MFG_GIT_SHA","unknown"),envs("MFG_JOB_ID","local"),envs("MFG_ALLOC_ID","0"),
               envs("MFG_NODE","local"),envs("MFG_ARCH","unknown"),envs("MFG_COMPILER","unknown"),envs("MFG_FLAGS",""),
-              vn,eo,tile,p,nq,opname,nelem,mesh.ndofs,envs("MFG_BINDING","unknown"),r,ts[r],
+              vn,layout,eo,tile,p,nq,opname,nelem,mesh.ndofs,envs("MFG_BINDING","unknown"),r,ts[r],
               mesh.ndofs/ts[r],flops/ts[r]*1e-9,relerr);
         }
       }
