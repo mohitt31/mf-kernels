@@ -1,0 +1,31 @@
+# AMD EPYC 7763 (Zen 3). HELD-OUT architecture: descriptor comes only from
+# microbenchmarks; predictions are frozen before any kernel is timed on it.
+name: zen3_epyc7763
+isa_modes:
+  avx2:
+    W: 4
+    R: 16
+    ports:
+      fma:   [fp0, fp1]      # 2 x 256-bit FMA (verified: WikiChip)
+      add:   [fp2, fp3]      # assumed (FADD pipes); verify with microbench
+      shuf:  [fp1, fp2]      # assumed; verify
+      load:  [ld0, ld1]      # 3 loads/cycle but max 2 x 256-bit (verified: SemiAccurate)
+      store_data: [st0]      # max 1 x 256-bit store/cycle (verified)
+      store_addr_simple:  [st0]
+      store_addr_indexed: [st0]
+    bcast_mem_folds_into_fma: false
+latency:
+  fma: 4          # verified (TechPowerUp: 4-cycle FMAC)
+  shuf: 1         # assumed
+issue_width_fused: 6   # assumed (6 macro-ops dispatched/cycle); front-end rarely binding
+dsb_uops: 4096         # assumed (op cache 4K); measure
+lsd_enabled: false
+caches:
+  L1d_bytes: 32768
+  L2_bytes: 524288
+  L3_bytes_per_core: 4194304
+measured:
+  f_scalar_hz: null
+  f_avx2_hz: null
+  stream_triad_1core_Bps: null
+  stream_triad_node_Bps: null

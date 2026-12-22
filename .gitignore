@@ -16,3 +16,7 @@ perf.data*
 EMAIL_DRAFTS.md
 *_DRAFTS.md
 *.private.md
+build_mfgen/
+build/
+build_shakti/
+mfgen/results/asm/

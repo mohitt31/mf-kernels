@@ -1,0 +1,46 @@
+# PARAM Shakti CPU node: 2 x Intel Xeon Gold 6148 (Skylake-SP, 20 cores, 2 AVX-512 FMA units)
+# status: "verified" = confirmed from a source in the blueprint section 0;
+#         "assumed"  = to be measured in P1 (microbench) before predictions are frozen.
+name: skylake_gold6148
+isa_modes:
+  avx512:
+    W: 8
+    R: 32
+    # port groups that can execute each instruction class (per cycle, one uop per port)
+    ports:
+      fma:   [p0, p5]        # p0 = fused p0+p1 512-bit unit; p5 = 2nd FMA unit  (verified)
+      add:   [p0, p5]
+      shuf:  [p5]            # cross-lane permutes only on p5                     (verified)
+      load:  [p2, p3]
+      store_data: [p4]
+      store_addr_simple:  [p7]
+      store_addr_indexed: [p2, p3]   # competes with loads (assumed, microbench store_*)
+    bcast_mem_folds_into_fma: true   # embedded {1to8}
+  avx2:
+    W: 4
+    R: 16
+    ports:
+      fma:   [p0, p1]        # (verified)
+      add:   [p0, p1]
+      shuf:  [p5]
+      load:  [p2, p3]
+      store_data: [p4]
+      store_addr_simple:  [p7]
+      store_addr_indexed: [p2, p3]
+    bcast_mem_folds_into_fma: false  # needs vbroadcastsd (load uop + register)
+latency:
+  fma: 4          # verified (uops.info / Agner)
+  shuf: 3         # assumed
+issue_width_fused: 4
+dsb_uops: 1536    # assumed (~1.5K); measure with dsb_* microbench
+lsd_enabled: false   # assumed (erratum SKL150 microcode); check on Shakti
+caches:
+  L1d_bytes: 32768
+  L2_bytes: 1048576
+  L3_bytes_per_core: 1441792     # 27.5 MB / 20 cores
+measured:   # fill from P1 microbench + STREAM; keep null until measured
+  f_scalar_hz: null
+  f_avx2_hz: null
+  f_avx512_hz: null
+  stream_triad_1core_Bps: null
+  stream_triad_node_Bps: null

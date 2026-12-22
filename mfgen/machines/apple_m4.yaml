@@ -1,0 +1,32 @@
+# Apple M4 P-core (NEON, 128-bit). Almost everything here is ASSUMED from public
+# M1 reverse-engineering (Dougall Johnson) and must be measured with the NEON
+# microbench before use. Treat M4 numbers as a mini-contribution of the paper.
+name: apple_m4
+isa_modes:
+  neon:
+    W: 2
+    R: 32
+    ports:
+      fma:   [v0, v1, v2, v3]   # 4 FP/SIMD units on M1 Firestorm (verified for M1 only)
+      add:   [v0, v1, v2, v3]
+      shuf:  [v0, v1, v2, v3]   # assumed
+      load:  [l0, l1, l2]       # assumed
+      store_data: [s0, s1]      # assumed
+      store_addr_simple:  [s0, s1]
+      store_addr_indexed: [s0, s1]
+    bcast_mem_folds_into_fma: false
+    fma_by_element: true        # fmla v.2d, v.2d, v.d[i]: 2 coefficients per register
+latency:
+  fma: 4          # assumed (M1); measure
+  shuf: 2         # assumed
+issue_width_fused: 8
+dsb_uops: null
+lsd_enabled: null
+caches:
+  L1d_bytes: 131072   # assumed (P-core 128 KB); verify
+  L2_bytes: null
+  L3_bytes_per_core: null
+measured:
+  f_scalar_hz: null
+  f_neon_hz: null
+  stream_triad_1core_Bps: null
