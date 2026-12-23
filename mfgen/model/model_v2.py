@@ -282,6 +282,12 @@ def cost_v2(alg, W, NQ, ND, QB, KB, n_out, n_in, mach, cal_rows, deriv=False, ex
         base = v1.contract_fx(W, NQ, ND, QB, KB, n_out, n_in, mach).cyc
     else:
         base = v1.contract_eo_fx(W, NQ, ND, QB, KB, n_out, n_in, deriv, mach).cyc
+    if TILE_COUNTS and not deriv and not sched and TILE_ROWS.get("_cxx"):
+        t = tile_cost(alg, W, NQ, ND, QB, KB, mach)
+        if t is not None:
+            n_t = (n_out * n_in) // KB if alg == "direct" else -(-(n_out * n_in) // KB)
+            LAST_BODY["t"] = t
+            return base + n_t * (t[0] - t[1]), True
     n_spec = n_out * n_in
     n_blk = n_spec // KB if alg == "direct" else -(-n_spec // KB)
     bodies = sweep_bodies(alg, W, NQ, ND, QB, KB, mach, deriv, sched)
@@ -330,6 +336,54 @@ def direct_fused_v1(W, NQ, ND, QB, KB, mach, stores_in):
         blk += core_cycles(v1.body(store=nqb * KB, other=nqb * KB), 1e9, mach, mode)[0]
         st += nqb * KB
     return blk if stores_in >= 0.5 * st else 0.0
+
+
+TILE_COUNTS = os.environ.get("MFG_V2_TILE", "1") == "1"   # track M: cost each FAIR tile from its DYNAMIC instruction counts
+                     # (audit/tile_trace.py, tile_cost). Active only after load_tile_counts(compiler); mfgen2 does not load
+                     # them, so emitted and template candidates there stay on the same (loop-audit) footing.
+TILE_ROWS = {}
+
+
+def load_tile_counts(compiler, path=None):
+    """track M: per-tile dynamic counts of the FAIR template kernels for one compiler (results/tile_trace_native.csv)."""
+    path = path or os.path.join(RES, "tile_trace_native.csv")
+    TILE_ROWS.clear()
+    if not os.path.exists(path):
+        return 0
+    with open(path) as f:
+        for r in csv.DictReader(f):
+            if r["compiler"] == compiler:
+                TILE_ROWS[(r["kernel"], int(r["NQ"]), int(r["ND"]))] = r
+    TILE_ROWS["_cxx"] = compiler
+    return len(TILE_ROWS) - 1
+
+
+def tile_cost(alg, W, NQ, ND, QB, KB, mach):
+    """track M: (T_tile, v1 per-tile) for one register tile (direct) or spectator block (even-odd).
+    T_tile = model_v0.core_cycles on the tile's dynamic counts from the compiled code: vector FMAs,
+    adds, shuffles, loads, stores, and every other instruction (integer address arithmetic, q-loop
+    control, the spectator walk, branches) in the instruction count, i.e. the front-end bound.
+    This is the per-tile cost the loop audit cannot see: the matched innermost loop holds only the
+    q-block body, while each direct tile also runs the q tail block, the q-loop entry and exit and
+    the pointer set-up. v1 per-tile = v1's cost of 3 tiles minus 2 tiles (same difference as the trace),
+    so v1's tails and epilogues outside the tiles stay as they are. No timing enters."""
+    name = (f"fx{W}" if alg == "direct" else f"eofx{W}") + f"_q{QB}k{KB}"
+    r = TILE_ROWS.get((name, NQ, ND))
+    if r is None:
+        return None
+    mode = v1.mode_of(W)
+    g = lambda k: int(r[k] or 0)
+    st = g("store")
+    counts = {"fma": g("fma"), "add": g("add"), "shuf": g("shuf"), "load": g("load"),
+              "store_data": st, "store_addr_simple": st, "inst": g("inst") - g("branch")}   # Intel macro-fusion: each jcc issues fused with its cmp/test/add
+    A = QB * KB * (2 if alg == "eo" else 1)
+    T = core_cycles(counts, A, mach, mode)[0]
+    if alg == "direct":
+        v = v1.contract_fx(W, NQ, ND, QB, KB, 1, 3 * KB, mach).cyc - v1.contract_fx(W, NQ, ND, QB, KB, 1, 2 * KB, mach).cyc
+    else:
+        v = (v1.contract_eo_fx(W, NQ, ND, QB, KB, 1, 3 * KB, False, mach).cyc
+             - v1.contract_eo_fx(W, NQ, ND, QB, KB, 1, 2 * KB, False, mach).cyc)
+    return T, v
 
 
 COUNT_FUSED = True   # False reproduces the track-F double count (audited loop + v1's own pre/recombine blocks)

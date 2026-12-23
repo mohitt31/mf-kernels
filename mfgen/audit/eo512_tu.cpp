@@ -11,7 +11,16 @@ using namespace mfg;
 #define PAIR(W, NQ, ND, QB, KB) \
   A void audit_tmpl_e##W##_##NQ##x##ND##_q##QB##k##KB(const double* S, const double* u, double* v, int no, int ni) { contract_eo_fx<W, NQ, ND, QB, KB, false>(S, u, v, no, ni); } \
   A void audit_gen_e##W##_##NQ##x##ND##_q##QB##k##KB(const double* S, const double* u, double* v, int no, int ni) { gen::gen_e##W##_##NQ##x##ND##_q##QB##k##KB##_v(S, u, v, no, ni); }
-#define SHP(W, QB, KB) PAIR(W, 5, 4, QB, KB) PAIR(W, 6, 5, QB, KB) PAIR(W, 7, 6, QB, KB) PAIR(W, 8, 7, QB, KB) PAIR(W, 9, 8, QB, KB) PAIR(W, 10, 9, QB, KB)
+#if defined(MFG_AUDIT_RX)
+// Track M: also the Track D schedules ("r" = budgeted residency, "x" = X/Y split), same shapes
+#define PAIR_RX(W, NQ, ND, QB, KB) \
+  A void audit_r_e##W##_##NQ##x##ND##_q##QB##k##KB(const double* S, const double* u, double* v, int no, int ni) { gen::gen_e##W##_##NQ##x##ND##_q##QB##k##KB##_v_r(S, u, v, no, ni); } \
+  A void audit_x_e##W##_##NQ##x##ND##_q##QB##k##KB(const double* S, const double* u, double* v, int no, int ni) { gen::gen_e##W##_##NQ##x##ND##_q##QB##k##KB##_v_x(S, u, v, no, ni); }
+#else
+#define PAIR_RX(W, NQ, ND, QB, KB)
+#endif
+#define SHP(W, QB, KB) PAIR_RX(W, 5, 4, QB, KB) PAIR_RX(W, 6, 5, QB, KB) PAIR_RX(W, 7, 6, QB, KB) PAIR_RX(W, 8, 7, QB, KB) PAIR_RX(W, 9, 8, QB, KB) PAIR_RX(W, 10, 9, QB, KB) \
+  PAIR(W, 5, 4, QB, KB) PAIR(W, 6, 5, QB, KB) PAIR(W, 7, 6, QB, KB) PAIR(W, 8, 7, QB, KB) PAIR(W, 9, 8, QB, KB) PAIR(W, 10, 9, QB, KB)
 #if defined(__AVX512F__)
 SHP(8, 2, 4)
 SHP(8, 4, 2)

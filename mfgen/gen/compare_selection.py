@@ -61,6 +61,7 @@ def main():
                   for nm, (a, q, k) in names.items()}
             picks["v1"] = min(c1, key=c1.get)
             for comp, lab in (("g++", "v2 g++"), ("clang++", "v2 clang")):
+                v2.load_tile_counts(comp)   # track M (no-op when results/tile_trace_native.csv is absent or MFG_V2_TILE=0)
                 c2 = {nm: v2.cost_v2(a, W, nq, nd, q, k, nq * nd, 1, mach,
                                      cal[comp].get(v2.tmpl_name(nm, nq, nd, False)))[0]
                       for nm, (a, q, k) in names.items()}

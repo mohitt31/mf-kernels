@@ -1,0 +1,17 @@
+W,compiler,schedule,emitter,at_template_level_of_12,geomean_cycles_vs_template,worst_vs_template,spill_traffic_total
+8,g++,r,before,8,0.998,1.09,375
+8,g++,r,after,12,0.91,1.0,276
+8,g++,x,before,3,1.051,1.162,259
+8,g++,x,after,8,0.987,1.12,258
+8,clang++,r,before,2,1.267,1.535,597
+8,clang++,r,after,8,0.94,1.126,610
+8,clang++,x,before,2,1.348,1.706,226
+8,clang++,x,after,8,0.978,1.114,523
+4,g++,r,before,2,1.091,1.285,692
+4,g++,r,after,5,1.05,1.19,696
+4,g++,x,before,1,1.064,1.141,428
+4,g++,x,after,4,1.027,1.101,280
+4,clang++,r,before,1,1.195,1.33,732
+4,clang++,r,after,8,0.97,1.043,612
+4,clang++,x,before,1,1.279,1.489,407
+4,clang++,x,after,3,1.034,1.111,640

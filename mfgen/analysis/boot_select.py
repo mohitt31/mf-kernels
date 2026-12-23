@@ -105,6 +105,7 @@ def default_picks(mach, cal, rules=("v1", "v2 clang", "v2 g++")):
             for comp, lab in (("clang++", "v2 clang"), ("g++", "v2 g++")):
                 if lab not in rules:
                     continue
+                v2.load_tile_counts(comp)   # track M (no-op when results/tile_trace_native.csv is absent or MFG_V2_TILE=0)
                 c2 = {nm: v2.cost_v2(a, W, nq, nd, q, k, nq * nd, 1, mach, cal[comp].get(v2.tmpl_name(nm, nq, nd, False)))[0]
                       for nm, (a, q, k) in names.items()}
                 inv = {cfg: nm for nm, cfg in names.items()}

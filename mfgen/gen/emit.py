@@ -36,6 +36,7 @@ R = {4: 16, 8: 32}
 # (constant row index) when there are at most this many; 0 restores the old rolled,
 # MFG_OPAQUE-bounded loop. The env overrides exist only for the ablation in the notes.
 EO_UNROLL_MAX_BLOCKS = int(os.environ.get("MFG_EO_UNROLL_MAX", "4"))
+EO2_UNROLL_MAX_BLOCKS = int(os.environ.get("MFG_EO2_UNROLL_MAX", str(EO_UNROLL_MAX_BLOCKS)))   # track M: same rule for Track D schedules
 FIRST_MUL = os.environ.get("MFG_FIRST_MUL", "1") == "1"   # Track K: first term as multiply (env only for the ablation)
 
 # (alg, W, QB, KB, bmem)
@@ -133,8 +134,12 @@ def eo_choose(W, NQ, ND, QB, KB, deriv, R):
     return ("x", cx) if cx < cr * 0.98 else ("r", cr)
 
 
-def _eo2_body(W, NQ, ND, QB, KB, deriv, split, R):
+def _eo2_body(W, NQ, ND, QB, KB, deriv, split, R, unroll_q=None, first_mul=None):
     HQ, HD, ODDD, ODDQ = NQ // 2, ND // 2, ND % 2, NQ % 2
+    if unroll_q is None:
+        unroll_q = (HQ // QB) <= EO2_UNROLL_MAX_BLOCKS
+    if first_mul is None:
+        first_mul = FIRST_MUL
     NI = HD + ODDD
     terms = eo_terms(ND, deriv)
     plan, cyc, stat = eo_plan(W, NQ, ND, QB, KB, deriv, split, R)
@@ -175,8 +180,15 @@ def _eo2_body(W, NQ, ND, QB, KB, deriv, split, R):
         chans = p["chans"]
         if staged:
             out.append(ind + "const double* eop = eob; MFG_OPAQUE(eop);   // reload, never hoist")
-        for a in range(rows):
-            out.append(ind + "T " + ", ".join(f"{c}{a}_{b} = V::zero()" for c in chans for b in range(KB)) + ";")
+        if first_mul:
+            # Track K idea, ported (track M): the first term of each channel initialises the
+            # accumulator with a multiply instead of an FMA onto a zeroed register (bit-identical).
+            for a in range(rows):
+                out.append(ind + "T " + ", ".join(f"{c}{a}_{b}" for c in chans for b in range(KB)) + ";")
+        else:
+            for a in range(rows):
+                out.append(ind + "T " + ", ".join(f"{c}{a}_{b} = V::zero()" for c in chans for b in range(KB)) + ";")
+        started = set()
         tl = [t for t in terms if t[0] in chans]
         # group terms by index i: (X,E_i),(Y,O_i) share i
         byi = {}
@@ -196,8 +208,13 @@ def _eo2_body(W, NQ, ND, QB, KB, deriv, split, R):
                     else:
                         out.append(ind + f"  const T t{ch}{b} = V::load(eop + {slot[(b, k)] * W});")
                         src = f"t{ch}{b}"
+                    first = first_mul and (ch, b) not in started
+                    started.add((ch, b))
                     for a in range(rows):
-                        out.append(ind + f"  {ch}{a}_{b} = V::fma(c{ch}{a}, {src}, {ch}{a}_{b});")
+                        if first:
+                            out.append(ind + f"  {ch}{a}_{b} = c{ch}{a} * {src};")
+                        else:
+                            out.append(ind + f"  {ch}{a}_{b} = V::fma(c{ch}{a}, {src}, {ch}{a}_{b});")
             out.append(ind + "}")
         for a in range(rows):
             for b in range(KB):
@@ -218,7 +235,13 @@ def _eo2_body(W, NQ, ND, QB, KB, deriv, split, R):
     HFULL = (HQ // QB) * QB
     for pi, p in enumerate(plan):
         L.append(f"    // pass {pi + 1}/{len(plan)}: channel(s) {'+'.join(p['chans'])}, {len(p['resident'])} of {len(p['all'])} inputs resident")
-        if HFULL:
+        if HFULL and unroll_q:
+            # Track K idea, ported (track M): straight-line q-blocks with constant row indices
+            for q0 in range(0, HFULL, QB):
+                L.append(f"    {{   // q-block rows {q0}..{q0 + QB - 1} (straight line)")
+                L += qblock(p, QB, str(q0), " " * 6, pi == 0, pi == len(plan) - 1)
+                L.append("    }")
+        elif HFULL:
             L.append(f"    {{ int hfull = {HFULL}; MFG_OPAQUE(hfull);")
             L.append("#pragma GCC unroll 1")
             L.append(f"    for (int q0 = 0; q0 < hfull; q0 += {QB}) {{")
