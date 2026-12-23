@@ -131,9 +131,9 @@
 % regretVtwoGccTwoPerfect: idem: picks equal to the measured best
 \newcommand{\regretVtwoGccTwoPerfect}{3 of 8}
 % regretVtwoClangWide: regret CSV, column for 'vtwoclang', W=8: (geo-mean regret - 1) in %
-\newcommand{\regretVtwoClangWide}{3.2}
+\newcommand{\regretVtwoClangWide}{4.1}
 % regretVtwoClangWideWorst: idem: worst case in %
-\newcommand{\regretVtwoClangWideWorst}{13}
+\newcommand{\regretVtwoClangWideWorst}{21}
 % regretVtwoClangWidePerfect: idem: picks equal to the measured best
 \newcommand{\regretVtwoClangWidePerfect}{5 of 8}
 % regretVtwoClangTwo: regret CSV, column for 'vtwoclang', W=4: (geo-mean regret - 1) in %
@@ -227,9 +227,9 @@
 % regretTileVoneTwoPerfect: idem: picks equal to the measured best
 \newcommand{\regretTileVoneTwoPerfect}{3 of 8}
 % regretTileVtwoClangWide: regret CSV, column for 'tilevtwoclang', W=8: (geo-mean regret - 1) in %
-\newcommand{\regretTileVtwoClangWide}{3.1}
+\newcommand{\regretTileVtwoClangWide}{3.9}
 % regretTileVtwoClangWideWorst: idem: worst case in %
-\newcommand{\regretTileVtwoClangWideWorst}{13}
+\newcommand{\regretTileVtwoClangWideWorst}{21}
 % regretTileVtwoClangWidePerfect: idem: picks equal to the measured best
 \newcommand{\regretTileVtwoClangWidePerfect}{6 of 8}
 % regretTileVtwoClangTwo: regret CSV, column for 'tilevtwoclang', W=4: (geo-mean regret - 1) in %
@@ -390,9 +390,9 @@ $p$ & even-odd/direct [95\% CI] & $P$(eo faster) & even-odd/direct [95\% CI] & $
 % ablVtwoClangNoneTwoCI: boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=4 (95% CI)
 \newcommand{\ablVtwoClangNoneTwoCI}{2.5--35.4}
 % ablVtwoClangNoneWide: boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=8
-\newcommand{\ablVtwoClangNoneWide}{3.2}
+\newcommand{\ablVtwoClangNoneWide}{4.0}
 % ablVtwoClangNoneWideCI: boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=8 (95% CI)
-\newcommand{\ablVtwoClangNoneWideCI}{1.1--7.7}
+\newcommand{\ablVtwoClangNoneWideCI}{0.5--10.9}
 % ablVtwoGccNoneTwo: boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=none, W=4
 \newcommand{\ablVtwoGccNoneTwo}{14.5}
 % ablVtwoGccNoneTwoCI: boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=none, W=4 (95% CI)
@@ -414,9 +414,9 @@ $p$ & even-odd/direct [95\% CI] & $P$(eo faster) & even-odd/direct [95\% CI] & $
 % ablVtwoClangNoLatTwoCI: boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=latency, W=4 (95% CI)
 \newcommand{\ablVtwoClangNoLatTwoCI}{1.9--48.2}
 % ablVtwoClangNoLatWide: boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=latency, W=8
-\newcommand{\ablVtwoClangNoLatWide}{3.2}
+\newcommand{\ablVtwoClangNoLatWide}{5.7}
 % ablVtwoClangNoLatWideCI: boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=latency, W=8 (95% CI)
-\newcommand{\ablVtwoClangNoLatWideCI}{1.1--7.7}
+\newcommand{\ablVtwoClangNoLatWideCI}{2.5--12.6}
 % ablVtwoGccNoLatTwo: boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=latency, W=4
 \newcommand{\ablVtwoGccNoLatTwo}{21.7}
 % ablVtwoGccNoLatTwoCI: boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=latency, W=4 (95% CI)
@@ -454,9 +454,9 @@ $p$ & even-odd/direct [95\% CI] & $P$(eo faster) & even-odd/direct [95\% CI] & $
 % ablVtwoClangNoTieTwoCI: boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=tiebreak, W=4 (95% CI)
 \newcommand{\ablVtwoClangNoTieTwoCI}{6.7--33.9}
 % ablVtwoClangNoTieWide: boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=tiebreak, W=8
-\newcommand{\ablVtwoClangNoTieWide}{3.2}
+\newcommand{\ablVtwoClangNoTieWide}{4.0}
 % ablVtwoClangNoTieWideCI: boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=tiebreak, W=8 (95% CI)
-\newcommand{\ablVtwoClangNoTieWideCI}{1.1--7.7}
+\newcommand{\ablVtwoClangNoTieWideCI}{0.5--10.9}
 % ablVtwoGccNoTieTwo: boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=tiebreak, W=4
 \newcommand{\ablVtwoGccNoTieTwo}{15.0}
 % ablVtwoGccNoTieTwoCI: boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=tiebreak, W=4 (95% CI)
@@ -490,7 +490,7 @@ $p$ & even-odd/direct [95\% CI] & $P$(eo faster) & even-odd/direct [95\% CI] & $
 % tuneModelVoneWide: boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v1 (no timing), W=8, 0 kernel timings
 \newcommand{\tuneModelVoneWide}{3.0}
 % tuneModelVtwoClangWide: boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v2 clang (no timing), W=8, 0 kernel timings
-\newcommand{\tuneModelVtwoClangWide}{3.5}
+\newcommand{\tuneModelVtwoClangWide}{4.4}
 % tuneVoneTopTwoWide: boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v1 top-2 timed, W=8, 16 kernel timings
 \newcommand{\tuneVoneTopTwoWide}{4.6}
 % tuneVoneTopThreeWide: boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v1 top-3 timed, W=8, 24 kernel timings

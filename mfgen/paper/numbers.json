@@ -77,12 +77,12 @@
   "ablVtwoClangNoLatWide": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=latency, W=8",
    "static": false,
-   "value": "3.2"
+   "value": "5.7"
   },
   "ablVtwoClangNoLatWideCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=latency, W=8 (95% CI)",
    "static": false,
-   "value": "1.1--7.7"
+   "value": "2.5--12.6"
   },
   "ablVtwoClangNoSpillTwo": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=spill, W=4",
@@ -117,12 +117,12 @@
   "ablVtwoClangNoTieWide": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=tiebreak, W=8",
    "static": false,
-   "value": "3.2"
+   "value": "4.0"
   },
   "ablVtwoClangNoTieWideCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=tiebreak, W=8 (95% CI)",
    "static": false,
-   "value": "1.1--7.7"
+   "value": "0.5--10.9"
   },
   "ablVtwoClangNoneTwo": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=4",
@@ -137,12 +137,12 @@
   "ablVtwoClangNoneWide": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=8",
    "static": false,
-   "value": "3.2"
+   "value": "4.0"
   },
   "ablVtwoClangNoneWideCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=8 (95% CI)",
    "static": false,
-   "value": "1.1--7.7"
+   "value": "0.5--10.9"
   },
   "ablVtwoGccNoLatTwo": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=latency, W=4",
@@ -1038,10 +1038,10 @@
    "value": "28"
   },
   "regretTileVtwoClangWide": {
-   "raw": 1.0305658306511694,
+   "raw": 1.0388489250328448,
    "source": "regret CSV, column for 'tilevtwoclang', W=8: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "3.1"
+   "value": "3.9"
   },
   "regretTileVtwoClangWidePerfect": {
    "source": "idem: picks equal to the measured best",
@@ -1051,7 +1051,7 @@
   "regretTileVtwoClangWideWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "13"
+   "value": "21"
   },
   "regretVoneTwo": {
    "raw": 1.1693330653542795,
@@ -1102,10 +1102,10 @@
    "value": "28"
   },
   "regretVtwoClangWide": {
-   "raw": 1.0322310521155005,
+   "raw": 1.0405275305878814,
    "source": "regret CSV, column for 'vtwoclang', W=8: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "3.2"
+   "value": "4.1"
   },
   "regretVtwoClangWidePerfect": {
    "source": "idem: picks equal to the measured best",
@@ -1115,7 +1115,7 @@
   "regretVtwoClangWideWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "13"
+   "value": "21"
   },
   "regretVtwoGccTwo": {
    "raw": 1.144600179835746,
@@ -1192,7 +1192,7 @@
   "tuneModelVtwoClangWide": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v2 clang (no timing), W=8, 0 kernel timings",
    "static": false,
-   "value": "3.5"
+   "value": "4.4"
   },
   "tuneVoneTopThreeTwo": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v1 top-3 timed, W=4, 24 kernel timings",

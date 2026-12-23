@@ -7,7 +7,7 @@ W,tuner,kernel_timings_for_8_degrees,regret_geomean_over_tuning_runs,min_over_ru
 4,v2 clang top-3 timed,24,1.1431,1.0756,1.2383
 4,time all (autotuner),32,1.1570,1.0864,1.2607
 8,model v1 (no timing),0,1.0298,1.0229,1.0388
-8,model v2 clang (no timing),0,1.0353,1.0249,1.0465
+8,model v2 clang (no timing),0,1.0436,1.0296,1.0597
 8,v1 top-2 timed,16,1.0460,1.0077,1.1149
 8,v1 top-3 timed,24,1.0781,1.0304,1.1490
 8,v2 clang top-2 timed,16,1.0567,1.0077,1.1196
