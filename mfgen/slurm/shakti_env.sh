@@ -13,4 +13,5 @@ echo "== perf";              command -v perf || echo "perf not on PATH"
 echo "== modules (compilers, mpi, likwid, intel, cmake, python)"
 module -t avail 2>&1 | grep -iE 'gcc|intel|oneapi|icx|clang|llvm|openmpi|mpich|impi|likwid|cmake|python|petsc|advisor|vtune' | sort -u
 echo "== git / python";      git --version; python3 --version
-echo "== done. Next: pick <gcc> <intel> <mpi> <likwid> module names and edit SHAKTI_MODULES in shakti_bench.sbatch"
+echo "== python packages (analysis job needs numpy, pandas, yaml)"; python3 -c "import numpy, pandas, yaml; print(\"ok\")" 2>&1 | tail -1
+echo "== done. Next: copy the partition + gcc + intel module names into mfgen/slurm/shakti.conf (see SHAKTI_DAY1.md)"
