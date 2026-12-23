@@ -340,6 +340,67 @@ def build(res, machine):
             B.put(name, r["spill_st"], f"unroll_spills.csv (audit/unroll_spills.py): g++ spill stores, {what}")
         else:
             B.miss(name, "no unroll_spills.csv row; run mfgen/audit/unroll_spills.py")
+
+    # 9) bootstrap CIs over runs (analysis/boot_select.py; review rows 13, 12, 5). Every value is \prelim in the text.
+    WN = {"4": "Two", "8": "Wide"}
+    NUM = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"]
+    bc = rows(os.path.join(res, "boot_crossover_dev.csv"))
+    if bc:
+        for r in bc:
+            nm = ("crossFirst" if r["definition"] == "first-win" else "crossAlways") + ("Paired" if r["estimator"] == "paired" else "Unpaired") + WN[r["W"]]
+            src = (f"boot_crossover_dev.csv: {r['definition']} crossover, {r['estimator']} estimator, W={r['W']}, run-level bootstrap B=10000")
+            B.put(nm, "never" if r["crossover"] == "9" else r["crossover"], src + " (point)")
+            B.put(nm + "CI", rng(int(r["ci95_lo"]), int(r["ci95_hi"]), 0), src + " (95% CI)")
+            B.put(nm + "AtThree", fmt(float(r["share_at_p3"]), 2), src + " (share of replicates with crossover at p=3)")
+    else:
+        B.miss("crossFirstPairedWide", "no boot_crossover_dev.csv; run mfgen/analysis/boot_select.py")
+    br = rows(os.path.join(res, "boot_eo_ratio_dev.csv"))
+    if br:
+        for r in br:
+            if r["estimator"] != "paired":
+                continue
+            nm = "pEo" + WN[r["W"]] + NUM[int(r["p"]) - 1]
+            B.put(nm, fmt(float(r["P_eo_faster"]), 2), f"boot_eo_ratio_dev.csv: P(even-odd faster), paired, W={r['W']}, p={r['p']}")
+            B.put("eoRatio" + WN[r["W"]] + NUM[int(r["p"]) - 1] + "CI", rng(float(r["ci95_lo"]), float(r["ci95_hi"])),
+                  f"boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W={r['W']}, p={r['p']}")
+        # ready-made table: per degree, paired ratio [CI] and P(even-odd faster), both widths
+        cells = {(r["W"], int(r["p"])): r for r in br if r["estimator"] == "paired"}
+        lines = ["\\begin{tabular}{rcccc}\\toprule",
+                 " & \\multicolumn{2}{c}{AVX2 ($W=4$)} & \\multicolumn{2}{c}{AVX-512 ($W=8$)}\\\\",
+                 "$p$ & even-odd/direct [95\\% CI] & $P$(eo faster) & even-odd/direct [95\\% CI] & $P$(eo faster)\\\\\\midrule"]
+        for p_ in range(1, 9):
+            row = [str(p_)]
+            for W in ("4", "8"):
+                c = cells.get((W, p_))
+                row += ([f"\\prelim{{{float(c['eo_over_direct']):.2f} [{float(c['ci95_lo']):.2f}, {float(c['ci95_hi']):.2f}]}}",
+                         f"\\prelim{{{float(c['P_eo_faster']):.2f}}}"] if c else ["--", "--"])
+            lines.append(" & ".join(row) + "\\\\")
+        lines.append("\\bottomrule\\end{tabular}")
+        B.put("crossoverTable", "%\n" + "\n".join(lines) + "%\n",
+              "boot_eo_ratio_dev.csv: table of paired even-odd/direct ratios with run-level bootstrap CIs and P(even-odd faster)")
+    ab = rows(os.path.join(res, "boot_ablation_dev.csv"))
+    if ab:
+        RN = {"v1": "Vone", "v2 clang": "VtwoClang", "v2 g++": "VtwoGcc"}
+        DN = {"none": "None", "latency": "NoLat", "spill": "NoSpill", "tiebreak": "NoTie"}
+        for r in ab:
+            nm = "abl" + RN[r["rule"]] + DN[r["drop"]] + WN[r["W"]]
+            src = f"boot_ablation_dev.csv: total selection regret (loss %), {r['rule']}, drop={r['drop']}, W={r['W']}"
+            B.put(nm, fmt(pct_loss(float(r["total"])), 1), src)
+            B.put(nm + "CI", rng(pct_loss(float(r["total_lo"])), pct_loss(float(r["total_hi"])), 1), src + " (95% CI)")
+    al = rows(os.path.join(res, "boot_ablation_layout_dev.csv"))
+    for r in al:
+        if r["drop"] in ("none", "ecm"):
+            nm = "layoutHits" + ("None" if r["drop"] == "none" else "NoEcm") + WN[r["W"]]
+            B.put(nm, f"{r['hits']}/{r['n_degrees']}", f"boot_ablation_layout_dev.csv: BP1 layout winner predicted right, drop={r['drop']}, W={r['W']}")
+    at = rows(os.path.join(res, "boot_autotune_dev.csv"))
+    TN = {"model v1 (no timing)": "ModelVone", "model v2 clang (no timing)": "ModelVtwoClang", "v1 top-2 timed": "VoneTopTwo",
+          "v1 top-3 timed": "VoneTopThree", "v2 clang top-2 timed": "VtwoClangTopTwo", "v2 clang top-3 timed": "VtwoClangTopThree",
+          "time all (autotuner)": "All"}
+    for r in at:
+        nm = "tune" + TN[r["tuner"]] + WN[r["W"]]
+        B.put(nm, fmt(pct_loss(float(r["regret_geomean_over_tuning_runs"])), 1),
+              f"boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), {r['tuner']}, W={r['W']}, "
+              f"{r['kernel_timings_for_8_degrees']} kernel timings")
     return B
 
 
