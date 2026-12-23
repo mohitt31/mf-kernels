@@ -1,0 +1,29 @@
+compiler,W,predictor,hits,n,calls_p1..p8 (e/d/t),measured_p1..p8
+clang++,4,v1,6,8,d e e t t e e e,d d e t e e e e
+clang++,4,v2 own,7,8,d d e d e e e e,d d e t e e e e
+clang++,4,always even-odd,5,8,e e e e e e e e,d d e t e e e e
+clang++,4,always direct,2,8,d d d d d d d d,d d e t e e e e
+clang++,4,thr p>=3,7,8,d d e e e e e e,d d e t e e e e
+clang++,4,thr p>=2 (deal.II),6,8,d e e e e e e e,d d e t e e e e
+clang++,4,thr p>=9 (libCEED),2,8,d d d d d d d d,d d e t e e e e
+clang++,8,v1,4,8,d d e e t e e e,t t e e e d e e
+clang++,8,v2 own,5,8,d d e e e e e e,t t e e e d e e
+clang++,8,always even-odd,5,8,e e e e e e e e,t t e e e d e e
+clang++,8,always direct,1,8,d d d d d d d d,t t e e e d e e
+clang++,8,thr p>=3,5,8,d d e e e e e e,t t e e e d e e
+clang++,8,thr p>=2 (deal.II),5,8,d e e e e e e e,t t e e e d e e
+clang++,8,thr p>=9 (libCEED),1,8,d d d d d d d d,t t e e e d e e
+g++,4,v1,3,8,d e e t t e e e,d d d e e d e e
+g++,4,v2 own,6,8,d d d d e e e e,d d d e e d e e
+g++,4,always even-odd,4,8,e e e e e e e e,d d d e e d e e
+g++,4,always direct,4,8,d d d d d d d d,d d d e e d e e
+g++,4,thr p>=3,6,8,d d e e e e e e,d d d e e d e e
+g++,4,thr p>=2 (deal.II),5,8,d e e e e e e e,d d d e e d e e
+g++,4,thr p>=9 (libCEED),4,8,d d d d d d d d,d d d e e d e e
+g++,8,v1,6,8,d d e e t e e e,d d d d t e e e
+g++,8,v2 own,6,8,d d d t e e e e,d d d d t e e e
+g++,8,always even-odd,3,8,e e e e e e e e,d d d d t e e e
+g++,8,always direct,4,8,d d d d d d d d,d d d d t e e e
+g++,8,thr p>=3,5,8,d d e e e e e e,d d d d t e e e
+g++,8,thr p>=2 (deal.II),4,8,d e e e e e e e,d d d d t e e e
+g++,8,thr p>=9 (libCEED),4,8,d d d d d d d d,d d d d t e e e

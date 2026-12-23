@@ -1,0 +1,9 @@
+drop,W,n_degrees,"predicted_layout_p1..(C=cross,w=within)",hits,hits_lo,hits_hi,time_regret,regret_lo,regret_hi
+none,4,8,CCCCCCCC,5,3,7,1.0551,1.0209,1.0895
+none,8,8,CCCCCwCC,7,7,7,1.0229,1.0011,1.0239
+ecm,4,8,CCCCCCCC,5,3,7,1.0551,1.0209,1.0895
+ecm,8,8,CCCCCCCC,8,8,8,1.0000,1.0000,1.0000
+spill,4,8,CCCCCCCC,5,3,7,1.0551,1.0209,1.0895
+spill,8,8,CCCCCwCC,7,7,7,1.0229,1.0011,1.0239
+latency,4,8,CCCCCCCC,5,3,7,1.0551,1.0209,1.0895
+latency,8,8,CCCCCwCC,7,7,7,1.0229,1.0011,1.0239

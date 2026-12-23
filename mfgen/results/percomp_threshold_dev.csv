@@ -1,0 +1,5 @@
+compiler,W,best_t_all,best_t_lodo_p1..p8,best_t_loro_per_run
+clang++,4,3,3 1 3 3 3 3 3 3,3 3 3
+clang++,8,1,1 1 1 1 1 1 1 1,2 3 3
+g++,4,4,4 4 3 4 4 4 4 4,7 4 4
+g++,8,5,5 5 5 4 5 5 5 5,6 5 5

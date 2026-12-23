@@ -15,7 +15,7 @@ result; the dev VM was used only for syntax checks and a dry run with stand-ins.
 | min / median / max | `bench/stats_mmm.py` | Pooled min/median/max and min/median/max of the per-allocation medians, for bench_op, deal.II and bench_quad CSVs. Complements the bootstrap CIs in stats.py. |
 | two new quadrature rules | `bench/quad/gen_quad_bench.py`, `bench/quad/build_quad.sh`, `bench/quad/bench_quad.cpp`, `bench/quad/quad_regret.py`, `gen/freeze_quad.py` | Kernel-level data for n_q = p+1 (square shapes) and n_q = p+3 next to p+2. 3 rules x 8 degrees x value/derivative = 48 points per width on the interpolation orientation (the integration orientation adds more for p+2 and p+3). Same fair kernel set and geometry as `mfgen.py regret`. |
 | deal.II baseline | `baselines/dealii/build_dealii.sh`, `CMakeLists.txt`, `dealii_bp.cc`, `slurm/shakti_trackj_dealii.sbatch` | Pinned minimal deal.II (v9.7.1, no MPI/TBB) and a MatrixFree BP1/BP3 driver in bench_op's CSV schema, n_q offsets 1, 2, 3. |
-| 5 allocations | `slurm/trackj.conf.example`, `slurm/submit_trackj.sh` | `NALLOC=5`; each experiment is a job array of NALLOC allocations. |
+| 10 allocations | `slurm/trackj.conf.example`, `slurm/submit_trackj.sh` | `NALLOC=10` (from shakti.conf N_ALLOC); each experiment is a job array of NALLOC allocations. |
 | dry run | `tests/trackj/` | Stand-ins (mock bench_op, mock perf, stub kernels) and `run_dryrun.sh`. Never results. |
 
 ## Status in the repo (merged, track J2)

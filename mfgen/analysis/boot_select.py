@@ -33,6 +33,13 @@ so it is the primary estimator for the crossover; the unpaired one reproduces th
    same five. Tuners: all candidates (oracle autotuner), the model's top 2 and top 3 by predicted cost.
    Cost = kernel timings per shape. The real harness for Shakti is bench/autotune.cpp.
 
+Per compiler (track R): --compiler g++|clang++ keeps only that compiler's runs and scores only that
+compiler's own model v2; without --compiler all runs are pooled (a labelled extra). Shakti:
+  --machine skylake_gold6148 --march skylake-avx512 --cal RUN/audit_v2_skylake-avx512.csv
+  --tile-trace RUN/tile_trace_shakti.csv --compiler g++ --tag shakti_g++
+The development machine file is refused for a non-dev tag. Full per-compiler tables with threshold
+baselines and paired differences: analysis/score_percomp.py.
+
 Usage: python3 mfgen/analysis/boot_select.py [--B 10000] [--machine dev_goldencove]
 Writes results/boot_{crossover,eo_ratio,ablation,ablation_layout,autotune}_dev.csv
 """
@@ -52,6 +59,20 @@ P = range(1, 9)
 DIRECT = {4: ["fx4_q2k4", "fx4_q4k2"], 8: ["fx8_q4k4"]}
 EO = {4: ["eofx4_q1k4", "eofx4_q2k2"], 8: ["eofx8_q2k4", "eofx8_q4k2"]}
 geo = lambda v: math.exp(sum(math.log(x) for x in v) / len(v))
+
+
+V2LAB = {"clang++": "v2 clang", "g++": "v2 g++"}
+V2RULES = ["v2 clang", "v2 g++"]
+TILE_PATH = [None]
+
+
+def compiler_of(path):
+    b = os.path.basename(path)
+    for c in ("clang++", "g++", "icpx"):
+        if b.startswith(f"fair_{c}_") or b.startswith(f"layout_dev_{c}_"):
+            return c
+    pre = os.path.basename(os.path.dirname(path)).split("_")[0]
+    return {"gcc": "g++", "clang": "clang++", "icx": "icpx"}.get(pre)
 
 
 def load_runs(pattern, key, val):
@@ -90,8 +111,10 @@ def crossovers(rat):
 
 
 # ----------------------------------------------------------------- selection
-def default_picks(mach, cal, rules=("v1", "v2 clang", "v2 g++", "FLOPfit")):
+def default_picks(mach, cal, rules=None):
     """picks[(rule, W, p)] = kernel name; also the cost ranking for the autotuning hybrids."""
+    if rules is None:
+        rules = ["v1"] + V2RULES + ["FLOPfit"]
     picks, rank = {}, {}
     for W in (4, 8):
         names = v2.FAIR[W]
@@ -106,7 +129,10 @@ def default_picks(mach, cal, rules=("v1", "v2 clang", "v2 g++", "FLOPfit")):
             for comp, lab in (("clang++", "v2 clang"), ("g++", "v2 g++")):
                 if lab not in rules:
                     continue
-                v2.load_tile_counts(comp)   # track M (no-op when results/tile_trace_native.csv is absent or MFG_V2_TILE=0)
+                if TILE_PATH[0]:
+                    v2.load_tile_counts(comp, TILE_PATH[0]) if os.path.exists(TILE_PATH[0]) else v2.TILE_ROWS.clear()
+                else:
+                    v2.load_tile_counts(comp)   # track M (no-op when results/tile_trace_native.csv is absent or MFG_V2_TILE=0)
                 c2 = {nm: v2.cost_v2(a, W, nq, nd, q, k, nq * nd, 1, mach, cal[comp].get(v2.tmpl_name(nm, nq, nd, False)))[0]
                       for nm, (a, q, k) in names.items()}
                 inv = {cfg: nm for nm, cfg in names.items()}
@@ -173,14 +199,36 @@ def main():
     ap.add_argument("--fair-glob", default="fair_*_r*.csv", help="kernel-level runs, one CSV per run (Shakti: '**/tiled.csv')")
     ap.add_argument("--layout-glob", default="layout_dev_*_r*.csv")
     ap.add_argument("--tag", default="dev", help="output suffix: boot_*_<tag>.csv")
+    ap.add_argument("--compiler", default=None, choices=["g++", "clang++", "icpx"],
+                    help="score one compiler's runs only, with that compiler's own model v2 ('v2 own'); "
+                         "the default (no filter) pools all runs and is a labelled extra, not the headline")
+    ap.add_argument("--cal", default=None, help="model v2 calibration CSV (Shakti: RUN/audit_v2_skylake-avx512.csv)")
+    ap.add_argument("--tile-trace", default=None, help="model v2 tile-trace CSV (Shakti: RUN/tile_trace_shakti.csv)")
+    ap.add_argument("--allow-dev-machine", action="store_true")
     a = ap.parse_args()
+    if a.machine.startswith("dev") and not a.tag.startswith("dev") and not a.allow_dev_machine:
+        sys.exit(f"refusing: machine file '{a.machine}' is the development machine but --tag is '{a.tag}'; "
+                 f"pass the run's own machine file (e.g. skylake_gold6148) or --allow-dev-machine")
     global RES
     if a.results:
         RES = os.path.abspath(a.results)
     B = a.B
     mach = model_v0.load_machine(a.machine)
-    cal = {"g++": v2.load_calibration(a.march, "g++"), "clang++": v2.load_calibration(a.march, "clang++")}
+    cal = {}
+    for comp in ("g++", "clang++"):
+        try:
+            cal[comp] = v2.load_calibration(a.march, comp, a.cal) if a.cal else v2.load_calibration(a.march, comp)
+        except Exception as e:   # noqa: BLE001
+            print(f"no v2 calibration for {comp}: {e}")
+    if a.tile_trace:
+        TILE_PATH[0] = a.tile_trace
     runs = load_runs(a.fair_glob, lambda r: (r["kernel"], int(r["W"]), int(r["p"])), lambda r: float(r["gflops"]))
+    if a.compiler:
+        runs = [(n, d) for n, d in runs if compiler_of(os.path.join(RES, n)) == a.compiler]
+        if not runs:
+            sys.exit(f"no runs of {a.compiler}")
+    V2RULES[:] = ([V2LAB[a.compiler]] if a.compiler in V2LAB else []) if a.compiler else ["v2 clang", "v2 g++"]
+    V2RULES[:] = [r for r in V2RULES if {"v2 clang": "clang++", "v2 g++": "g++"}[r] in cal]
     print("fair runs:", [n for n, _ in runs])
     random.seed(1)
     samples = [[random.choice(runs)[1] for _ in runs] for _ in range(B)]
@@ -227,7 +275,7 @@ def main():
         with Patch(drop):
             pk, rk = default_picks(mach, cal)
         pick_sets[drop] = (pk, rk)
-        for rule in ("v1", "v2 clang", "v2 g++", "FLOPfit"):
+        for rule in ["v1"] + V2RULES + ["FLOPfit"]:
             if drop == "tiebreak" and rule == "v1":
                 continue
             if rule == "FLOPfit" and drop != "none":   # a model-free baseline: no model term to drop
@@ -253,47 +301,52 @@ def main():
 
     # ---- 2b. ablation of the ECM term on the BP1 layout choice
     lruns = layout_runs(a.layout_glob)
-    random.seed(2)
-    lsamples = [[random.choice(lruns)[1] for _ in lruns] for _ in range(B)]
-    lrep = [medians(s) for s in lsamples]
-    lall = medians([d for _, d in lruns])
-    lab = []
-    for drop in ("none", "ecm", "spill", "latency"):
-        with Patch(drop):
-            pred = {}
+    if a.compiler:
+        lruns = [(n, d) for n, d in lruns if compiler_of(os.path.join(RES, n)) == a.compiler]
+    if not lruns:
+        print('no layout runs for this selection: layout ablation skipped')
+    else:
+        random.seed(2)
+        lsamples = [[random.choice(lruns)[1] for _ in lruns] for _ in range(B)]
+        lrep = [medians(s) for s in lsamples]
+        lall = medians([d for _, d in lruns])
+        lab = []
+        for drop in ("none", "ecm", "spill", "latency"):
+            with Patch(drop):
+                pred = {}
+                for W in (4, 8):
+                    for p in P:
+                        c, wb, wp = v1.bp1_best(W, p, mach)
+                        pred[(W, p)] = "cross" if c <= min(wb, wp) else "within"
             for W in (4, 8):
-                for p in P:
-                    c, wb, wp = v1.bp1_best(W, p, mach)
-                    pred[(W, p)] = "cross" if c <= min(wb, wp) else "within"
-        for W in (4, 8):
-            ps = [p for p in P if ("cross", W, p) in lall and ("within", W, p) in lall]
-            def stat(m):
-                hits = sum(pred[(W, p)] == ("cross" if m[("cross", W, p)] <= m[("within", W, p)] else "within") for p in ps)
-                reg = geo([m[(pred[(W, p)], W, p)] / min(m[("cross", W, p)], m[("within", W, p)]) for p in ps])
-                return hits, reg
-            pt = stat(lall)
-            reps = [stat(m) for m in lrep]
-            hlo, hhi = ci([r[0] for r in reps], B)
-            rlo, rhi = ci([r[1] for r in reps], B)
-            lab.append([drop, W, len(ps), "".join("C" if pred[(W, p)] == "cross" else "w" for p in ps), pt[0], hlo, hhi,
-                        f"{pt[1]:.4f}", f"{rlo:.4f}", f"{rhi:.4f}"])
-            print(f"layout drop={drop:8} W={W}: predicted {lab[-1][3]} hits {pt[0]}/{len(ps)} [{hlo},{hhi}] regret {pt[1]:.3f}")
-    with open(os.path.join(RES, f"boot_ablation_layout_{a.tag}.csv"), "w", newline="") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(["drop", "W", "n_degrees", "predicted_layout_p1..(C=cross,w=within)", "hits", "hits_lo", "hits_hi",
-                    "time_regret", "regret_lo", "regret_hi"])
-        w.writerows(lab)
+                ps = [p for p in P if ("cross", W, p) in lall and ("within", W, p) in lall]
+                def stat(m):
+                    hits = sum(pred[(W, p)] == ("cross" if m[("cross", W, p)] <= m[("within", W, p)] else "within") for p in ps)
+                    reg = geo([m[(pred[(W, p)], W, p)] / min(m[("cross", W, p)], m[("within", W, p)]) for p in ps])
+                    return hits, reg
+                pt = stat(lall)
+                reps = [stat(m) for m in lrep]
+                hlo, hhi = ci([r[0] for r in reps], B)
+                rlo, rhi = ci([r[1] for r in reps], B)
+                lab.append([drop, W, len(ps), "".join("C" if pred[(W, p)] == "cross" else "w" for p in ps), pt[0], hlo, hhi,
+                            f"{pt[1]:.4f}", f"{rlo:.4f}", f"{rhi:.4f}"])
+                print(f"layout drop={drop:8} W={W}: predicted {lab[-1][3]} hits {pt[0]}/{len(ps)} [{hlo},{hhi}] regret {pt[1]:.3f}")
+        with open(os.path.join(RES, f"boot_ablation_layout_{a.tag}.csv"), "w", newline="") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(["drop", "W", "n_degrees", "predicted_layout_p1..(C=cross,w=within)", "hits", "hits_lo", "hits_hi",
+                        "time_regret", "regret_lo", "regret_hi"])
+            w.writerows(lab)
 
     # ---- 3. autotuning proxy (leave one run out)
     pk, rk = pick_sets["none"]
     at = []
     for W in (4, 8):
         names = list(v2.FAIR[W])
-        tuners = [("model v1 (no timing)", 0, "v1"), ("model v2 clang (no timing)", 0, "v2 clang"),
-                  ("FLOP + register-fit (no timing)", 0, "FLOPfit"),
-                  ("v1 top-2 timed", 2, "v1"), ("v1 top-3 timed", 3, "v1"),
-                  ("v2 clang top-2 timed", 2, "v2 clang"), ("v2 clang top-3 timed", 3, "v2 clang"),
-                  ("time all (autotuner)", len(names), None)]
+        tuners = [("model v1 (no timing)", 0, "v1")]
+        tuners += [(f"model {r} (no timing)", 0, r) for r in V2RULES]
+        tuners += [("FLOP + register-fit (no timing)", 0, "FLOPfit"), ("v1 top-2 timed", 2, "v1"), ("v1 top-3 timed", 3, "v1")]
+        tuners += [(f"{r} top-{k} timed", k, r) for r in V2RULES for k in (2, 3)]
+        tuners += [("time all (autotuner)", len(names), None)]
         for lab_, k, rule in tuners:
             per_run = []
             for i, (_, tune) in enumerate(runs):

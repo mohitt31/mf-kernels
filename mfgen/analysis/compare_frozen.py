@@ -12,8 +12,9 @@ Data and estimator
   * Source of truth for predictions: results/frozen_pred_skylake_v1.txt, verified first (section 0).
   * One allocation (one SLURM job) gives one value of each measured quantity (the kernel benchmarks
     already take the median over 15-31 repetitions inside the job). The point estimate is the median
-    over allocations; the 95% CI is the hierarchical bootstrap of bench/stats.py (boot_median, B=4000,
-    seed 20270207) resampling allocations. With N_ALLOC=3 the CI is coarse; it is reported, but the
+    over allocations; the 95% CI is the hierarchical bootstrap of bench/stats.py (boot_median, B=10000,
+    seed 20270207) resampling allocations [24 Dec 2026, before any Shakti data: B 4000 -> 10000 and
+    N_ALLOC 3 -> 10 for CI reporting only; no rule below changed]. The CI is reported, but the
     hit/miss decision uses the point estimate only (rule R0). The CI column says whether the whole
     interval lies on the same side (CI-firm) or crosses a class boundary (CI-straddles).
   * Primary compiler: gcc. icx is reported in its own column and does not enter the verdict.
@@ -66,7 +67,7 @@ from stats import boot_median                     # noqa: E402
 FROZEN_COMMIT = "7341445"
 FROZEN_TXT = os.path.join(MFG, "results", "frozen_pred_skylake_v1.txt")
 FROZEN_SHA = os.path.join(MFG, "results", "frozen_pred_skylake_v1.sha256")
-B, SEED = 4000, 20270207
+B, SEED = 10000, 20270207
 PS = list(range(1, 9))
 FAIR = {4: (["fx4_q2k4", "fx4_q4k2"], ["eofx4_q1k4", "eofx4_q2k2"]),
         8: (["fx8_q4k4"], ["eofx8_q2k4", "eofx8_q4k2"])}
@@ -315,6 +316,21 @@ def main():
     sec = "icx" if a.machine == "shakti" else None
     mb = load_microbench(a.machine, a.results)
 
+    # (reference, not pre-registered) trivial predictors for R1, class only, next to the model's class-only hits
+    def trivial_r1(meas_eo, P):
+        preds = {"model v1 (class only)": lambda W, p: cls_eo(P["eo"][W][p - 1]),
+                 "always even-odd": lambda W, p: "EO", "always direct": lambda W, p: "DIRECT",
+                 "threshold p>=3": lambda W, p: "EO" if p >= 3 else "DIRECT"}
+        print("\n1b) R1 reference: trivial predictors (class match only; not part of the verdict)")
+        for nm, f in preds.items():
+            for W in (4, 8):
+                ps = sorted(meas_eo[W])
+                if not ps:
+                    continue
+                h = sum(cls_eo(meas_eo[W][p]) == f(W, p) for p in ps)
+                add("R1-ref", W, nm, "", "", None, f"REF {h}/{len(ps)}", f"{nm}: {h}/{len(ps)} class hits")
+                print(f"   W={W} {nm:24s} {h}/{len(ps)}")
+
     # R1 + R2 + R3
     print("\n1) R1 even-odd / direct   (pred | measured median [95% CI] n_alloc | verdict)")
     meas_eo = {W: {} for W in (4, 8)}
@@ -331,6 +347,8 @@ def main():
                 v = ("HIT" if hit else "MISS") + " " + ci_tag(cls_eo, e)
             add("R1", W, "", p, pv, e, v, f"pred {cls_eo(pv)}" + ("" if e is None else f", meas {cls_eo(e[0])}"), icx)
             print(f"   W={W} p={p}: {pv:.2f} | {fmt(e):34s} | {v}" + (f"   icx {icx[0]:.3f}" if icx else ""))
+
+    trivial_r1(meas_eo, P)
 
     def crossover(vals):
         if 8 not in vals or vals[8] < 1.0:
@@ -428,6 +446,8 @@ def main():
     df = pd.DataFrame(rows)
     print("\nSUMMARY (hits / decidable; NO DATA not counted)")
     for rule, g in df.groupby("rule", sort=False):
+        if rule == "R1-ref":
+            continue
         dec = g[~g["verdict"].str.startswith("NO DATA")]
         h = dec["verdict"].str.startswith("HIT").sum()
         firm = dec["verdict"].str.contains("CI-firm").sum()

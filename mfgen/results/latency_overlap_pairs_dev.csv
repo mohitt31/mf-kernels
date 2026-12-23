@@ -1,0 +1,9 @@
+compiler,W,model,pairs,pairwise_median_err_pct,pairs_ordered_right,regret_pct,picks_p1..p8
+clang++,4,v1,48,17.0,31,16.7,fx4_q4k2 eofx4_q2k2 eofx4_q1k4 fx4_q2k4 eofx4_q1k4 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2
+clang++,4,v1.1,48,16.6,32,10.0,eofx4_q2k2 eofx4_q2k2 eofx4_q2k2 fx4_q2k4 fx4_q4k2 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2
+clang++,8,v1,24,15.0,14,6.4,fx8_q4k4 fx8_q4k4 eofx8_q2k4 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q2k4 eofx8_q4k2
+clang++,8,v1.1,24,23.3,11,14.9,eofx8_q4k2 fx8_q4k4 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q2k4 eofx8_q4k2
+g++,4,v1,48,33.3,18,36.8,fx4_q4k2 eofx4_q2k2 eofx4_q1k4 fx4_q2k4 eofx4_q1k4 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2
+g++,4,v1.1,48,33.2,16,58.2,eofx4_q2k2 eofx4_q2k2 eofx4_q2k2 fx4_q2k4 fx4_q4k2 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2
+g++,8,v1,24,12.7,16,4.9,fx8_q4k4 fx8_q4k4 eofx8_q2k4 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q2k4 eofx8_q4k2
+g++,8,v1.1,24,12.3,17,11.9,eofx8_q4k2 fx8_q4k4 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q2k4 eofx8_q4k2

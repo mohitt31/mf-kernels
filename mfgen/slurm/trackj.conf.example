@@ -18,6 +18,6 @@ CLOCK_BUILDS="avx512:-march=skylake-avx512 avx2:-march=skylake-avx512 -mprefer-v
 PERF="${PERF:-perf}"
 
 # Overrides of shakti.conf values (uncomment to use):
-# NALLOC=5
+# NALLOC=10
 # MODULE_CLANG="llvm/17"
 # NOMINAL_GHZ="2.4"
