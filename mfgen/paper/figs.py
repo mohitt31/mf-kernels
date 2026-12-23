@@ -31,7 +31,12 @@ C_AVX512 = "#d95f02"   # orange (blue/orange: safe under deuteranopia)
 GREY = "#6B6B6B"
 
 
+POSTER = False
+
+
 def style(poster=False):
+    global POSTER
+    POSTER = poster
     s = (32, 28, 24) if poster else (9, 8, 7)
     plt.rcParams.update({
         "font.size": s[0], "axes.labelsize": s[0], "axes.titlesize": s[0],
@@ -42,7 +47,7 @@ def style(poster=False):
         "savefig.dpi": 400, "savefig.bbox": "tight", "pdf.fonttype": 42, "ps.fonttype": 42,
         "lines.linewidth": 3.0 if poster else 1.4, "lines.markersize": 14 if poster else 4.5,
     })
-    return (7.88, 5.6) if poster else (3.38, 2.6)  # 0.12 in narrower: the tight box adds the outside legend back
+    return (7.88, 6.6) if poster else (3.38, 2.6)  # 0.12 in narrower: the tight box adds the outside legend back
 
 
 def med_rng(v):
@@ -120,7 +125,7 @@ def fig_crossover(res, machine, size, tag):
         m = [med_rng(fair[(W, p)]) for p in ps]
         n_runs = max(n_runs, max(len(fair[(W, p)]) for p in ps))
         ax.fill_between(ps, [x[1] for x in m], [x[2] for x in m], color=c, alpha=0.18, lw=0)
-        ax.plot(ps, [x[0] for x in m], marker=mk, color=c, label=f"{lab} measured")
+        ax.plot(ps, [x[0] for x in m], marker=mk, color=c, label=(lab if POSTER else f"{lab} measured"))
         if mach:
             ax.plot(ps, [eo_vs_direct(W, p, mach) for p in ps], ls=(0, (2, 2)), marker=mk,
                     mfc="white", color=c, label=f"{lab} model")
@@ -131,7 +136,7 @@ def fig_crossover(res, machine, size, tag):
     ax.text(0.99, 0.02, "above 1: even-odd faster", transform=ax.transAxes, ha="right", va="bottom",
             color=GREY, fontsize=plt.rcParams["legend.fontsize"])
     ax.margins(x=0.04)
-    fig.legend(loc="outside lower center", ncols=2)
+    fig.legend(loc="outside lower center", ncols=2, columnspacing=0.8, handlelength=1.6, handletextpad=0.4)
     caption = (f"Strided middle pass, best tile per algorithm, both compile-time specialised. "
                f"Line: median, band: min-max over {n_runs} runs ({tag}). Open markers: model v1 "
                f"({machine}), parameters from the machine file only.")
@@ -141,7 +146,8 @@ def fig_crossover(res, machine, size, tag):
 def fig_layout(res, size, tag):
     lay, _ = load_layout(res)
     fig, ax = plt.subplots(figsize=size, layout="constrained")
-    for W, c, lab, mk in ((4, C_AVX2, "AVX2 (W = 4)", "o"), (8, C_AVX512, "AVX-512 (W = 8)", "s")):
+    for W, c, lab, mk in ((4, C_AVX2, "AVX2" if POSTER else "AVX2 (W = 4)", "o"),
+                          (8, C_AVX512, "AVX-512" if POSTER else "AVX-512 (W = 8)", "s")):
         ps = sorted(p for (w, p) in lay if w == W)
         if not ps:
             continue
@@ -152,15 +158,15 @@ def fig_layout(res, size, tag):
         ax.plot(sweet, [statistics.median(lay[(W, p)]) for p in sweet], ls="none", marker=mk,
                 ms=plt.rcParams["lines.markersize"] * 2.0, mfc="none", mec=c, mew=1.0)
     ax.plot([], [], ls="none", marker="o", mfc="none", mec=GREY, ms=plt.rcParams["lines.markersize"] * 2.0,
-            mew=1.0, label="no lane padding")
+            mew=1.0, label="no padding" if POSTER else "no lane padding")
     ref_line(ax)
     ax.set_xlabel("Polynomial degree p")
-    ax.set_ylabel("Within / cross-element speed")
+    ax.set_ylabel("Within / cross speed" if POSTER else "Within / cross-element speed")
     ax.set_xticks(range(1, 16, 2))
     ax.text(0.99, 0.02, "above 1: within-element faster", transform=ax.transAxes, ha="right",
             va="bottom", color=GREY, fontsize=plt.rcParams["legend.fontsize"])
     ax.margins(x=0.03)
-    fig.legend(loc="outside lower center", ncols=2)
+    fig.legend(loc="outside lower center", ncols=(2 if POSTER else 2))
     caption = ("Full BP1 mass operator, best configuration per layout, L2-resident pool of elements, "
                f"gather/scatter excluded ({tag}). Line: median, band: min-max (6 runs for p <= 8, 2 for p > 8). "
                "Ringed points: n_q a multiple of W (no lane padding).")
@@ -184,7 +190,7 @@ def fig_permute(res, size, tag):
     ax.text(0.99, 0.98, "below 1: permute slower", transform=ax.transAxes, ha="right", va="top",
             color=GREY, fontsize=plt.rcParams["legend.fontsize"])
     ax.margins(x=0.04)
-    fig.legend(loc="outside lower center", ncols=2)
+    fig.legend(loc="outside lower center", ncols=(2 if POSTER else 2))
     caption = ("Within-element BP1 operator with the contiguous-axis pass done by in-register lane "
                "broadcast (vpermpd, forced via inline asm) vs broadcast from memory, best tile each. "
                f"Median and min-max over 6 runs ({tag}).")
@@ -207,12 +213,12 @@ def fig_mfgen(res, size, tag):
             mew=0.8, label="single run")
     ref_line(ax)
     ax.set_xlabel("Polynomial degree p")
-    ax.set_ylabel("Time / better hand-picked variant")
+    ax.set_ylabel("Time vs best hand-picked" if POSTER else "Time / better hand-picked variant")
     ax.set_xticks(range(1, 9))
     ax.text(0.99, 0.98, "below 1: model pick faster", transform=ax.transAxes, ha="right", va="top",
             color=GREY, fontsize=plt.rcParams["legend.fontsize"])
     ax.margins(x=0.04, y=0.08)
-    fig.legend(loc="outside lower center", ncols=3, columnspacing=0.9, handletextpad=0.4)
+    fig.legend(loc="outside lower center", ncols=(2 if POSTER else 3), columnspacing=0.9, handletextpad=0.4)
     allv = [statistics.median(v) for v in d.values()]
     gm = statistics.geometric_mean(allv) if allv else float("nan")
     caption = ("Full operator with every pass's kernel chosen by mf-gen from model v1 alone, relative to "
