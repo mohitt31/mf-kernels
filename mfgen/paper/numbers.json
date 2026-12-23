@@ -7,17 +7,39 @@
   "regretQuadFlopAnyTwo",
   "regretQuadFlopAlgTwo",
   "regretQuadFixedTwo",
+  "regretQuadFlopFitTwo",
   "regretQuadModelWide",
   "regretQuadModelAlgWide",
   "regretQuadFlopAnyWide",
   "regretQuadFlopAlgWide",
   "regretQuadFixedWide",
+  "regretQuadFlopFitWide",
   "quadPoints",
   "scaleEffFortyRange",
   "effGhzAvxFiveTwelve",
   "effGhzAvxTwo"
  ],
  "numbers": {
+  "ablFlopFitNoneTwo": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), FLOPfit, drop=none, W=4",
+   "static": false,
+   "value": "19.2"
+  },
+  "ablFlopFitNoneTwoCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), FLOPfit, drop=none, W=4 (95% CI)",
+   "static": false,
+   "value": "2.6--69.4"
+  },
+  "ablFlopFitNoneWide": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), FLOPfit, drop=none, W=8",
+   "static": false,
+   "value": "10.7"
+  },
+  "ablFlopFitNoneWideCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), FLOPfit, drop=none, W=8 (95% CI)",
+   "static": false,
+   "value": "2.6--18.4"
+  },
   "ablVoneNoLatTwo": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=latency, W=4",
    "static": false,
@@ -759,6 +781,38 @@
    "source": "no trackj_quad_regret.csv",
    "value": null
   },
+  "regretAlgFlopFitTwo": {
+   "raw": 1.0629420799354599,
+   "source": "regret CSV, column for 'algflopfit', W=4: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "6.3"
+  },
+  "regretAlgFlopFitTwoPerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "5 of 8"
+  },
+  "regretAlgFlopFitTwoWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "52"
+  },
+  "regretAlgFlopFitWide": {
+   "raw": 1.0232029104430915,
+   "source": "regret CSV, column for 'algflopfit', W=8: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "2.3"
+  },
+  "regretAlgFlopFitWidePerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "6 of 8"
+  },
+  "regretAlgFlopFitWideWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "19"
+  },
   "regretAlgFlopTwo": {
    "raw": 1.0629420799354599,
    "source": "regret CSV, column for 'algflop', W=4: (geo-mean regret - 1) in %",
@@ -887,6 +941,38 @@
    "static": false,
    "value": "1"
   },
+  "regretAlgVtwoGccTwo": {
+   "raw": 1.0,
+   "source": "regret CSV, column for 'algvtwogcc', W=4: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "0.0"
+  },
+  "regretAlgVtwoGccTwoPerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "8 of 8"
+  },
+  "regretAlgVtwoGccTwoWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "0"
+  },
+  "regretAlgVtwoGccWide": {
+   "raw": 1.031753958006883,
+   "source": "regret CSV, column for 'algvtwogcc', W=8: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "3.2"
+  },
+  "regretAlgVtwoGccWidePerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "5 of 8"
+  },
+  "regretAlgVtwoGccWideWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "14"
+  },
   "regretFixedTwo": {
    "raw": 1.139017313369956,
    "source": "regret CSV, column for 'fixed', W=4: (geo-mean regret - 1) in %",
@@ -950,6 +1036,38 @@
    "source": "idem: worst case in %",
    "static": false,
    "value": "39"
+  },
+  "regretFlopFitTwo": {
+   "raw": 1.1923924376763646,
+   "source": "regret CSV, column for 'flopfit', W=4: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "19.2"
+  },
+  "regretFlopFitTwoPerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "0 of 8"
+  },
+  "regretFlopFitTwoWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "62"
+  },
+  "regretFlopFitWide": {
+   "raw": 1.1066483996664815,
+   "source": "regret CSV, column for 'flopfit', W=8: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "10.7"
+  },
+  "regretFlopFitWidePerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "4 of 8"
+  },
+  "regretFlopFitWideWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "64"
   },
   "regretFlopTwo": {
    "raw": 1.0654458284142707,
@@ -1039,6 +1157,14 @@
    "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
    "value": null
   },
+  "regretQuadFlopFitTwo": {
+   "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
+   "value": null
+  },
+  "regretQuadFlopFitWide": {
+   "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
+   "value": null
+  },
   "regretQuadModelAlgTwo": {
    "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
    "value": null
@@ -1054,6 +1180,38 @@
   "regretQuadModelWide": {
    "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
    "value": null
+  },
+  "regretTileFlopFitTwo": {
+   "raw": 1.1219003878644227,
+   "source": "regret CSV, column for 'tileflopfit', W=4: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "12.2"
+  },
+  "regretTileFlopFitTwoPerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "0 of 8"
+  },
+  "regretTileFlopFitTwoWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "28"
+  },
+  "regretTileFlopFitWide": {
+   "raw": 1.0815267872771792,
+   "source": "regret CSV, column for 'tileflopfit', W=8: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "8.2"
+  },
+  "regretTileFlopFitWidePerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "5 of 8"
+  },
+  "regretTileFlopFitWideWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "38"
   },
   "regretTileVoneTwo": {
    "raw": 1.1009502209334665,
@@ -1118,6 +1276,38 @@
    "source": "idem: worst case in %",
    "static": false,
    "value": "21"
+  },
+  "regretTileVtwoGccTwo": {
+   "raw": 1.058340035985451,
+   "source": "regret CSV, column for 'tilevtwogcc', W=4: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "5.8"
+  },
+  "regretTileVtwoGccTwoPerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "4 of 8"
+  },
+  "regretTileVtwoGccTwoWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "27"
+  },
+  "regretTileVtwoGccWide": {
+   "raw": 1.0,
+   "source": "regret CSV, column for 'tilevtwogcc', W=8: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "0.0"
+  },
+  "regretTileVtwoGccWidePerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "8 of 8"
+  },
+  "regretTileVtwoGccWideWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "0"
   },
   "regretVoneTwo": {
    "raw": 1.1693330653542795,
@@ -1243,6 +1433,16 @@
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), time all (autotuner), W=8, 24 kernel timings",
    "static": false,
    "value": "7.8"
+  },
+  "tuneFlopFitTwo": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), FLOP + register-fit (no timing), W=4, 0 kernel timings",
+   "static": false,
+   "value": "21.6"
+  },
+  "tuneFlopFitWide": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), FLOP + register-fit (no timing), W=8, 0 kernel timings",
+   "static": false,
+   "value": "10.9"
   },
   "tuneModelVoneTwo": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v1 (no timing), W=4, 0 kernel timings",

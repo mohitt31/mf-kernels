@@ -29,6 +29,34 @@ FAIR = {4: {"fx4_q2k4": ("direct", 2, 4), "fx4_q4k2": ("direct", 4, 2),
         8: {"fx8_q4k4": ("direct", 4, 4), "eofx8_q2k4": ("eo", 2, 4), "eofx8_q4k2": ("eo", 4, 2)}}
 
 
+R_OF_W = {2: 32, 4: 16, 8: 32}   # vector registers: NEON 32 (v0-v31), AVX2 16 (ymm), AVX-512 32 (zmm)
+
+
+def live_regs(alg, nd, qb, kb):
+    """vector registers live in one register tile; the same count as model_v2.live_regs (checked there):
+    direct = QB*KB accumulators + KB inputs + 1 coefficient; even-odd = E/O for KB spectators (2*NI*KB)
+    + X/Y accumulators (2*QB*KB) + 3 (coefficient, temporaries). nd = contracted length."""
+    if alg == "direct":
+        return qb * kb + kb + 1
+    ni = nd // 2 + nd % 2
+    return 2 * ni * kb + 2 * qb * kb + 3
+
+
+def flopfit_pick(cands, nq, nd, R):
+    """FLOP + register-fit baseline (no timing, no model): the algorithm with fewer FLOPs per call
+    (direct on a tie), then, among that algorithm's tiles, the one with the most independent accumulator
+    chains (QB*KB) whose live registers fit the register file R; ties -> larger KB, then name.
+    If no tile of that algorithm fits, the one with the fewest live registers (least spilling).
+    cands: {name: (alg, QB, KB)}; nq, nd: rows and contracted length of the contraction."""
+    fe, fd = flops("eo", nq, nd), flops("direct", nq, nd)
+    fa = "eo" if fe < fd else "direct"
+    tiles = sorted(n for n, c in cands.items() if c[0] == fa)
+    fit = [n for n in tiles if live_regs(fa, nd, cands[n][1], cands[n][2]) <= R]
+    if fit:
+        return max(fit, key=lambda n: (cands[n][1] * cands[n][2], cands[n][2], [-ord(ch) for ch in n]))
+    return min(tiles, key=lambda n: (live_regs(fa, nd, cands[n][1], cands[n][2]), -cands[n][1] * cands[n][2], -cands[n][2], n))
+
+
 def flops(alg, nq, nd):
     if alg == "direct":
         return 2 * nq * nd

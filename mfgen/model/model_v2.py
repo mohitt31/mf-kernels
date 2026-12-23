@@ -120,8 +120,8 @@ def cmd_calibrate(args):
     print(f"wrote {len(rows)} loop rows for {len({(r['compiler'], r['kernel']) for r in rows})} compiled kernels -> {out}")
 
 
-def load_calibration(march, compiler):
-    path = calib_path(march)
+def load_calibration(march, compiler, path=None):
+    path = path or calib_path(march)
     cal = defaultdict(list)
     if not os.path.exists(path):
         return cal

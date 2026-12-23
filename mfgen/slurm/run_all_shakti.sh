@@ -7,7 +7,7 @@
 #   RUN_TAG=2027-01-10 bash mfgen/slurm/run_all_shakti.sh   # resume a campaign started on another day
 #
 # Pipeline (all jobs are separate SLURM allocations, chained with --dependency):
-#   calibrate (compile-only audit for model v2, no dependency)
+#   calibrate (compile-only audit for model v2 + frozen v2 picks, no dependency; all timing waits for it)
 #   microbench ──afterok──> stream ──afterok──> bench <c> x N_ALLOC for c in COMPILERS (gcc icx clang)
 #                                         bench gcc #1 ──afterok──> baselines x N_ALLOC_BASELINES
 #   Track J (TRACKJ_STEPS, after stream): tj_bench / tj_clock / tj_scale / tj_gs x N_ALLOC,
@@ -147,7 +147,8 @@ fi
 # ---------------------------------------------------------------- the chain
 CAL=""
 if [ "${RUN_CALIBRATE:-1}" = 1 ]; then submit calibrate "" mfgen/slurm/shakti_calibrate.sbatch ""; CAL="$ID"; fi
-submit microbench "" mfgen/slurm/shakti_microbench.sbatch "";            MB="$ID"
+# every timing job waits for the compile-only calibrate job, which freezes model v2's picks (track N)
+submit microbench "$(dep_ok "${CAL:-}")" mfgen/slurm/shakti_microbench.sbatch "";            MB="$ID"
 submit stream "$(dep_ok "$MB")" mfgen/slurm/shakti_stream.sbatch "";      ST="$ID"
 
 ALL=("$CAL" "$MB" "$ST"); FIRST_GCC=""

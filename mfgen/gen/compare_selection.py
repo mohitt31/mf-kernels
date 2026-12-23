@@ -11,6 +11,9 @@ measured best / measured speed of the pick (1.00 = the autotuning oracle). Rules
               FLOPs do not depend on the tile, so FLOP's tile choice is a tie-break, not information.
               Also reported: FLOP (any tile) = expected regret with the tile drawn uniformly among
               the candidates of the FLOP-chosen algorithm (geo-mean over those tiles).
+    FLOPfit   FLOP + register-fit tile (baseline_kempf.flopfit_pick): FLOP picks the algorithm, then the
+              tile with the most accumulator chains whose live registers fit the register file
+              (AVX2 16, AVX-512 32), ties -> larger KB; none fits -> fewest live registers.
 Each regret is split into algorithm regret (best overall / best tile of the picked algorithm) and
 tile regret (best tile of the picked algorithm / the pick); total = algorithm x tile. Summaries
 give geo-mean, median, IQR and worst case; results/compare_selection_summary_dev.csv holds them.
@@ -30,7 +33,7 @@ import model_v2 as v2  # noqa: E402
 from model_v0 import load_machine  # noqa: E402
 
 RES = os.path.join(HERE, "..", "results")
-RULES = ["v1", "v2 g++", "v2 clang", "Kempf", "FLOP"]
+RULES = ["v1", "v2 g++", "v2 clang", "Kempf", "FLOP", "FLOPfit"]
 
 
 def main():
@@ -69,6 +72,8 @@ def main():
                 picks[lab] = inv[v2.pick(list(names.values()), {names[nm]: c for nm, c in c2.items()}, nd)]
             picks["Kempf"] = min(names, key=lambda k: (kempf.kempf_cost(names[k], nq, nd), k))
             picks["FLOP"] = min(names, key=lambda k: (kempf.flops(names[k][0], nq, nd), -names[k][1] * names[k][2], k))
+            picks["FLOPfit"] = kempf.flopfit_pick(names, nq, nd, mach["isa_modes"][v2.v1.mode_of(W)]["R"])
+            assert all(kempf.live_regs(a, nd, q, k) == v2.live_regs(a, nd, q, k) for a, q, k in names.values())
             reg = {r: best / m[picks[r]] for r in RULES}
             alg_of = lambda nm: names[nm][0]
             best_of = lambda a: max(m[k] for k in names if alg_of(k) == a)
