@@ -16,6 +16,9 @@ It refuses to overwrite an existing frozen file. Commit both files on their own,
     python3 mfgen/gen/freeze_colloc.py --machine skylake_gold6148
     cd mfgen && sha256sum -c results/frozen_pred_colloc_skylake_gold6148_v1.sha256
 --out DIR writes elsewhere (dry runs and tests).
+--model v1_1 scores with model v1.1 (model/model_v1_1.py: model v1 + the track-Q count changes, mf-gen's
+cost re-bound with model_v1_1.view) and writes frozen_pred_colloc_<machine>_v1_1.{csv,sha256}; its hashes
+add model_v1_1.py and results/PREREG_v2.md (the rules the v1.1 freezes are scored by).
 """
 import argparse, csv, hashlib, os, sys
 
@@ -44,18 +47,23 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--machine", default="skylake_gold6148")
     ap.add_argument("--out", default=os.path.join(MF, "results"))
+    ap.add_argument("--model", choices=("v1", "v1_1"), default="v1")
     a = ap.parse_args()
     mach = load_machine(a.machine)
-    base = os.path.join(a.out, f"frozen_pred_colloc_{a.machine}_v1")
+    mg = mfgen
+    if a.model == "v1_1":
+        import model_v1_1  # noqa: E402
+        mg = model_v1_1.view(mfgen)
+    base = os.path.join(a.out, f"frozen_pred_colloc_{a.machine}_{a.model}")
     if os.path.exists(base + ".csv"):
         sys.exit(f"{base}.csv exists: frozen files are never overwritten")
     rows = []
     for W in (4, 8):
-        sets = {"fair": [cfg for cfg in v2.FAIR[W].values()], "all": mfgen.candidates(W, mach)}
+        sets = {"fair": [cfg for cfg in v2.FAIR[W].values()], "all": mg.candidates(W, mach)}
         for sname, cands in sets.items():
             for p in range(1, 9):
                 n = p + 2
-                scored = sorted((mfgen.cost(c, W, n, n, mach, True, square_passes(n)), c) for c in cands)
+                scored = sorted((mg.cost(c, W, n, n, mach, True, square_passes(n)), c) for c in cands)
                 (c0, (alg, QB, KB)) = scored[0]
                 rank = " ".join(f"{c[0]}:q{c[1]}k{c[2]}={t:.0f}" for t, c in scored)
                 rows.append([sname, W, p, n, f"{alg}:q{QB}k{KB}", f"{c0:.1f}", rank])
@@ -67,6 +75,8 @@ def main():
     srcs = [base + ".csv", os.path.abspath(__file__), os.path.join(HERE, "mfgen.py"),
             os.path.join(MF, "model", "model_v0.py"), os.path.join(MF, "model", "model_v1.py"),
             os.path.join(MF, "model", "model_v2.py"), os.path.join(MF, "machines", f"{a.machine}.yaml")]
+    if a.model == "v1_1":
+        srcs[5:5] = [os.path.join(MF, "model", "model_v1_1.py"), os.path.join(MF, "results", "PREREG_v2.md")]
     with open(base + ".sha256", "w") as f:
         for s in srcs:
             rel = os.path.relpath(s, MF) if os.path.abspath(a.out).startswith(os.path.abspath(MF)) else s
