@@ -48,16 +48,21 @@ def tmpl_name(fair, NQ, ND, deriv):
     return f"t_{fair}_{NQ}x{ND}_{'d' if deriv else 'v'}"
 
 
+# square (n_q, n_q) passes of the BP3 collocation gradient (kernels/colloc.hpp), p = 1..8; template kernels only
+SQUARE_SHAPES = [(p + 2, p + 2) for p in range(1, 9)]
+
+
 def cmd_calibrate(args):
     import audit as au
     sys.path.insert(0, os.path.join(HERE, "..", "gen"))
     import emit
     lines = ['#include "fixed.hpp"', "using namespace mfg;", '#define A extern "C" __attribute__((noinline))']
     sig = "(const double* S, const double* u, double* v, int no, int ni)"
+    square = getattr(args, "square", False)
     for W, cfgs in FAIR.items():
         guard = "__AVX512F__" if W == 8 else "__AVX2__"
         lines.append(f"#if defined({guard})")
-        for NQ, ND in emit.SHAPES:
+        for NQ, ND in (SQUARE_SHAPES if square else emit.SHAPES):
             for name, (alg, QB, KB) in cfgs.items():
                 for deriv in ((False,) if alg == "direct" else (False, True)):
                     fn = tmpl_name(name, NQ, ND, deriv)
@@ -65,7 +70,7 @@ def cmd_calibrate(args):
                             f"contract_eo_fx<{W}, {NQ}, {ND}, {QB}, {KB}, {'true' if deriv else 'false'}>(S, u, v, no, ni);")
                     lines.append(f"A void audit_v2_{fn}{sig} {{ {body} }}")
         lines.append("#endif")
-    if args.with_gen:   # mf-gen emitted kernels, all 16 shapes, W = 4 and (AVX-512) W = 8
+    if args.with_gen and not square:   # mf-gen emitted kernels, all 16 shapes, W = 4 and (AVX-512) W = 8
         lines.insert(1, '#include "gen/gen_kernels.hpp"')
         for Wg, guard in ((4, "__AVX2__"), (8, "__AVX512F__")):
             if Wg == 8 and args.no_w8:
@@ -113,6 +118,11 @@ def cmd_calibrate(args):
                 rows.append(r)
     out = calib_path(args.march)
     keys = ["compiler", "march", "kernel", "loop", "N_INST", "N_FMA", "N_LD", "N_ST", "N_SH", "N_ADD", "A_chains", "spill_st", "spill_ld"]
+    if square:
+        # own translation unit, merged into the existing CSV: rows of the rectangular kernels stay byte-identical
+        sq = {tmpl_name(n, NQ, ND, d) for NQ, ND in SQUARE_SHAPES for cfgs in FAIR.values() for n in cfgs for d in (False, True)}
+        old = [r for r in csv.DictReader(open(out))] if os.path.exists(out) else []
+        rows = [r for r in old if r["kernel"] not in sq] + rows
     with open(out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=keys, lineterminator="\n"); w.writeheader()
         for r in rows:
@@ -509,6 +519,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("calibrate"); c.add_argument("--march", default="native"); c.add_argument("--with-gen", action="store_true")
     c.add_argument("--no-w8", action="store_true", help="skip the W = 8 emitted kernels")
+    c.add_argument("--square", action="store_true", help="audit only the square collocation-gradient shapes (template kernels), merge into the CSV")
     r = sub.add_parser("regret"); r.add_argument("--machine", default="dev_goldencove"); r.add_argument("--march", default="native")
     r.add_argument("--exact-only", action="store_true", help="pre-track-F matcher (exact FMA count only)")
     r.add_argument("--rate", action="store_true", help="also use the per-FMA-rate tier (crude; off by default)")

@@ -198,7 +198,8 @@ MFG_INLINE void contract_eo_fx(const double* MFG_RESTRICT S, const double* MFG_R
 
 // ------------------------------------------------------------- dispatch
 // MidFn-compatible wrappers: (S, u, v, n_rows_out, n_contract, n_out, n_in).
-// Shapes covered: CEED BPs, p = 1..8 -> (NQ, ND) in {(p+2, p+1), (p+1, p+2)}.
+// Shapes covered: CEED BPs, p = 1..8 -> (NQ, ND) in {(p+2, p+1), (p+1, p+2)}, plus the square
+// (p+2, p+2) collocation-derivative passes of BP3 (colloc.hpp).
 template <int W, int QB, int KB, int NQ, int ND>
 void fx_entry(const double* S, const double* u, double* v, int, int, int no, int ni) {
   contract_fx<W, NQ, ND, QB, KB>(S, u, v, no, ni);
@@ -210,7 +211,8 @@ void eo_entry(const double* S, const double* u, double* v, int, int, int no, int
 
 #define MFG_SHAPES(X)                                                                  \
   X(3, 2) X(2, 3) X(4, 3) X(3, 4) X(5, 4) X(4, 5) X(6, 5) X(5, 6) X(7, 6) X(6, 7)       \
-  X(8, 7) X(7, 8) X(9, 8) X(8, 9) X(10, 9) X(9, 10)
+  X(8, 7) X(7, 8) X(9, 8) X(8, 9) X(10, 9) X(9, 10)                                   \
+  X(3, 3) X(4, 4) X(5, 5) X(6, 6) X(7, 7) X(8, 8) X(9, 9) X(10, 10)
 
 template <int W, int QB, int KB>
 inline MidFn fx_for(int nq, int nd) {

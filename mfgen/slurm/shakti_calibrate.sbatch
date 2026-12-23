@@ -35,6 +35,8 @@ if [ -n "${SHAKTI_PYTHON_MODULE:-}" ]; then module load $SHAKTI_PYTHON_MODULE; f
 { date; hostname; module list 2>&1; for x in g++ clang++ icpx llvm-mca; do command -v $x && $x --version | head -1; done; } \
   > "$RUN/calibrate_env.txt" 2>&1
 python3 mfgen/model/model_v2.py calibrate --march skylake-avx512 --with-gen 2>&1 | tee "$RUN/calibrate.log"
+# square (n_q, n_q) collocation-derivative passes of BP3 (track S), own translation unit, merged into the CSV
+python3 mfgen/model/model_v2.py calibrate --march skylake-avx512 --square 2>&1 | tee -a "$RUN/calibrate.log"
 cp mfgen/results/audit_v2_skylake-avx512.csv "$RUN/"
 python3 mfgen/audit/audit.py --no-neon --out "$RUN/audit_skylake.csv" --keep-asm "$RUN/asm_audit" \
   2>&1 | tee "$RUN/audit.log" || echo "WARNING: audit.py failed (calibration above is still usable)"

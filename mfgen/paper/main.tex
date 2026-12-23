@@ -74,7 +74,7 @@ All kernels contract the middle index of an $x$-fastest tensor,
 \[
 v[(o\,\nq + q)\,n_{\mathrm{in}} + j] = \sum_{i} S_{qi}\; u[(o\,\nd + i)\,n_{\mathrm{in}} + j],
 \]
-with $W$ elements in the lanes of each entry (cross-element layout), so the three passes of BP1 and BP3 need no memory transposes. The gradient shares passes and takes 7 contractions, its transpose 8. We use $\nd=p+1$ nodes and $\nq=p+2$ Gauss points per direction; \cref{sec:node} adds $\nq=p+1$ and $\nq=p+3$.
+with $W$ elements in the lanes of each entry (cross-element layout), so the three passes of BP1 and BP3 need no memory transposes. The gradient shares the first pass and takes 8 contractions, as does its transpose. The collocation variant used by deal.II for $\nq=p+2$ interpolates to the Gauss points once and differentiates there with the square $\nq\times\nq$ collocation matrix (6 + 6 contractions); from $p=\colGradFromP$ the 8 + 8 scheme performs \colGradExtraRange\% more multiply-adds, and both schemes are measured. We use $\nd=p+1$ nodes and $\nq=p+2$ Gauss points per direction; \cref{sec:node} adds $\nq=p+1$ and $\nq=p+3$.
 
 \paragraph{Direct.} A $Q_B\times K_B$ register tile keeps $Q_B K_B$ independent accumulators; each step loads $K_B$ vectors, broadcasts $Q_B$ coefficients and issues $Q_B K_B$ FMAs.
 
