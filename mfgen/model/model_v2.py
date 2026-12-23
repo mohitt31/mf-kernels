@@ -63,8 +63,16 @@ def cmd_calibrate(args):
             for NQ, ND in emit.SHAPES:
                 nm = emit.dname(W, NQ, ND, QB, KB, bmem) if alg == "d" else emit.ename(W, NQ, ND, QB, KB, False)
                 lines.append(f"A void audit_v2_{nm}(const double* S, const double* u, double* v, int no, int ni) {{ gen::{nm}(S, u, v, no, ni); }}")
+        # track D: spill-aware even-odd schedules ("r": budgeted residency, "x": X/Y in two passes)
+        for W2, QB, KB in getattr(emit, "EO2_CONFIGS", []):
+            if W2 != 4:
+                continue
+            for NQ, ND in emit.SHAPES:
+                for sched in ("r", "x"):
+                    nm = emit.ename(W2, NQ, ND, QB, KB, False, sched)
+                    lines.append(f"A void audit_v2_{nm}(const double* S, const double* u, double* v, int no, int ni) {{ gen::{nm}(S, u, v, no, ni); }}")
         lines.append("#endif")
-    tmp = tempfile.mkdtemp(prefix="v2cal-", dir=os.path.join(ROOT, "build_A") if os.path.isdir(os.path.join(ROOT, "build_A")) else None)
+    tmp = tempfile.mkdtemp(prefix="v2cal-", dir=next((os.path.join(ROOT, d) for d in ("build_D", "build_A") if os.path.isdir(os.path.join(ROOT, d))), None))
     tu = os.path.join(tmp, "v2_tu.cpp")
     open(tu, "w").write("\n".join(lines) + "\n")
     rows = []
