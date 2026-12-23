@@ -30,8 +30,8 @@
 \newcommand{\bpThreeEightEo}{41.0}
 % bpThreeEightBlocked: bench_op_dev_fx.csv: BP3 p=8 blocked GFLOP/s (median over reps)
 \newcommand{\bpThreeEightBlocked}{16.3}
-% gsShareRange: README finding 25 (MFG_SKIP_GS dev runs, 2 runs, not saved as CSV)  [STATIC: not regenerated from a CSV]
-\newcommand{\gsShareRange}{18--24}
+% gsShareRange: MISSING (no bench_op_gsline.csv + bench_op_nogs.csv pair; produced by slurm/shakti_bench.sbatch)
+\newcommand{\gsShareRange}{\textcolor{red}{[missing: no bench\_op\_gsline.csv + bench\_op\_nogs.csv pair; produced by slurm/shakti\_bench.sbatch]}}
 % crossWsLowKiB: layout*.csv: ws_kib of the cross-element scratch, W=8, p=4
 \newcommand{\crossWsLowKiB}{63}
 % crossWsHighMiB: layout_ext*.csv: ws_kib/1024 of the cross-element scratch, W=8, p=14
@@ -119,11 +119,11 @@
 % regretFixedTwoPerfect: idem: picks equal to the measured best
 \newcommand{\regretFixedTwoPerfect}{1 of 8}
 % regretVtwoGccWide: regret CSV, column for 'vtwogcc', W=8: (geo-mean regret - 1) in %
-\newcommand{\regretVtwoGccWide}{12.2}
+\newcommand{\regretVtwoGccWide}{14.9}
 % regretVtwoGccWideWorst: idem: worst case in %
 \newcommand{\regretVtwoGccWideWorst}{87}
 % regretVtwoGccWidePerfect: idem: picks equal to the measured best
-\newcommand{\regretVtwoGccWidePerfect}{4 of 8}
+\newcommand{\regretVtwoGccWidePerfect}{3 of 8}
 % regretVtwoGccTwo: regret CSV, column for 'vtwogcc', W=4: (geo-mean regret - 1) in %
 \newcommand{\regretVtwoGccTwo}{14.5}
 % regretVtwoGccTwoWorst: idem: worst case in %
@@ -246,7 +246,7 @@
 \newcommand{\genMca}{76.6}
 % tplMca: audit.csv: llvm-mca cycles/iter, fx8_p8
 \newcommand{\tplMca}{97.1}
-% tplUnrollSpills: README finding 14: g++ spill stores in the template AVX-512 kernel with the q-block loop unrolled (interactive audit)  [STATIC: not regenerated from a CSV]
+% tplUnrollSpills: unroll_spills.csv (audit/unroll_spills.py): g++ spill stores, template AVX-512 direct p=8 with the q-block loop unrolled
 \newcommand{\tplUnrollSpills}{229}
-% gccUnrollSpills: notes/trackA.md: spill count of g++ with the ignored no-unroll pragma (interactive audit)  [STATIC: not regenerated from a CSV]
+% gccUnrollSpills: unroll_spills.csv (audit/unroll_spills.py): g++ spill stores, emitted AVX-512 direct p=8 relying on '#pragma GCC unroll 1' only
 \newcommand{\gccUnrollSpills}{228}

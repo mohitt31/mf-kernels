@@ -1,6 +1,8 @@
 {
  "final": false,
- "missing": [],
+ "missing": [
+  "gsShareRange"
+ ],
  "numbers": {
   "bpThreeEightBlocked": {
    "source": "bench_op_dev_fx.csv: BP3 p=8 blocked GFLOP/s (median over reps)",
@@ -108,8 +110,8 @@
    "value": "0.74"
   },
   "gccUnrollSpills": {
-   "source": "notes/trackA.md: spill count of g++ with the ignored no-unroll pragma (interactive audit)",
-   "static": true,
+   "source": "unroll_spills.csv (audit/unroll_spills.py): g++ spill stores, emitted AVX-512 direct p=8 relying on '#pragma GCC unroll 1' only",
+   "static": false,
    "value": "228"
   },
   "genMca": {
@@ -123,9 +125,8 @@
    "value": "11"
   },
   "gsShareRange": {
-   "source": "README finding 25 (MFG_SKIP_GS dev runs, 2 runs, not saved as CSV)",
-   "static": true,
-   "value": "18--24"
+   "source": "no bench_op_gsline.csv + bench_op_nogs.csv pair; produced by slurm/shakti_bench.sbatch",
+   "value": null
   },
   "layoutAgreeTwo": {
    "source": "model_v1_validation.csv: degrees where predicted and measured within/cross fall on the same side of 1, W=4",
@@ -608,15 +609,15 @@
    "value": "54"
   },
   "regretVtwoGccWide": {
-   "raw": 1.1222117944807506,
+   "raw": 1.1491536913357199,
    "source": "regret CSV, column for 'vtwogcc', W=8: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "12.2"
+   "value": "14.9"
   },
   "regretVtwoGccWidePerfect": {
    "source": "idem: picks equal to the measured best",
    "static": false,
-   "value": "4 of 8"
+   "value": "3 of 8"
   },
   "regretVtwoGccWideWorst": {
    "source": "idem: worst case in %",
@@ -634,8 +635,8 @@
    "value": "38"
   },
   "tplUnrollSpills": {
-   "source": "README finding 14: g++ spill stores in the template AVX-512 kernel with the q-block loop unrolled (interactive audit)",
-   "static": true,
+   "source": "unroll_spills.csv (audit/unroll_spills.py): g++ spill stores, template AVX-512 direct p=8 with the q-block loop unrolled",
+   "static": false,
    "value": "229"
   },
   "withinWinPRange": {
@@ -649,9 +650,5 @@
    "value": "3--8"
   }
  },
- "static": [
-  "gsShareRange",
-  "tplUnrollSpills",
-  "gccUnrollSpills"
- ]
+ "static": []
 }
