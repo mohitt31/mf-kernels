@@ -1,4 +1,4 @@
-**fig_crossover**: Strided middle pass, best tile per algorithm, both compile-time specialised. Line: median, band: min-max over 6 runs (dev VM). Open markers: model v1 (dev_goldencove), parameters from the machine file only.
+**fig_crossover**: One 1D pass with contiguous contracted index (x pass, n_out = n_q n_d, n_in = 1), best tile per algorithm, both compile-time specialised. Line: median, band: min-max over 6 runs (dev VM). Open markers: model v1 (dev_goldencove), parameters from the machine file only.
 
 **fig_layout**: Full BP1 mass operator, best configuration per layout, L2-resident pool of elements, gather/scatter excluded (dev VM). Line: median, band: min-max (6 runs for p <= 8, 2 for p > 8). Ringed points: n_q a multiple of W (no lane padding).
 

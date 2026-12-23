@@ -3,11 +3,13 @@
 
 Builds one translation unit with four AVX-512 direct kernels for p = 8 (NQ = 10, ND = 9, 4 x 4 tile)
 and counts vector spill stores/loads in each compiled function (audit.count_spills):
-  tpl_rolled      fixed.hpp contract_fx as committed (q-block loop under '#pragma GCC unroll 1')
-  tpl_unrolled    the same template with that pragma changed to 'unroll 16' (q-block loop unrolled)
+  tpl_rolled      fixed.hpp contract_fx as committed (full q-blocks in a rolled loop, trip count
+                  hidden with MFG_OPAQUE since Track Q; before: '#pragma GCC unroll 1' only)
+  tpl_unrolled    the same template with the q-block loop fully unrolled ('unroll 16', no MFG_OPAQUE)
   gen_opaque      emit.py's gen_d8_10x9_q4k4 as committed (trip count hidden with MFG_OPAQUE)
   gen_pragma_only the same emitted kernel without MFG_OPAQUE, i.e. relying on '#pragma GCC unroll 1'
-for every compiler found (g++, clang++, icpx), target skylake-avx512. No timing.
+for every compiler found (g++, clang++, icpx), target skylake-avx512. No timing. Since Track Q every kernel
+dispatches on n_in == 1; the functions here hold only the unit-stride body (one copy of the code).
 Writes results/unroll_spills.csv (read by paper/paper_numbers.py).
 
   python3 mfgen/audit/unroll_spills.py
@@ -23,7 +25,12 @@ import emit  # noqa: E402
 KDIR = os.path.join(HERE, "..", "kernels")
 RES = os.path.join(HERE, "..", "results")
 NQ, ND, QB, KB, W = 10, 9, 4, 4, 8
-QLOOP = "#pragma GCC unroll 1\n    for (int q0 = 0; q0 < NQ; q0 += QB) {"
+# Track Q: the template's full q-blocks run in a rolled loop whose trip count is hidden with
+# MFG_OPAQUE (as in the emitted kernels); tpl_unrolled replaces it with a fully unrolled loop.
+QLOOP = ("      int nfull = NFULL; MFG_OPAQUE(nfull);\n#pragma GCC unroll 1\n"
+         "      for (int blk = 0; blk < nfull; ++blk) fx_block<W, ND, QB, KB>(S, up, vp, blk * QB, is);")
+QUNR = ("#pragma GCC unroll 16\n"
+        "      for (int blk = 0; blk < NFULL; ++blk) fx_block<W, ND, QB, KB>(S, up, vp, blk * QB, is);")
 
 
 def main():
@@ -31,7 +38,7 @@ def main():
     fixed = open(os.path.join(KDIR, "fixed.hpp")).read()
     if fixed.count(QLOOP) != 1:
         sys.exit("fixed.hpp: the rolled q-block loop of contract_fx was not found exactly once")
-    unr = fixed.replace(QLOOP, QLOOP.replace("unroll 1", "unroll 16")).replace("namespace mfg {", "namespace mfg_unr { using namespace mfg;")
+    unr = fixed.replace(QLOOP, QUNR).replace("namespace mfg {", "namespace mfg_unr { using namespace mfg;")
     unr = unr.replace("#pragma once", "#pragma once\n#include \"fixed.hpp\"")
     open(os.path.join(tmp, "fixed_unrolled.hpp"), "w").write(unr)
     gen = emit.emit_direct(W, NQ, ND, QB, KB, False)
@@ -46,10 +53,10 @@ def main():
              "namespace mfg { namespace gen {", plain, "}}",
              '#define A extern "C" __attribute__((noinline))',
              "#if defined(__AVX512F__)",
-             f"A void audit_tpl_rolled{sig} {{ mfg::contract_fx<{W}, {NQ}, {ND}, {QB}, {KB}>(S, u, v, no, ni); }}",
-             f"A void audit_tpl_unrolled{sig} {{ mfg_unr::contract_fx<{W}, {NQ}, {ND}, {QB}, {KB}>(S, u, v, no, ni); }}",
-             f"A void audit_gen_opaque{sig} {{ mfg::gen::{name}(S, u, v, no, ni); }}",
-             f"A void audit_gen_pragma_only{sig} {{ mfg::gen::{name}_plain(S, u, v, no, ni); }}",
+             f"A void audit_tpl_rolled{sig} {{ mfg::contract_fx_s<{W}, {NQ}, {ND}, {QB}, {KB}, true>(S, u, v, no, 1); (void)ni; }}",
+             f"A void audit_tpl_unrolled{sig} {{ mfg_unr::contract_fx_s<{W}, {NQ}, {ND}, {QB}, {KB}, true>(S, u, v, no, 1); (void)ni; }}",
+             f"A void audit_gen_opaque{sig} {{ mfg::gen::{name}_s<true>(S, u, v, no, 1); (void)ni; }}",
+             f"A void audit_gen_pragma_only{sig} {{ mfg::gen::{name}_plain_s<true>(S, u, v, no, 1); (void)ni; }}",
              "#endif"]
     open(tu, "w").write("\n".join(lines) + "\n")
     au.INCLUDES.insert(0, tmp)

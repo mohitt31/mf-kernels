@@ -1,0 +1,49 @@
+compiler,compiler_version,kernel,p,kind,mca_cycles_per_block,insn,fma,load,store,bcast,emb_bcast,spill_st,spill_ld,stack_operand,branch,fma_per_cycle
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_5x4_q2k4,3,tmpl,61,275,40,63,20,10,0,0,0,0,20,0.656
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_5x4_q2k4,3,gen,49,218,24,49,20,0,0,0,0,0,16,0.49
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_6x5_q2k4,4,tmpl,76,330,60,88,28,15,0,4,2,8,19,0.789
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_6x5_q2k4,4,gen,60,260,36,81,25,0,0,1,3,22,17,0.6
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_7x6_q2k4,5,tmpl,99,405,84,124,38,21,0,10,6,25,22,0.848
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_7x6_q2k4,5,gen,80,340,60,113,28,0,0,0,14,38,20,0.75
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_8x7_q2k4,6,tmpl,124,472,112,161,48,28,0,16,8,56,24,0.903
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_8x7_q2k4,6,gen,110,402,80,175,36,0,0,4,25,68,21,0.727
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_9x8_q2k4,7,tmpl,152,597,144,210,69,36,0,33,20,67,30,0.947
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_9x8_q2k4,7,gen,130,484,112,235,42,0,0,6,44,96,23,0.862
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_10x9_q2k4,8,tmpl,175,661,180,264,73,45,0,33,10,99,27,1.029
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_10x9_q2k4,8,gen,168,555,140,298,49,0,0,9,59,138,23,0.833
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_5x4_q4k2,3,tmpl,28,145,20,36,10,10,0,0,0,0,9,0.714
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_5x4_q4k2,3,gen,21,108,12,17,10,0,0,0,0,0,8,0.571
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_6x5_q4k2,4,tmpl,37,167,30,34,12,8,0,0,0,4,9,0.811
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_6x5_q4k2,4,gen,32,129,18,22,12,0,0,0,0,0,8,0.562
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_7x6_q4k2,5,tmpl,48,211,42,67,17,21,0,3,0,6,9,0.875
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_7x6_q4k2,5,gen,40,167,30,42,14,0,0,0,4,8,8,0.75
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_8x7_q4k2,6,tmpl,60,247,56,84,23,21,0,7,16,26,9,0.933
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_8x7_q4k2,6,gen,49,185,40,68,16,0,0,0,1,30,8,0.816
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_9x8_q4k2,7,tmpl,80,323,72,115,44,36,0,26,8,18,10,0.9
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_9x8_q4k2,7,gen,62,220,56,101,18,0,0,0,4,52,8,0.903
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_10x9_q4k2,8,tmpl,98,383,90,140,53,45,0,33,21,16,10,0.918
+g++,g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0,e8_10x9_q4k2,8,gen,74,256,66,124,21,0,0,1,15,62,9,0.892
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_5x4_q2k4,3,tmpl,61,268,40,61,22,10,0,2,2,4,18,0.656
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_5x4_q2k4,3,gen,56,250,24,56,20,8,8,2,4,0,15,0.429
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_6x5_q2k4,4,tmpl,76,329,60,84,28,15,0,4,4,8,18,0.789
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_6x5_q2k4,4,gen,76,302,36,72,26,0,0,8,15,7,15,0.474
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_7x6_q2k4,5,tmpl,99,422,84,119,38,21,0,10,14,15,22,0.848
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_7x6_q2k4,5,gen,88,382,60,116,34,0,0,6,34,22,17,0.682
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_8x7_q2k4,6,tmpl,115,477,112,159,48,28,0,16,8,56,24,0.974
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_8x7_q2k4,6,gen,117,446,80,158,51,0,0,19,50,46,16,0.684
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_9x8_q2k4,7,tmpl,157,620,144,240,73,36,0,37,33,82,29,0.917
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_9x8_q2k4,7,gen,147,561,112,233,61,0,0,25,72,66,19,0.762
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_10x9_q2k4,8,tmpl,177,682,180,275,67,45,0,27,43,92,29,1.017
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_10x9_q2k4,8,gen,172,621,140,254,78,45,0,38,51,79,20,0.814
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_5x4_q4k2,3,tmpl,31,140,20,28,10,10,0,0,0,0,9,0.645
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_5x4_q4k2,3,gen,31,123,12,19,10,0,0,0,4,0,5,0.387
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_6x5_q4k2,4,tmpl,42,150,30,20,12,0,0,0,0,0,6,0.714
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_6x5_q4k2,4,gen,35,134,18,19,12,0,0,0,0,0,5,0.514
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_7x6_q4k2,5,tmpl,51,213,42,57,21,21,0,7,7,0,9,0.824
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_7x6_q4k2,5,gen,47,186,30,47,14,0,0,0,14,4,6,0.638
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_8x7_q4k2,6,tmpl,67,255,56,61,22,0,0,6,23,13,6,0.836
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_8x7_q4k2,6,gen,63,197,40,67,16,0,0,0,13,27,6,0.635
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_9x8_q4k2,7,tmpl,81,326,72,109,49,36,0,31,27,4,9,0.889
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_9x8_q4k2,7,gen,68,246,56,89,23,0,0,5,25,34,8,0.824
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_10x9_q4k2,8,tmpl,110,431,90,156,67,45,0,47,56,6,10,0.818
+clang++,Ubuntu clang version 18.1.3 (1ubuntu1),e8_10x9_q4k2,8,gen,81,278,66,129,25,0,0,5,21,65,8,0.815

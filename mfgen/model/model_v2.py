@@ -61,8 +61,10 @@ def cmd_calibrate(args):
             for name, (alg, QB, KB) in cfgs.items():
                 for deriv in ((False,) if alg == "direct" else (False, True)):
                     fn = tmpl_name(name, NQ, ND, deriv)
-                    body = (f"contract_fx<{W}, {NQ}, {ND}, {QB}, {KB}>(S, u, v, no, ni);" if alg == "direct" else
-                            f"contract_eo_fx<{W}, {NQ}, {ND}, {QB}, {KB}, {'true' if deriv else 'false'}>(S, u, v, no, ni);")
+                    # Track Q: kernels dispatch on n_in == 1; audit the unit-stride body, the one the
+                    # fair geometry (n_in = 1) runs, so each function holds one copy of the loops
+                    body = (f"contract_fx_s<{W}, {NQ}, {ND}, {QB}, {KB}, true>(S, u, v, no, 1); (void)ni;" if alg == "direct" else
+                            f"contract_eo_fx_s<{W}, {NQ}, {ND}, {QB}, {KB}, {'true' if deriv else 'false'}, true>(S, u, v, no, 1); (void)ni;")
                     lines.append(f"A void audit_v2_{fn}{sig} {{ {body} }}")
         lines.append("#endif")
     if args.with_gen:   # mf-gen emitted kernels, all 16 shapes, W = 4 and (AVX-512) W = 8
@@ -87,7 +89,7 @@ def cmd_calibrate(args):
                     for sched in ("r", "x"):
                         names += [emit.ename(W2, NQ, ND, QB, KB, dv, sched) for dv in (False, True)]
             for nm in names:
-                lines.append(f"A void audit_v2_{nm}{sig} {{ gen::{nm}(S, u, v, no, ni); }}")
+                lines.append(f"A void audit_v2_{nm}{sig} {{ gen::{nm}_s<true>(S, u, v, no, 1); (void)ni; }}")
             lines.append("#endif")
     build = next((os.path.join(ROOT, d) for d in ("build_F", "build_D", "build_A") if os.path.isdir(os.path.join(ROOT, d))), None)
     tmp = tempfile.mkdtemp(prefix="v2cal-", dir=build)

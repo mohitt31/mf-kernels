@@ -2,6 +2,7 @@
 // against a scalar reference: p = 1..8, both orientations (interpolation and
 // integration shapes), three pass geometries (x, y, z), values and derivatives
 // (even-odd uses centrosymmetric / anti-centrosymmetric S). No timing.
+#include "../eo_basis.hpp"
 #include "gen_kernels.hpp"
 #include <cmath>
 #include <cstdio>
@@ -32,6 +33,7 @@ static void make_S(std::vector<double>& S, int nq, int nd, int kind, std::mt1993
       else if (kind == 2) { S[q2 * nd + i2] = -x; if (q == q2 && i == i2) S[q * nd + i] = 0.0; }
       else S[q2 * nd + i2] = (q * nd + i == q2 * nd + i2) ? x : d(rng);
     }
+  mfg::eo_extend(S, nq, nd);   // even-odd tables (setup); direct kernels read only the matrix
 }
 
 static int run(const gen::GenKernel* reg, size_t n, int W, std::mt19937_64& rng, long& checked) {

@@ -7,6 +7,7 @@
 // compute + L1/L2 working set, not DRAM (gather/scatter excluded for both; noted).
 // Output: useful (unpadded) GFLOP/s per variant, plus the scratch working set in
 // KiB so the L1 cliff can be read off. Development numbers only.
+#include "provenance.hpp"
 #include "layout.hpp"
 #include <algorithm>
 #include <chrono>
@@ -104,7 +105,7 @@ static void report(const char* layout, const char* variant, int W, int p, int nq
   const double gf = bp1_flops(nq, nd) / t_per_elem * 1e-9;
   printf(" %7.2f", gf);
   if (err > 1e-11) { printf("!"); ++g_fails; fprintf(stderr, "FAIL %s/%s W=%d p=%d relerr=%.3e\n", layout, variant, W, p, err); }
-  if (g_csv) fprintf(g_csv, "%s,%s,%d,%d,%d,%d,%.6e,%.4f,%.2f,%.2e\n", layout, variant, W, p, nq, nd, t_per_elem, gf, ws_kib, err);
+  if (g_csv) fprintf(g_csv, "%s,%s,%d,%d,%d,%d,%.6e,%.4f,%.2f,%.2e,%s\n", layout, variant, W, p, nq, nd, t_per_elem, gf, ws_kib, err, mfg::prov::row().c_str());
 }
 
 template <int W, int NQ, int ND, int QB, int KB>
@@ -220,7 +221,7 @@ int main(int argc, char** argv) {
     else if (!strcmp(argv[a], "--csv") && a + 1 < argc) path = argv[++a];
   }
   g_csv = path ? fopen(path, "w") : nullptr;
-  if (g_csv) fprintf(g_csv, "layout,variant,W,p,n_q,n_d,sec_per_elem,useful_gflops,ws_kib,relerr\n");
+  if (g_csv) fprintf(g_csv, "layout,variant,W,p,n_q,n_d,sec_per_elem,useful_gflops,ws_kib,relerr,%s\n", mfg::prov::header());
   std::mt19937_64 rng(11);
 #if defined(MFG_LAYOUT_EXT)
   ext_sweep<4>(rng);

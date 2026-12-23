@@ -5,13 +5,16 @@
 // n_d = p+1 (CEED BP convention), random S, random u, all spectator sizes used
 // by the three sum-factorization passes. Exit code != 0 on any mismatch.
 //
-// Throughput: one 1D contraction pass (n_spec = n_q * n_d, the middle pass),
+// Throughput: one 1D contraction pass (n_out = n_q * n_d, n_in = 1: the x pass,
+// contracted index contiguous; not the strided middle pass),
 // data resident in L1/L2, median of R timed blocks. Reports GFLOP/s using the
 // standard 2*n_q*n_d*n_spec*W count for every kernel (even-odd shows its saving
 // as higher GFLOP/s). This is a DEVELOPMENT sanity check on whatever machine it
 // runs on, not a paper measurement: paper numbers come from bench/ on Shakti.
 #include "tiled.hpp"
 #include "fixed.hpp"
+#include "eo_basis.hpp"
+#include "provenance.hpp"
 #include "apply_1d.hpp"
 #include "evenodd_rect.hpp"
 #include <algorithm>
@@ -94,6 +97,7 @@ static void make_sym(std::vector<double>& S, int nq, int nd, std::mt19937_64& rn
       double a = S[q * nd + i], b = S[(nq - 1 - q) * nd + (nd - 1 - i)];
       S[q * nd + i] = S[(nq - 1 - q) * nd + (nd - 1 - i)] = 0.5 * (a + b);
     }
+  eo_extend(S, nq, nd);   // even-odd tables built once here, never in a kernel call
 }
 
 static void make_antisym(std::vector<double>& S, int nq, int nd, std::mt19937_64& rng) {
@@ -108,6 +112,7 @@ static void make_antisym(std::vector<double>& S, int nq, int nd, std::mt19937_64
       double m = 0.5 * (a - b);
       S[q * nd + i] = m; S[q2 * nd + i2] = -m;   // self-mirrored entry becomes 0
     }
+  eo_extend(S, nq, nd);
 }
 
 // strided (n_in > 1) correctness of contract_mid and contract_mid_eo
@@ -142,6 +147,7 @@ static int test_strided(std::mt19937_64& rng) {
       {
         std::vector<double> St((size_t)nd * nq), At((size_t)nd * nq);
         for (int a = 0; a < nd; ++a) for (int c = 0; c < nq; ++c) { St[a * nq + c] = S[c * nd + a]; At[a * nq + c] = A[c * nd + a]; }
+        eo_extend(St, nd, nq); eo_extend(At, nd, nq);
         size_t nu2 = (size_t)no * nq * ni * 4, nv2 = (size_t)no * nd * ni * 4;
         double* u2 = aalloc(nu2); double* v2 = aalloc(nv2); double* r2 = aalloc(nv2);
         for (size_t j = 0; j < nu2; ++j) u2[j] = dist(rng);
@@ -167,9 +173,11 @@ int main(int argc, char** argv) {
   int reps = 31;
   double min_block_s = 0.02;
   const char* csv = nullptr;
+  bool check_only = false;   // --check: correctness only, no timing
   for (int a = 1; a < argc; ++a) {
     if (!strcmp(argv[a], "--reps") && a + 1 < argc) reps = atoi(argv[++a]);
     else if (!strcmp(argv[a], "--csv") && a + 1 < argc) csv = argv[++a];
+    else if (!strcmp(argv[a], "--check")) check_only = true;
   }
   std::mt19937_64 rng(42);
   std::uniform_real_distribution<double> dist(-1, 1);
@@ -207,10 +215,11 @@ int main(int argc, char** argv) {
   printf("correctness: %s (%zu kernels x p=1..8 x 3 pass shapes)\n", fails ? "FAILED" : "all pass", ks.size());
   fails += test_strided(rng);
   if (fails) return 1;
+  if (check_only) return 0;
 
-  // ---------------- throughput (middle pass, in cache)
+  // ---------------- throughput: x pass (n_in = 1, contracted index contiguous), in cache
   FILE* f = csv ? fopen(csv, "w") : nullptr;
-  if (f) fprintf(f, "kernel,W,p,n_q,n_d,n_spec,median_s,gflops\n");
+  if (f) fprintf(f, "kernel,W,p,n_q,n_d,n_spec,median_s,gflops,pass,%s\n", mfg::prov::header());
   printf("\n%-14s", "GFLOP/s  p=");
   for (int p = 1; p <= 8; ++p) printf("%8d", p);
   printf("\n");
@@ -242,7 +251,7 @@ int main(int argc, char** argv) {
       std::sort(ts.begin(), ts.end());
       double med = ts[ts.size() / 2], gf = fl / med * 1e-9;
       printf("%8.2f", gf);
-      if (f) fprintf(f, "%s,%d,%d,%d,%d,%d,%.6e,%.4f\n", k.name, k.W, p, nq, nd, s, med, gf);
+      if (f) fprintf(f, "%s,%d,%d,%d,%d,%d,%.6e,%.4f,x,%s\n", k.name, k.W, p, nq, nd, s, med, gf, mfg::prov::row().c_str());
       free(u); free(v);
     }
     printf("\n");

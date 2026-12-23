@@ -74,7 +74,7 @@ Not claims (credit others): that a crossover exists and even-odd wins at high de
 
 - Why BP1 and BP3 and not BP5 (GLL collocation)? The n_q = p+1 shapes partly answer it.
 - Which loop set is "18 of 20" (FMA counts) vs "80 audited loops" (llvm-mca)? Name both.
-- Why the gradient takes 7 contractions and its transpose 8.
+- Why the gradient and its transpose each take 8 contractions instead of 9 (one shared B x pass).
 - Every libCEED backend compared: which algorithm it runs at p <= 8 (checked per backend, not only ref).
 - Compiler versions and flags next to every compiler-behaviour claim (spill counts, ignored unroll pragma, rewritten broadcasts).
 - Figure captions: number of runs and allocations; CIs, not min-max.

@@ -1,6 +1,7 @@
 // bench_eo_trackK.cpp - INDICATIVE ONLY (noisy 2-core dev VM, no pinned clock):
 // in-cache time of each emitted vs template even-odd kernel of eo512_tu.cpp,
 // middle-pass geometry (n_out = ND, n_in = NQ), median of 15 blocks of >= 20 ms.
+#include "../kernels/eo_basis.hpp"
 #include "eo512_tu.cpp"
 #include <algorithm>
 #include <chrono>
@@ -28,7 +29,7 @@ int main(int argc, char** argv) {
     char a[96], b[96];
     snprintf(a, 96, "audit_tmpl_e%d_%dx%d_q%dk%d", W, NQ, ND, QB, KB); snprintf(b, 96, "audit_gen_e%d_%dx%d_q%dk%d", W, NQ, ND, QB, KB);
     KFn ft = (KFn)dlsym(RTLD_DEFAULT, a), fg = (KFn)dlsym(RTLD_DEFAULT, b);
-    std::vector<double> S((size_t)NQ * ND); for (auto& x : S) x = d(rng);
+    std::vector<double> S((size_t)NQ * ND); for (auto& x : S) x = d(rng); mfg::eo_extend(S, NQ, ND);
     const int no = ND, ni = NQ;
     double* u = (double*)aligned_alloc(64, (size_t)no * ND * ni * W * 8); double* v = (double*)aligned_alloc(64, (size_t)no * NQ * ni * W * 8);
     for (size_t j = 0; j < (size_t)no * ND * ni * W; ++j) u[j] = d(rng);

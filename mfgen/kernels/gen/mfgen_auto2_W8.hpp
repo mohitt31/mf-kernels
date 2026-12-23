@@ -5,22 +5,22 @@
 #if defined(__AVX512F__) && !defined(MFG_GEN_W4_ONLY)
 namespace mfg { namespace autogen2 {
 inline MidFn pick8_v(int nq, int nd) {
-  if (nq == 2 && nd == 3) return &gen::as_mid<&gen::gen_d8_2x3_q2k4>;   // gen direct q2k4, model v2: 107 cycles, 3/3 passes audited
-  if (nq == 3 && nd == 2) return &gen::as_mid<&gen::gen_d8_3x2_q2k4>;   // gen direct q2k4, model v2: 124 cycles, 3/3 passes audited
-  if (nq == 3 && nd == 4) return &gen::as_mid<&gen::gen_d8_3x4_q2k4>;   // gen direct q2k4, model v2: 364 cycles, 3/3 passes audited
-  if (nq == 4 && nd == 3) return &gen::as_mid<&gen::gen_d8_4x3_q4k4>;   // gen direct q4k4, model v2: 302 cycles, 3/3 passes audited
+  if (nq == 2 && nd == 3) return &gen::as_mid<&gen::gen_d8_2x3_q2k4>;   // gen direct q2k4, model v2: 103 cycles, 3/3 passes audited
+  if (nq == 3 && nd == 2) return &fx_entry<8, 4, 4, 3, 2>;   // tmpl direct q4k4, model v2: 100 cycles, 3/3 passes audited
+  if (nq == 3 && nd == 4) return &fx_entry<8, 4, 4, 3, 4>;   // tmpl direct q4k4, model v2: 288 cycles, 3/3 passes audited
+  if (nq == 4 && nd == 3) return &gen::as_mid<&gen::gen_d8_4x3_q2k4>;   // gen direct q2k4, model v2: 302 cycles, 3/3 passes audited
   if (nq == 4 && nd == 5) return &gen::as_mid<&gen::gen_d8_4x5_q2k4>;   // gen direct q2k4, model v2: 742 cycles, 3/3 passes audited
-  if (nq == 5 && nd == 4) return &eo_entry<8, 4, 2, false, 5, 4>;   // tmpl eo q4k2, model v2: 837 cycles, 3/3 passes audited
-  if (nq == 5 && nd == 6) return &eo_entry<8, 4, 2, false, 5, 6>;   // tmpl eo q4k2, model v2: 1403 cycles, 3/3 passes audited
-  if (nq == 6 && nd == 5) return &eo_entry<8, 4, 2, false, 6, 5>;   // tmpl eo q4k2, model v2: 1503 cycles, 3/3 passes audited
-  if (nq == 6 && nd == 7) return &eo_entry<8, 4, 2, false, 6, 7>;   // tmpl eo q4k2, model v2: 2592 cycles, 3/3 passes audited
-  if (nq == 7 && nd == 6) return &eo_entry<8, 4, 2, false, 7, 6>;   // tmpl eo q4k2, model v2: 2720 cycles, 3/3 passes audited
-  if (nq == 7 && nd == 8) return &eo_entry<8, 4, 2, false, 7, 8>;   // tmpl eo q4k2, model v2: 4378 cycles, 3/3 passes audited
-  if (nq == 8 && nd == 7) return &eo_entry<8, 4, 2, false, 8, 7>;   // tmpl eo q4k2, model v2: 4548 cycles, 3/3 passes audited
-  if (nq == 8 && nd == 9) return &eo_entry<8, 4, 2, false, 8, 9>;   // tmpl eo q4k2, model v2: 6922 cycles, 3/3 passes audited
-  if (nq == 9 && nd == 8) return &eo_entry<8, 4, 2, false, 9, 8>;   // tmpl eo q4k2, model v2: 7140 cycles, 3/3 passes audited
-  if (nq == 9 && nd == 10) return &eo_entry<8, 4, 2, false, 9, 10>;   // tmpl eo q4k2, model v2: 10608 cycles, 3/3 passes audited
-  if (nq == 10 && nd == 9) return &gen::as_mid<&gen::gen_d8_10x9_q2k4>;   // gen direct q2k4, model v2: 13564 cycles, 3/3 passes audited
+  if (nq == 5 && nd == 4) return &eo_entry<8, 4, 2, false, 5, 4>;   // tmpl eo q4k2, model v2: 718 cycles, 3/3 passes audited
+  if (nq == 5 && nd == 6) return &fx_entry<8, 4, 4, 5, 6>;   // tmpl direct q4k4, model v2: 1664 cycles, 3/3 passes audited
+  if (nq == 6 && nd == 5) return &eo_entry<8, 4, 2, false, 6, 5>;   // tmpl eo q4k2, model v2: 1380 cycles, 3/3 passes audited
+  if (nq == 6 && nd == 7) return &eo_entry<8, 2, 4, false, 6, 7>;   // tmpl eo q2k4, model v2: 2533 cycles, 3/3 passes audited
+  if (nq == 7 && nd == 6) return &eo_entry<8, 2, 4, false, 7, 6>;   // tmpl eo q2k4, model v2: 2888 cycles, 3/3 passes audited
+  if (nq == 7 && nd == 8) return &eo_entry<8, 2, 4, false, 7, 8>;   // tmpl eo q2k4, model v2: 4902 cycles, 3/3 passes audited
+  if (nq == 8 && nd == 7) return &eo_entry<8, 4, 2, false, 8, 7>;   // tmpl eo q4k2, model v2: 4165 cycles, 3/3 passes audited
+  if (nq == 8 && nd == 9) return &eo_entry<8, 4, 2, false, 8, 9>;   // tmpl eo q4k2, model v2: 6758 cycles, 3/3 passes audited
+  if (nq == 9 && nd == 8) return &eo_entry<8, 2, 4, false, 9, 8>;   // tmpl eo q2k4, model v2: 7260 cycles, 3/3 passes audited
+  if (nq == 9 && nd == 10) return &eo_entry<8, 2, 4, false, 9, 10>;   // tmpl eo q2k4, model v2: 11247 cycles, 3/3 passes audited
+  if (nq == 10 && nd == 9) return &eo_entry<8, 2, 4, false, 10, 9>;   // tmpl eo q2k4, model v2: 11454 cycles, 3/3 passes audited
   return nullptr;
 }
 inline void auto8_v(const double* S, const double* u, double* v, int nq, int nd, int no, int ni) {
@@ -28,22 +28,22 @@ inline void auto8_v(const double* S, const double* u, double* v, int nq, int nd,
   if (f) f(S, u, v, nq, nd, no, ni); else contract_mid<8, 4, 4>(S, u, v, nq, nd, no, ni);
 }
 inline MidFn pick8_d(int nq, int nd) {
-  if (nq == 2 && nd == 3) return &gen::as_mid<&gen::gen_d8_2x3_q2k4>;   // gen direct q2k4, model v2: 107 cycles, 3/3 passes audited
-  if (nq == 3 && nd == 2) return &gen::as_mid<&gen::gen_d8_3x2_q2k4>;   // gen direct q2k4, model v2: 124 cycles, 3/3 passes audited
-  if (nq == 3 && nd == 4) return &gen::as_mid<&gen::gen_d8_3x4_q2k4>;   // gen direct q2k4, model v2: 364 cycles, 3/3 passes audited
-  if (nq == 4 && nd == 3) return &gen::as_mid<&gen::gen_d8_4x3_q4k4>;   // gen direct q4k4, model v2: 302 cycles, 3/3 passes audited
+  if (nq == 2 && nd == 3) return &gen::as_mid<&gen::gen_d8_2x3_q2k4>;   // gen direct q2k4, model v2: 103 cycles, 3/3 passes audited
+  if (nq == 3 && nd == 2) return &fx_entry<8, 4, 4, 3, 2>;   // tmpl direct q4k4, model v2: 100 cycles, 3/3 passes audited
+  if (nq == 3 && nd == 4) return &fx_entry<8, 4, 4, 3, 4>;   // tmpl direct q4k4, model v2: 288 cycles, 3/3 passes audited
+  if (nq == 4 && nd == 3) return &gen::as_mid<&gen::gen_d8_4x3_q2k4>;   // gen direct q2k4, model v2: 302 cycles, 3/3 passes audited
   if (nq == 4 && nd == 5) return &gen::as_mid<&gen::gen_d8_4x5_q2k4>;   // gen direct q2k4, model v2: 742 cycles, 3/3 passes audited
-  if (nq == 5 && nd == 4) return &eo_entry<8, 4, 2, true, 5, 4>;   // tmpl eo q4k2, model v2: 837 cycles, 3/3 passes audited
-  if (nq == 5 && nd == 6) return &eo_entry<8, 4, 2, true, 5, 6>;   // tmpl eo q4k2, model v2: 1403 cycles, 3/3 passes audited
-  if (nq == 6 && nd == 5) return &eo_entry<8, 4, 2, true, 6, 5>;   // tmpl eo q4k2, model v2: 1495 cycles, 3/3 passes audited
-  if (nq == 6 && nd == 7) return &eo_entry<8, 4, 2, true, 6, 7>;   // tmpl eo q4k2, model v2: 2592 cycles, 3/3 passes audited
-  if (nq == 7 && nd == 6) return &eo_entry<8, 4, 2, true, 7, 6>;   // tmpl eo q4k2, model v2: 2731 cycles, 3/3 passes audited
-  if (nq == 7 && nd == 8) return &eo_entry<8, 4, 2, true, 7, 8>;   // tmpl eo q4k2, model v2: 4378 cycles, 3/3 passes audited
-  if (nq == 8 && nd == 7) return &eo_entry<8, 4, 2, true, 8, 7>;   // tmpl eo q4k2, model v2: 4590 cycles, 3/3 passes audited
-  if (nq == 8 && nd == 9) return &eo_entry<8, 4, 2, true, 8, 9>;   // tmpl eo q4k2, model v2: 6922 cycles, 3/3 passes audited
-  if (nq == 9 && nd == 8) return &eo_entry<8, 4, 2, true, 9, 8>;   // tmpl eo q4k2, model v2: 7140 cycles, 3/3 passes audited
-  if (nq == 9 && nd == 10) return &eo_entry<8, 4, 2, true, 9, 10>;   // tmpl eo q4k2, model v2: 10472 cycles, 3/3 passes audited
-  if (nq == 10 && nd == 9) return &gen::as_mid<&gen::gen_d8_10x9_q2k4>;   // gen direct q2k4, model v2: 13564 cycles, 3/3 passes audited
+  if (nq == 5 && nd == 4) return &eo_entry<8, 4, 2, true, 5, 4>;   // tmpl eo q4k2, model v2: 718 cycles, 3/3 passes audited
+  if (nq == 5 && nd == 6) return &fx_entry<8, 4, 4, 5, 6>;   // tmpl direct q4k4, model v2: 1664 cycles, 3/3 passes audited
+  if (nq == 6 && nd == 5) return &eo_entry<8, 4, 2, true, 6, 5>;   // tmpl eo q4k2, model v2: 1380 cycles, 3/3 passes audited
+  if (nq == 6 && nd == 7) return &eo_entry<8, 2, 4, true, 6, 7>;   // tmpl eo q2k4, model v2: 2533 cycles, 3/3 passes audited
+  if (nq == 7 && nd == 6) return &eo_entry<8, 2, 4, true, 7, 6>;   // tmpl eo q2k4, model v2: 2888 cycles, 3/3 passes audited
+  if (nq == 7 && nd == 8) return &eo_entry<8, 2, 4, true, 7, 8>;   // tmpl eo q2k4, model v2: 4902 cycles, 3/3 passes audited
+  if (nq == 8 && nd == 7) return &eo_entry<8, 4, 2, true, 8, 7>;   // tmpl eo q4k2, model v2: 4179 cycles, 3/3 passes audited
+  if (nq == 8 && nd == 9) return &eo_entry<8, 4, 2, true, 8, 9>;   // tmpl eo q4k2, model v2: 6758 cycles, 3/3 passes audited
+  if (nq == 9 && nd == 8) return &eo_entry<8, 2, 4, true, 9, 8>;   // tmpl eo q2k4, model v2: 7260 cycles, 3/3 passes audited
+  if (nq == 9 && nd == 10) return &eo_entry<8, 2, 4, true, 9, 10>;   // tmpl eo q2k4, model v2: 11247 cycles, 3/3 passes audited
+  if (nq == 10 && nd == 9) return &eo_entry<8, 2, 4, true, 10, 9>;   // tmpl eo q2k4, model v2: 11454 cycles, 3/3 passes audited
   return nullptr;
 }
 inline void auto8_d(const double* S, const double* u, double* v, int nq, int nd, int no, int ni) {

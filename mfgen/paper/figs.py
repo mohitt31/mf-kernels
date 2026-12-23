@@ -142,7 +142,7 @@ def fig_crossover(res, machine, size, tag):
             color=GREY, fontsize=plt.rcParams["legend.fontsize"])
     ax.margins(x=0.04)
     fig.legend(loc="outside lower center", ncols=2, columnspacing=0.8, handlelength=1.6, handletextpad=0.4)
-    caption = (f"Strided middle pass, best tile per algorithm, both compile-time specialised. "
+    caption = (f"One 1D pass with contiguous contracted index (x pass, n_out = n_q n_d, n_in = 1), best tile per algorithm, both compile-time specialised. "
                f"Line: median, band: min-max over {n_runs} runs ({tag}). Open markers: model v1 "
                f"({machine}), parameters from the machine file only.")
     return fig, caption
