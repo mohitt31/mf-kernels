@@ -32,6 +32,12 @@ if [ -f mfgen/results/frozen_pred_m4_v1.sha256 ]; then
     || echo "WARNING: a file changed since the predictions were frozen; results/frozen_pred_m4_v1.txt stays the reference"
   cat "$OUT/frozen_check.txt"
 fi
+for f in frozen_pred_m4_v1n frozen_pred_m4_v1n_1; do   # model v1n (track I) and v1n.1 (track T) freezes
+  if [ -f "mfgen/results/$f.sha256" ]; then
+    (cd mfgen && shasum -a 256 -c "results/$f.sha256") >> "$OUT/frozen_check.txt" 2>&1 \
+      || echo "WARNING: a file of $f changed since it was frozen; the committed prediction file stays the reference"
+  fi
+done
 
 # 1) machine record
 {
@@ -84,8 +90,12 @@ done
 # needs python3 with PyYAML, otherwise it is skipped here and run later from the zipped folder
 if python3 -c "import yaml" 2>/dev/null; then
   python3 mfgen/heldout/compare_m4_v1n.py "$OUT" --csv "$OUT/verdict_m4_v1n.csv" | tee "$OUT/verdict_m4_v1n.txt"
+  # model v1.1 / v1n.1 freeze (PREREG_v2 rules, two-sided) and the model v1 file (v1-era rules), trivial predictors beside
+  python3 mfgen/analysis/score_frozen_v1_1.py --machine m4 --results "$OUT" --v1 --csv "$OUT/verdict_m4_v1_1.csv" \
+      | tee "$OUT/verdict_m4_v1_1.txt" || true
 else
-  echo "PyYAML not found: frozen-prediction check skipped (run later: python3 mfgen/heldout/compare_m4_v1n.py $OUT)"
+  echo "PyYAML not found: frozen-prediction check skipped (run later: python3 mfgen/heldout/compare_m4_v1n.py $OUT;"
+  echo "  python3 mfgen/analysis/score_frozen_v1_1.py --machine m4 --results $OUT --v1)"
 fi
 
 echo

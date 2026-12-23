@@ -18,6 +18,10 @@ python3 mfgen/analysis/update_machine_file.py --results "$RUN" \
 cp mfgen/machines/skylake_gold6148_measured.yaml "$RUN/" 2>/dev/null || true
 python3 mfgen/analysis/compare_frozen.py --machine shakti --results "$RUN" \
     --csv "$RUN/verdict.csv" 2>&1 | tee "$RUN/VERDICT.txt"
+# model v1.1 freeze (commit recorded in results/FROZEN_README.md), its own PREREG_v2 rules, per compiler,
+# trivial predictors beside; never changes the v1 verdict above
+python3 mfgen/analysis/score_frozen_v1_1.py --machine shakti --results "$RUN" \
+    --csv "$RUN/verdict_v1_1.csv" 2>&1 | tee "$RUN/VERDICT_v1_1.txt" || true
 # Track J tables (each one is skipped when its data is missing; the verdict above never depends on them)
 TJ="$RUN/trackj"
 if [ -d "$TJ" ]; then
@@ -28,6 +32,11 @@ if [ -d "$TJ" ]; then
     for qc in g++ clang++; do   # scored per compiler (track R)
       python3 mfgen/bench/quad/quad_regret.py "$TJ/bench/bench_quad_*.csv" --compiler "$qc" \
           --frozen mfgen/results/frozen_pred_quad_skylake_gold6148_v1.csv --out "$RUN/trackj_quad_regret_${qc%%+*}.csv" || true
+    done
+    echo "== quadrature rules: regret of the frozen model v1.1 picks, per compiler"
+    for qc in g++ clang++; do
+      python3 mfgen/bench/quad/quad_regret.py "$TJ/bench/bench_quad_*.csv" --compiler "$qc" \
+          --frozen mfgen/results/frozen_pred_quad_skylake_gold6148_v1_1.csv --out "$RUN/trackj_quad_regret_v1_1_${qc%%+*}.csv" || true
     done
     echo "== node scaling (rate mode)"
     python3 mfgen/bench/scale_summary.py "$TJ/scale" --out "$RUN/trackj_scale.csv" || true
@@ -50,6 +59,9 @@ fi
   done
   echo "== frozen model v2 picks (calibrate job) vs measured best"
   python3 mfgen/analysis/freeze_v2.py --run "$RUN" --check || true
+  echo "== full candidate space (track Q): fullspace_<cc>_<job>/ (packed below with everything in \$RUN)"
+  ls -l "$RUN"/fullspace_*/fullspace*.csv 2>/dev/null || echo "no fullspace output"
+  cat "$RUN"/fullspace_*/check*.txt 2>/dev/null | grep -i -E "wrong|correct" || true
   echo "== BP3 CG"
   cat "$RUN"/cg_*/cg_check.txt 2>/dev/null || echo "no CG output"
 } 2>&1 | tee "$RUN/EXTRA_SUMMARY.txt"
