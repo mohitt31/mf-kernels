@@ -1,0 +1,94 @@
+held-out predictions, model v1n.1 (model/model_v1n_1.py = model v1n on model v1.1), machine = apple_m4_v1n
+(cycles from the machine file only; ratios are clock-free; NEON, W = 2)
+NOTE: almost every M4 parameter is carried over from M1 measurements and marked assumed in the YAML.
+NOTE: the kernels keep MFG_MIN_CHAINS = 8 on NEON (4 FMA pipes x latency 4 would need 16); v1.1 follows the kernels.
+three-way calls: E = even-odd, D = direct, T = no clear winner (|ratio - 1| <= 0.03); rules at the end
+
+1) even-odd / direct speedup, x pass (direct q2k4/q4k4, eo q2k4/q4k2; not measured by run_m4.sh, reported only):
+   p                           1      2      3      4      5      6      7      8
+   W=2                      0.91   0.93   1.18   1.27   1.20   1.14   1.28   1.15
+   W=2 predicted crossover: first-win p = 3, always-wins p = 3 (9 = never)
+   W=2 call (margin 0.03)         D      D      E      E      E      E      E      E
+   W=2 call (margin 0.05)         D      D      E      E      E      E      E      E
+
+2) full element operator, even-odd / direct speedup (bench_op_neon fx_n2q2k4/fx_n2q4k4 vs
+   eo_n2q2k4/eo_n2q4k2; element kernels only):
+   BP1                      0.90   0.94   0.94   1.12   1.24   1.18   1.13   1.14
+   BP1 predicted crossover: first-win p = 4, always-wins p = 4 (9 = never)
+   BP1 call (margin 0.03)         D      D      D      E      E      E      E      E
+   BP1 call (margin 0.05)         D      D      D      E      E      E      E      E
+   BP3                      0.89   0.96   0.93   1.12   1.24   1.18   1.13   1.14
+   BP3 predicted crossover: first-win p = 4, always-wins p = 4 (9 = never)
+   BP3 call (margin 0.03)         D      D      D      E      E      E      E      E
+   BP3 call (margin 0.05)         D      T      D      E      E      E      E      E
+   which direct tile wins (model), per p, BP3:
+   p1:q4k4  p2:q4k4  p3:q4k4  p4:q4k4  p5:q4k4  p6:q4k4  p7:q4k4  p8:q4k4
+
+3) within_bench_neon: within-element x pass, useful FLOP/cycle, n_lines = 2048 (no contract_fx: v1n.1 = v1n)
+   KB = 2                   p1     p2     p3     p4     p5     p6     p7     p8
+   neon_bcast_k2            2.00   3.00   3.64   4.62   5.25   6.22   6.86   7.83
+   neon_scalar_k2           2.00   3.00   3.64   4.62   5.25   6.22   6.86   7.83
+   neon_perm_k2             1.89   2.77   3.43   4.29   4.94   5.79   6.45   7.30
+   neon_lane_k2             1.89   2.77   3.43   4.29   4.94   5.79   6.45   7.30
+   W1 call (fastest)            T      T      T      T      T      T      T      T
+   W2 call lane/perm            T      T      T      T      T      T      T      T
+   W3 call bcast/scalar         T      T      T      T      T      T      T      T
+
+   KB = 4                   p1     p2     p3     p4     p5     p6     p7     p8
+   neon_bcast_k4            3.00   4.80   5.71   7.50   8.40  10.18   9.60  11.08
+   neon_scalar_k4           3.00   4.80   5.71   7.50   8.40  10.18   9.60  11.08
+   neon_perm_k4             2.77   4.24   5.22   6.67   6.72   7.95   7.85   8.93
+   neon_lane_k4             2.77   4.24   5.22   6.67   7.64   9.08   8.82  10.05
+   W1 call (fastest)            T      T      T      T      T      T      T      T
+   W2 call lane/perm            T      T      T      T      L      L      L      L
+   W3 call bcast/scalar         T      T      T      T      T      T      T      T
+
+   KB = 8                   p1     p2     p3     p4     p5     p6     p7     p8
+   neon_bcast_k8            4.00   6.86   6.67   8.89   8.40  10.18   9.60  11.08
+   neon_scalar_k8           4.00   6.86   6.67   8.89   8.40  10.18   9.60  11.08
+   neon_perm_k8             3.13   4.88   5.22   6.67   6.72   7.95   7.85   8.93
+   neon_lane_k8             3.60   5.76   6.00   7.74   7.64   9.08   8.82  10.05
+   W1 call (fastest)            T      T      T      T      T      T      T      T
+   W2 call lane/perm            L      L      L      L      L      L      L      L
+   W3 call bcast/scalar         T      T      T      T      T      T      T      T
+
+4) layout_bench_neon: BP1 mass operator, useful FLOP/cycle per element (gather/scatter excluded)
+   variant                    p1     p2     p3     p4     p5     p6     p7     p8
+   c:neon_q2k4              3.99   4.80   5.29   5.67   5.94   6.14   6.31   6.46
+   c:neon_q4k2              4.39   5.30   5.29   5.65   6.25   6.49   6.31   6.46
+   w:neon_bcast_k2          2.84   4.13   4.09   5.12   5.30   6.22   5.90   6.67
+   w:neon_bcast_k4          3.22   4.72   4.63   5.82   5.99   7.04   6.48   7.23
+   w:neon_scalar_k2         2.84   4.13   4.09   5.12   5.30   6.22   5.90   6.67
+   w:neon_scalar_k4         3.22   4.72   4.63   5.82   5.99   7.04   6.48   7.23
+   w:neon_perm_k2           2.78   4.03   4.00   5.01   5.20   6.09   5.80   6.56
+   w:neon_perm_k4           3.14   4.59   4.52   5.68   5.77   6.67   6.19   6.91
+   w:neon_lane_k2           2.78   4.03   4.00   5.01   5.20   6.09   5.80   6.56
+   w:neon_lane_k4           3.14   4.59   4.52   5.68   5.85   6.88   6.35   7.09
+   L1 call (C/W/T)              C      C      C      T      C      W      T      W
+   L2 call (within form)        T      T      T      T      T      T      T      T
+   sensitivity of the layout winner to L1<->L2 B/cycle (assumed 64 in the machine file):
+   bw=  16                       C      C      C      W      C      W      W      W
+   bw=  32                       C      C      C      W      C      W      W      W
+   bw=  48                       C      C      C      W      C      W      W      W
+   bw=  64                       C      C      C      W      C      W      W      W
+   bw= 128                       C      C      C      W      C      W      W      W
+   bw= inf                       C      C      C      W      C      W      W      W
+
+rules (results/PREREG_v2.md, commit 1687fc9; applied by analysis/score_frozen_v1_1.py; fixed with this file,
+before any M4 run of the repaired kernels; m = TIE_MARGIN = 0.03, secondary 0.05; one run directory = one run,
+point estimate = median over runs, min-max over runs reported):
+  O  full operator even-odd / direct (section 2), each (BP, p): measured ratio = best time of fx_n2q2k4/fx_n2q4k4 /
+     best time of eo_n2q2k4/eo_n2q4k2 (median over repetitions per variant); class E if > 1+m, D if < 1-m, T
+     otherwise; HIT iff the call equals the measured class (T hits only T; E never hits D). Reference predictors
+     (never T): always even-odd, always direct, even-odd from p >= 2, p >= 3, p >= 9, best single threshold
+     (oracle). The claim holds per BP only if the model's hit share exceeds every reference share.
+  X  crossover of O per BP (first-win, always-wins), predicted vs measured, reported. Section 1 (kernel level) is
+     not measured by heldout/run_m4.sh and is reported only.
+  W1 within_bench_neon, each (KB, p): measured class = the fastest form if it beats the second fastest by more
+     than m, else T; the call is the same rule on the predicted rates; HIT iff equal.
+  W2 within_bench_neon, each (KB, p): lane / perm speed, class L if > 1+m, P if < 1-m, T otherwise; HIT iff equal.
+  W3 within_bench_neon, each (KB, p): bcast / scalar speed, classes B / S / T as W2; HIT iff equal.
+  L1 layout_bench_neon, each p: best within / best cross useful FLOP rate, class W if > 1+m, C if < 1-m, T;
+     HIT iff equal; references: always C, always W.
+  L2 layout_bench_neon, each p: within form (best over k2/k4 per form) as W1; HIT iff equal.
+  Every case without data is listed as NO DATA and never counted. No rule is changed after data are seen.
