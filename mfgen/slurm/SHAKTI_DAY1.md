@@ -7,7 +7,7 @@ Jobs and wall-time limits (N_ALLOC = 5; allocations of one step run in parallel 
 
 | step | jobs | limit each | what |
 |---|---|---|---|
-| calibrate | 1 | 1 h | compile-only audit for model v2 on the Shakti compilers (no timing) |
+| calibrate | 1 | 1 h | compile-only audit for model v2 on the Shakti compilers, tile traces, then `freeze_v2.py` hashes v2's picks; every timing job waits for this job (no timing) |
 | microbench, stream | 1 + 1 | 0.75 h, 0.5 h | ports/latencies, L1-L2 bandwidth, STREAM |
 | bench_<c>_r (c = gcc icx clang) | 15 | 2 h | kernel + operator benchmarks per compiler, incl. G/G^T on/off pair |
 | baselines | 1 | 4 h | libCEED / MFEM / LIBXSMM (pinned commits) |
