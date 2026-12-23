@@ -18,6 +18,19 @@ python3 mfgen/analysis/update_machine_file.py --results "$RUN" \
 cp mfgen/machines/skylake_gold6148_measured.yaml "$RUN/" 2>/dev/null || true
 python3 mfgen/analysis/compare_frozen.py --machine shakti --results "$RUN" \
     --csv "$RUN/verdict.csv" 2>&1 | tee "$RUN/VERDICT.txt"
-( cd "$RUN" && tar czf "../shakti_$(basename "$RUN")_sendback.tgz" --exclude='asm' . )
+# Track J tables (each one is skipped when its data is missing; the verdict above never depends on them)
+TJ="$RUN/trackj"
+if [ -d "$TJ" ]; then
+  {
+    echo "== min/median/max (pooled and per-allocation medians)"
+    python3 mfgen/bench/stats_mmm.py "$TJ/bench/*.csv" "$TJ/dealii/*.csv" "$RUN/*/bench_op*.csv" --out "$RUN/trackj_mmm.csv" || true
+    echo "== quadrature rules: regret of the frozen model v1 picks (clang), FLOP rule, fixed tile"
+    python3 mfgen/bench/quad/quad_regret.py "$TJ/bench/bench_quad_*.csv" --compiler clang++ \
+        --frozen mfgen/results/frozen_pred_quad_skylake_gold6148_v1.csv --out "$RUN/trackj_quad_regret.csv" || true
+    echo "== node scaling (rate mode)"
+    python3 mfgen/bench/scale_summary.py "$TJ/scale" --out "$RUN/trackj_scale.csv" || true
+  } 2>&1 | tee "$RUN/TRACKJ_SUMMARY.txt"
+fi
+( cd "$RUN" && tar czf "../shakti_$(basename "$RUN")_sendback.tgz" --exclude='asm' --exclude='asm_audit' . )
 echo "send back: $(dirname "$RUN")/shakti_$(basename "$RUN")_sendback.tgz"
 if [ -n "${MFG_MARKER:-}" ]; then touch "$MFG_MARKER"; fi

@@ -1,7 +1,21 @@
 {
  "final": false,
  "missing": [
-  "gsShareRange"
+  "gsShareRange",
+  "regretQuadModelTwo",
+  "regretQuadModelAlgTwo",
+  "regretQuadFlopAnyTwo",
+  "regretQuadFlopAlgTwo",
+  "regretQuadFixedTwo",
+  "regretQuadModelWide",
+  "regretQuadModelAlgWide",
+  "regretQuadFlopAnyWide",
+  "regretQuadFlopAlgWide",
+  "regretQuadFixedWide",
+  "quadPoints",
+  "scaleEffFortyRange",
+  "effGhzAvxFiveTwelve",
+  "effGhzAvxTwo"
  ],
  "numbers": {
   "bpThreeEightBlocked": {
@@ -53,6 +67,14 @@
    "source": "layout*.csv: ws_kib of the cross-element scratch, W=8, p=4",
    "static": false,
    "value": "63"
+  },
+  "effGhzAvxFiveTwelve": {
+   "source": "no avx512 rows in trackj/clock/clock_*.csv (Shakti tj_clock)",
+   "value": null
+  },
+  "effGhzAvxTwo": {
+   "source": "no avx2 rows in trackj/clock/clock_*.csv (Shakti tj_clock)",
+   "value": null
   },
   "eoAgreeTwo": {
    "source": "model_v1_validation.csv: degrees where predicted and measured eo/direct fall on the same side of 1, W=4",
@@ -207,6 +229,10 @@
    "source": "layout*.csv: 1 - median(perm/bcast speed) in %, W=8, p=1..7, min--max",
    "static": false,
    "value": "6--18"
+  },
+  "quadPoints": {
+   "source": "no trackj_quad_regret.csv",
+   "value": null
   },
   "regretAlgFlopTwo": {
    "raw": 1.0629420799354599,
@@ -464,6 +490,46 @@
    "static": false,
    "value": "64"
   },
+  "regretQuadFixedTwo": {
+   "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
+   "value": null
+  },
+  "regretQuadFixedWide": {
+   "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
+   "value": null
+  },
+  "regretQuadFlopAlgTwo": {
+   "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
+   "value": null
+  },
+  "regretQuadFlopAlgWide": {
+   "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
+   "value": null
+  },
+  "regretQuadFlopAnyTwo": {
+   "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
+   "value": null
+  },
+  "regretQuadFlopAnyWide": {
+   "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
+   "value": null
+  },
+  "regretQuadModelAlgTwo": {
+   "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
+   "value": null
+  },
+  "regretQuadModelAlgWide": {
+   "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
+   "value": null
+  },
+  "regretQuadModelTwo": {
+   "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
+   "value": null
+  },
+  "regretQuadModelWide": {
+   "source": "no trackj_quad_regret.csv (Shakti Track J bench + analysis)",
+   "value": null
+  },
   "regretTileVoneTwo": {
    "raw": 1.1009502209334665,
    "source": "regret CSV, column for 'tilev1', W=4: (geo-mean regret - 1) in %",
@@ -623,6 +689,10 @@
    "source": "idem: worst case in %",
    "static": false,
    "value": "87"
+  },
+  "scaleEffFortyRange": {
+   "source": "no trackj_scale.csv with 40-copy BP3 rows (Shakti tj_scale)",
+   "value": null
   },
   "tplMca": {
    "source": "audit.csv: llvm-mca cycles/iter, fx8_p8",

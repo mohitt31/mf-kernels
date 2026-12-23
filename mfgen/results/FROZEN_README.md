@@ -27,3 +27,20 @@ Verify, and compare a run:
 
 The earlier `frozen_pred_m4_v1.*` (commit cfa924f) are unchanged and still cover the even-odd/direct
 and full-operator predictions.
+
+## Skylake-SP, three quadrature rules, model v1 (track J2)
+
+`frozen_pred_quad_skylake_gold6148_v1.csv` holds model v1's kernel pick (fair kernel set of `mfgen.py`, fair
+pass geometry) for every point of the Track J bench_quad run: W = 4 and 8; quadrature rules n_q = p+1, p+2, p+3;
+p = 1..8; interpolation and integration orientation; value and derivative (160 picks). It was generated with
+`python3 mfgen/gen/freeze_quad.py --machine skylake_gold6148` and committed alone in commit `a340906`, before
+any Shakti run. The p+2 rows are new kernel-level picks for this benchmark and do not replace
+`frozen_pred_skylake_v1.txt`. `frozen_pred_quad_skylake_gold6148_v1.sha256` hashes the CSV (first line, the one
+`quad_regret.py` checks), `freeze_quad.py`, `bench/quad/gen_quad_bench.py`, `mfgen.py`, `model_v0.py`,
+`model_v1.py` and `machines/skylake_gold6148.yaml`. Verify:
+
+    cd mfgen && sha256sum -c results/frozen_pred_quad_skylake_gold6148_v1.sha256
+
+No model v2 freeze for these shapes: v2's audited calibration exists only for the dev VM and the p+2
+interpolation shapes, so before Shakti it would be mostly v1. The Shakti calibration
+(`audit_v2_skylake-avx512.csv`, from the `calibrate` job) is reported as model v2, next to this v1 freeze.

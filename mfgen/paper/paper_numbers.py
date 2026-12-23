@@ -340,6 +340,49 @@ def build(res, machine):
             B.put(name, r["spill_st"], f"unroll_spills.csv (audit/unroll_spills.py): g++ spill stores, {what}")
         else:
             B.miss(name, "no unroll_spills.csv row; run mfgen/audit/unroll_spills.py")
+
+    # Track J (Shakti only; the analysis job writes these files into the run folder = --results)
+    # quadrature rules n_q = p+1, p+2, p+3: regret of the frozen model v1 picks (frozen_pred_quad_*), clang
+    qr = os.path.join(res, "trackj_quad_regret.csv")
+    wname = {4: "Two", 8: "Wide"}
+    if os.path.exists(qr):
+        R = rows(qr)
+        for W in (4, 8):
+            for col, nm in (("regret_model", "QuadModel"), ("regret_model_alg", "QuadModelAlg"),
+                            ("regret_flops_mean_tile", "QuadFlopAny"), ("regret_flops_alg", "QuadFlopAlg"),
+                            ("regret_fixed", "QuadFixed")):
+                v = [float(r[col]) for r in R if int(r["W"]) == W and r[col] not in ("", "nan")]
+                if v:
+                    B.put("regret" + nm + wname[W], fmt(pct_loss(geo(v)), 1),
+                          f"trackj_quad_regret.csv: {col}, W={W}, {len(v)} points (3 rules x p x orient x value/deriv), geo-mean loss %", raw=geo(v))
+                else:
+                    B.miss("regret" + nm + wname[W], f"no W={W} rows in trackj_quad_regret.csv")
+        B.put("quadPoints", str(len(R)), "trackj_quad_regret.csv: points scored (both widths)")
+    else:
+        for W in (4, 8):
+            for nm in ("QuadModel", "QuadModelAlg", "QuadFlopAny", "QuadFlopAlg", "QuadFixed"):
+                B.miss("regret" + nm + wname[W], "no trackj_quad_regret.csv (Shakti Track J bench + analysis)")
+        B.miss("quadPoints", "no trackj_quad_regret.csv")
+    # node scaling: parallel efficiency of the best variant at 40 copies (rate mode, compact), BP3
+    sc = os.path.join(res, "trackj_scale.csv")
+    eff = [float(r["parallel_efficiency"]) for r in rows(sc) if os.path.exists(sc) and r["ncopies"] == "40"
+           and r["bp"] == "BP3" and r["parallel_efficiency"] not in ("", "nan")] if os.path.exists(sc) else []
+    if eff:
+        B.put("scaleEffFortyRange", rng(min(eff), max(eff), 2), "trackj_scale.csv: BP3, 40 copies, node throughput / (40 x single core), min--max over p and variants")
+    else:
+        B.miss("scaleEffFortyRange", "no trackj_scale.csv with 40-copy BP3 rows (Shakti tj_scale)")
+    # effective clock of the full operator, AVX-512 vs AVX2-only build (perf_clock.sh, difference method)
+    import glob as _g
+    ck = defaultdict(list)
+    for f in _g.glob(os.path.join(res, "trackj", "clock", "clock_*.csv")):
+        for r in rows(f):
+            if r.get("eff_ghz"):
+                ck[r["build"]].append(float(r["eff_ghz"]))
+    for build, nm in (("avx512", "effGhzAvxFiveTwelve"), ("avx2", "effGhzAvxTwo")):
+        if ck.get(build):
+            B.put(nm, fmt(st.median(ck[build]), 2), f"trackj/clock/clock_*.csv: median eff_ghz over variants and p, {build} build, {len(ck[build])} rows")
+        else:
+            B.miss(nm, f"no {build} rows in trackj/clock/clock_*.csv (Shakti tj_clock)")
     return B
 
 

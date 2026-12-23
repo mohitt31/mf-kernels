@@ -18,34 +18,30 @@ result; the dev VM was used only for syntax checks and a dry run with stand-ins.
 | 5 allocations | `slurm/trackj.conf.example`, `slurm/submit_trackj.sh` | `NALLOC=5`; each experiment is a job array of NALLOC allocations. |
 | dry run | `tests/trackj/` | Stand-ins (mock bench_op, mock perf, stub kernels) and `run_dryrun.sh`. Never results. |
 
-## Apply order (laptop)
+## Status in the repo (merged, track J2)
 
-1. Your tree with part8 and the Track I zip merged, as you have it.
-2. `git apply mfgen_trackJ.patch` (new files only).
-3. Track K's patch, in either order: Track J does not touch `mfgen/gen/emit.py`, `mfgen/kernels/` or any kernel.
-4. `bash mfgen/tests/trackj/run_dryrun.sh` must print `DRY RUN PASSED`. Then delete `results_trackj_dryrun/` and `build_trackj/`.
-5. **Before Shakti:** `python3 mfgen/gen/freeze_quad.py --machine skylake_gold6148` (and `--model v2 --compiler clang++` if you want v2 too), then commit the two files in `mfgen/frozen/` in a commit of their own. The script refuses to overwrite a freeze.
+- Merged into the main tree; site values (partition, account, QOS, modules, N_ALLOC, nominal clock) come from
+  `shakti.conf`. `trackj.conf` is optional (walltimes, CXX names, CLOCK_BUILDS, overrides).
+- `run_all_shakti.sh` submits every experiment below as N_ALLOC separate jobs (`tj_<exp>_<r>`, ALLOC=r, results
+  under `mfgen/results/shakti/<RUN_TAG>/trackj/<exp>/`), with the same resume / `--status` / `--dry-run` as the
+  rest; the analysis job writes `TRACKJ_SUMMARY.txt`, `trackj_quad_regret.csv`, `trackj_mmm.csv`,
+  `trackj_scale.csv`, which `paper/paper_numbers.py --results <run>` turns into macros.
+- `submit_trackj.sh` (job arrays) still works for running Track J alone.
+- Frozen before Shakti: `results/frozen_pred_quad_skylake_gold6148_v1.{csv,sha256}` (model v1, commit of its own,
+  see `results/FROZEN_README.md`). `quad_regret.py` checks it before scoring.
+- Checked on the dev VM (no timing): bench_quad against the real `fixed.hpp` kernels, all 6 tables, g++ and
+  clang++ (-march=native, AVX-512) and g++ -march=haswell (W=4): 440 / 440 / 240 entries, 0 wrong
+  (`bench_quad --check-only`); dry run with stand-ins passes; fake-sbatch test of the whole chain (45 jobs,
+  dependencies, resume, status).
 
-## On Shakti
+After Shakti, by hand if needed:
 
 ```bash
-cp mfgen/slurm/trackj.conf.example mfgen/slurm/trackj.conf   # fill partition and module names (same as shakti.conf)
-module avail 2>&1 | grep -i -E 'llvm|clang'                    # pick MODULE_CLANG
-bash mfgen/slurm/submit_trackj.sh --dry-run                    # prints the sbatch lines
-bash mfgen/slurm/submit_trackj.sh                              # or --only "bench gs" to submit a subset
+python3 mfgen/bench/stats_mmm.py "<run>/trackj/bench/*.csv" "<run>/trackj/dealii/*.csv" --out mmm.csv
+python3 mfgen/bench/quad/quad_regret.py "<run>/trackj/bench/bench_quad_*.csv" --compiler clang++ \
+        --frozen mfgen/results/frozen_pred_quad_skylake_gold6148_v1.csv --out quad_regret.csv
+python3 mfgen/bench/scale_summary.py <run>/trackj/scale --out scale.csv
 ```
-
-Afterwards:
-
-```bash
-python3 mfgen/bench/stats_mmm.py "results_trackj/bench/*.csv" results_trackj/dealii/*.csv --out mmm.csv
-python3 mfgen/bench/quad/quad_regret.py "results_trackj/bench/bench_quad_*clang*.csv" --compiler clang++ \
-        --frozen mfgen/frozen/quad_rules_skylake_gold6148_v1.csv --out quad_regret.csv
-python3 mfgen/bench/scale_summary.py results_trackj/scale --out scale.csv
-```
-
-If Shakti has no clang module: build clang once with spack (`spack install llvm`) or use the
-clang inside the oneAPI module (`icpx` is clang-based but is not the same calibration; keep it as icx).
 
 ## Things to check on Shakti (cannot be checked here)
 
@@ -53,13 +49,17 @@ clang inside the oneAPI module (`icpx` is clang-based but is not the same calibr
 - Raw event encodings in `perf_counters.hpp` (license levels 0x0728 / 0x1828 / 0x2028, MEM_LOAD_RETIRED 0x08d1 / 0x10d1 / 0x20d1, DTLB walks 0x0e08, L3-miss stalls 0x06a3 cmask 6) come from the Skylake-SP event list. Check them once with `perf list --details | grep -A3 -i turbo_license` before trusting them.
 - `perf_clock.sh` subtracts naive. Pick `RHI` so that `RHI - RLO` applies of a variant take a few seconds; rows with a difference below 2% of naive's are left empty on purpose.
 
-## Assumptions about files I could not read
+## Interfaces, checked against the real tree (track J2)
 
-The newest tree (part8 after its first megabyte, and the Track I zip) could not be opened here, so
-the scripts rely only on interfaces visible in the earlier patches. If Track I changed one, adapt the
-named file:
-
-- bench_op CLI `--op --pmin --pmax --variant --reps --target --csv --no-check`, `MFG_*` row variables, `MFG_SKIP_GS`, naive always kept, `--variant` matched by substring (a comma list works).
-- `mfg::fx_entry<W,QB,KB,R,C>` and `mfg::eo_entry<W,QB,KB,DERIV,R,C>` with the MidFn signature in `fixed.hpp` (bench_quad). If a template rejects square shapes (n_q == n_d), only the `q1` tables fail to build; `build_quad.sh` reports and skips them.
-- `mfgen.cost`, `model_v0.load_machine`, `model_v2.cost_v2 / load_calibration / FAIR` (freeze_quad.py).
-- The `3 -> 5` allocation change in `shakti.conf` is part of the Track I zip; Track J has its own `NALLOC=5`.
+- bench_op CLI `--op --pmin --pmax --variant --reps --target --csv --no-check`, `MFG_*` row variables,
+  `MFG_SKIP_GS`, naive always kept, `--variant` matched by substring: as assumed.
+- `mfg::fx_entry<W,QB,KB,NQ,ND>` / `mfg::eo_entry<W,QB,KB,DERIV,NQ,ND>` (MidFn signature) in `fixed.hpp`: as
+  assumed; the square q1 shapes compile and pass.
+- `mfgen.cost`, `model_v0.load_machine`, `model_v2.cost_v2 / load_calibration / FAIR`: present. Fixed in
+  `freeze_quad.py`: v2 calibration rows are keyed by `model_v2.tmpl_name` (was `<fair>_p<p>`), output goes to
+  `results/frozen_pred_quad_*` with a multi-file `.sha256` like the other freezes.
+- Fixed elsewhere: two config files -> site values only in `shakti.conf`; `COMPILERS` clash (shakti.conf's list
+  vs Track J's) -> Track J uses `TRACKJ_COMPILERS`; shared `build_trackj/<comp>_*` dirs raced between parallel
+  allocations -> one build dir per job; `quad_regret.py`'s FLOP rule was "always even-odd" -> the paper's FLOP
+  count (`gen/baseline_kempf.flops`), same as `gen/compare_selection.py`; `shakti_bench.sbatch` treated any
+  compiler other than icx as gcc -> explicit clang branch.
