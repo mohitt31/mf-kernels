@@ -206,6 +206,30 @@ def run_mca(insns, mcpu):
     return (float(rt.group(1)) if rt else None), hot, cyc
 
 
+UICA_ARCH = {"skylake-avx512": "SKX", "haswell": "HSW"}   # uiCA models Intel cores only (no Zen 3)
+
+
+def run_uica(insns, uica_dir, arch):
+    """Cycles per iteration from uiCA (github.com/andreas-abel/uiCA, after its setup.sh), or None.
+    The same instruction list llvm-mca gets (loop branch removed) is assembled with `as` and analysed
+    with -unroll, i.e. as a straight-line body repeated, which is what llvm-mca's -iterations does."""
+    if not uica_dir or not arch or not shutil.which("as"):
+        return None
+    script = os.path.join(uica_dir, "uiCA.py")
+    if not os.path.exists(script):
+        return None
+    with tempfile.TemporaryDirectory() as td:
+        src, obj = os.path.join(td, "loop.s"), os.path.join(td, "loop.o")
+        with open(src, "w") as f:
+            f.write(".intel_syntax noprefix\n" + "\n".join(ln.strip() for ln in insns) + "\n")
+        if subprocess.run(["as", src, "-o", obj], capture_output=True).returncode != 0:
+            return None
+        r = subprocess.run([sys.executable, script, obj, "-arch", arch, "-unroll", "-TPonly"],
+                           capture_output=True, text=True, cwd=uica_dir)
+        m = re.search(r"([\d.]+)", r.stdout.strip().splitlines()[-1]) if r.returncode == 0 and r.stdout.strip() else None
+        return float(m.group(1)) if m else None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "mfgen", "results", "audit.csv"))
@@ -215,6 +239,8 @@ def main():
     ap.add_argument("--tu", default=None)
     ap.add_argument("--targets", default=None, help="comma-separated labels from TARGETS")
     ap.add_argument("--no-neon", action="store_true")
+    ap.add_argument("--uica", default=None, help="uiCA checkout (after setup.sh): adds uica_cycles_per_iter "
+                    "for the Intel targets next to llvm-mca. Off by default (output unchanged).")
     args = ap.parse_args()
     targets = [t for t in TARGETS if not args.targets or t[0] in args.targets.split(",")]
     tag = "" if not args.tu else os.path.splitext(os.path.basename(args.tu))[0] + "_"
@@ -258,6 +284,9 @@ def main():
                 row["mca_hot_resource"] = hot
                 row["fma_per_cycle_mca"] = (round(c["N_FMA"] / cyc, 3) if cyc else None)
                 row["latency_bound"] = (cyc is not None and rt is not None and cyc > 1.2 * rt)
+                if args.uica:
+                    u = run_uica([l for l in insns if not mnemonic(l).startswith("j")], args.uica, UICA_ARCH.get(label))
+                    row["uica_cycles_per_iter"] = round(u, 3) if u else None
                 rows.append(row)
     if not args.no_neon:
         audit_aarch64(rows, args.keep_asm)
@@ -265,6 +294,8 @@ def main():
             "N_ST_IDX", "N_SH", "N_BLEND", "N_ADD", "N_SCALAR", "N_OTHER", "A_chains",
             "spill_st", "spill_ld", "n_fma_loops", "mca_rthroughput", "mca_cycles_per_iter",
             "fma_per_cycle_mca", "latency_bound", "mca_hot_resource", "note"]
+    if args.uica:
+        keys.insert(keys.index("fma_per_cycle_mca"), "uica_cycles_per_iter")
     with open(args.out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=keys); w.writeheader()
         for r in rows: w.writerow({k: r.get(k, "") for k in keys})

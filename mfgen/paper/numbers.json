@@ -4,6 +4,226 @@
   "gsShareRange"
  ],
  "numbers": {
+  "ablVoneNoLatTwo": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=latency, W=4",
+   "static": false,
+   "value": "25.5"
+  },
+  "ablVoneNoLatTwoCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=latency, W=4 (95% CI)",
+   "static": false,
+   "value": "1.8--85.9"
+  },
+  "ablVoneNoLatWide": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=latency, W=8",
+   "static": false,
+   "value": "9.8"
+  },
+  "ablVoneNoLatWideCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=latency, W=8 (95% CI)",
+   "static": false,
+   "value": "2.0--18.3"
+  },
+  "ablVoneNoSpillTwo": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=spill, W=4",
+   "static": false,
+   "value": "12.7"
+  },
+  "ablVoneNoSpillTwoCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=spill, W=4 (95% CI)",
+   "static": false,
+   "value": "9.5--49.0"
+  },
+  "ablVoneNoSpillWide": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=spill, W=8",
+   "static": false,
+   "value": "7.4"
+  },
+  "ablVoneNoSpillWideCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=spill, W=8 (95% CI)",
+   "static": false,
+   "value": "5.5--12.8"
+  },
+  "ablVoneNoneTwo": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=none, W=4",
+   "static": false,
+   "value": "16.9"
+  },
+  "ablVoneNoneTwoCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=none, W=4 (95% CI)",
+   "static": false,
+   "value": "8.1--46.3"
+  },
+  "ablVoneNoneWide": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=none, W=8",
+   "static": false,
+   "value": "2.7"
+  },
+  "ablVoneNoneWideCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=none, W=8 (95% CI)",
+   "static": false,
+   "value": "1.1--6.7"
+  },
+  "ablVtwoClangNoLatTwo": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=latency, W=4",
+   "static": false,
+   "value": "10.9"
+  },
+  "ablVtwoClangNoLatTwoCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=latency, W=4 (95% CI)",
+   "static": false,
+   "value": "1.9--48.2"
+  },
+  "ablVtwoClangNoLatWide": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=latency, W=8",
+   "static": false,
+   "value": "3.2"
+  },
+  "ablVtwoClangNoLatWideCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=latency, W=8 (95% CI)",
+   "static": false,
+   "value": "1.1--7.7"
+  },
+  "ablVtwoClangNoSpillTwo": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=spill, W=4",
+   "static": false,
+   "value": "6.3"
+  },
+  "ablVtwoClangNoSpillTwoCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=spill, W=4 (95% CI)",
+   "static": false,
+   "value": "3.8--44.1"
+  },
+  "ablVtwoClangNoSpillWide": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=spill, W=8",
+   "static": false,
+   "value": "6.3"
+  },
+  "ablVtwoClangNoSpillWideCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=spill, W=8 (95% CI)",
+   "static": false,
+   "value": "4.2--10.5"
+  },
+  "ablVtwoClangNoTieTwo": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=tiebreak, W=4",
+   "static": false,
+   "value": "13.4"
+  },
+  "ablVtwoClangNoTieTwoCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=tiebreak, W=4 (95% CI)",
+   "static": false,
+   "value": "6.7--33.9"
+  },
+  "ablVtwoClangNoTieWide": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=tiebreak, W=8",
+   "static": false,
+   "value": "3.2"
+  },
+  "ablVtwoClangNoTieWideCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=tiebreak, W=8 (95% CI)",
+   "static": false,
+   "value": "1.1--7.7"
+  },
+  "ablVtwoClangNoneTwo": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=4",
+   "static": false,
+   "value": "10.1"
+  },
+  "ablVtwoClangNoneTwoCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=4 (95% CI)",
+   "static": false,
+   "value": "2.5--35.4"
+  },
+  "ablVtwoClangNoneWide": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=8",
+   "static": false,
+   "value": "3.2"
+  },
+  "ablVtwoClangNoneWideCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=8 (95% CI)",
+   "static": false,
+   "value": "1.1--7.7"
+  },
+  "ablVtwoGccNoLatTwo": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=latency, W=4",
+   "static": false,
+   "value": "21.7"
+  },
+  "ablVtwoGccNoLatTwoCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=latency, W=4 (95% CI)",
+   "static": false,
+   "value": "4.9--68.7"
+  },
+  "ablVtwoGccNoLatWide": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=latency, W=8",
+   "static": false,
+   "value": "6.3"
+  },
+  "ablVtwoGccNoLatWideCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=latency, W=8 (95% CI)",
+   "static": false,
+   "value": "0.7--14.2"
+  },
+  "ablVtwoGccNoSpillTwo": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=spill, W=4",
+   "static": false,
+   "value": "12.7"
+  },
+  "ablVtwoGccNoSpillTwoCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=spill, W=4 (95% CI)",
+   "static": false,
+   "value": "9.5--49.0"
+  },
+  "ablVtwoGccNoSpillWide": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=spill, W=8",
+   "static": false,
+   "value": "15.5"
+  },
+  "ablVtwoGccNoSpillWideCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=spill, W=8 (95% CI)",
+   "static": false,
+   "value": "4.2--26.4"
+  },
+  "ablVtwoGccNoTieTwo": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=tiebreak, W=4",
+   "static": false,
+   "value": "15.0"
+  },
+  "ablVtwoGccNoTieTwoCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=tiebreak, W=4 (95% CI)",
+   "static": false,
+   "value": "12.2--32.9"
+  },
+  "ablVtwoGccNoTieWide": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=tiebreak, W=8",
+   "static": false,
+   "value": "12.2"
+  },
+  "ablVtwoGccNoTieWideCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=tiebreak, W=8 (95% CI)",
+   "static": false,
+   "value": "1.5--22.0"
+  },
+  "ablVtwoGccNoneTwo": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=none, W=4",
+   "static": false,
+   "value": "14.5"
+  },
+  "ablVtwoGccNoneTwoCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=none, W=4 (95% CI)",
+   "static": false,
+   "value": "9.2--32.9"
+  },
+  "ablVtwoGccNoneWide": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=none, W=8",
+   "static": false,
+   "value": "14.9"
+  },
+  "ablVtwoGccNoneWideCI": {
+   "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=none, W=8 (95% CI)",
+   "static": false,
+   "value": "3.3--24.4"
+  },
   "bpThreeEightBlocked": {
    "source": "bench_op_dev_fx.csv: BP3 p=8 blocked GFLOP/s (median over reps)",
    "static": false,
@@ -23,6 +243,126 @@
    "source": "model_v1_counts.csv: audited specialised loops",
    "static": false,
    "value": "20"
+  },
+  "crossAlwaysPairedTwo": {
+   "source": "boot_crossover_dev.csv: always-wins crossover, paired estimator, W=4, run-level bootstrap B=10000 (point)",
+   "static": false,
+   "value": "3"
+  },
+  "crossAlwaysPairedTwoAtThree": {
+   "source": "boot_crossover_dev.csv: always-wins crossover, paired estimator, W=4, run-level bootstrap B=10000 (share of replicates with crossover at p=3)",
+   "static": false,
+   "value": "0.43"
+  },
+  "crossAlwaysPairedTwoCI": {
+   "source": "boot_crossover_dev.csv: always-wins crossover, paired estimator, W=4, run-level bootstrap B=10000 (95% CI)",
+   "static": false,
+   "value": "3--7"
+  },
+  "crossAlwaysPairedWide": {
+   "source": "boot_crossover_dev.csv: always-wins crossover, paired estimator, W=8, run-level bootstrap B=10000 (point)",
+   "static": false,
+   "value": "3"
+  },
+  "crossAlwaysPairedWideAtThree": {
+   "source": "boot_crossover_dev.csv: always-wins crossover, paired estimator, W=8, run-level bootstrap B=10000 (share of replicates with crossover at p=3)",
+   "static": false,
+   "value": "0.14"
+  },
+  "crossAlwaysPairedWideCI": {
+   "source": "boot_crossover_dev.csv: always-wins crossover, paired estimator, W=8, run-level bootstrap B=10000 (95% CI)",
+   "static": false,
+   "value": "1--7"
+  },
+  "crossAlwaysUnpairedTwo": {
+   "source": "boot_crossover_dev.csv: always-wins crossover, unpaired estimator, W=4, run-level bootstrap B=10000 (point)",
+   "static": false,
+   "value": "5"
+  },
+  "crossAlwaysUnpairedTwoAtThree": {
+   "source": "boot_crossover_dev.csv: always-wins crossover, unpaired estimator, W=4, run-level bootstrap B=10000 (share of replicates with crossover at p=3)",
+   "static": false,
+   "value": "0.34"
+  },
+  "crossAlwaysUnpairedTwoCI": {
+   "source": "boot_crossover_dev.csv: always-wins crossover, unpaired estimator, W=4, run-level bootstrap B=10000 (95% CI)",
+   "static": false,
+   "value": "3--8"
+  },
+  "crossAlwaysUnpairedWide": {
+   "source": "boot_crossover_dev.csv: always-wins crossover, unpaired estimator, W=8, run-level bootstrap B=10000 (point)",
+   "static": false,
+   "value": "7"
+  },
+  "crossAlwaysUnpairedWideAtThree": {
+   "source": "boot_crossover_dev.csv: always-wins crossover, unpaired estimator, W=8, run-level bootstrap B=10000 (share of replicates with crossover at p=3)",
+   "static": false,
+   "value": "0.22"
+  },
+  "crossAlwaysUnpairedWideCI": {
+   "source": "boot_crossover_dev.csv: always-wins crossover, unpaired estimator, W=8, run-level bootstrap B=10000 (95% CI)",
+   "static": false,
+   "value": "3--7"
+  },
+  "crossFirstPairedTwo": {
+   "source": "boot_crossover_dev.csv: first-win crossover, paired estimator, W=4, run-level bootstrap B=10000 (point)",
+   "static": false,
+   "value": "3"
+  },
+  "crossFirstPairedTwoAtThree": {
+   "source": "boot_crossover_dev.csv: first-win crossover, paired estimator, W=4, run-level bootstrap B=10000 (share of replicates with crossover at p=3)",
+   "static": false,
+   "value": "0.55"
+  },
+  "crossFirstPairedTwoCI": {
+   "source": "boot_crossover_dev.csv: first-win crossover, paired estimator, W=4, run-level bootstrap B=10000 (95% CI)",
+   "static": false,
+   "value": "3--5"
+  },
+  "crossFirstPairedWide": {
+   "source": "boot_crossover_dev.csv: first-win crossover, paired estimator, W=8, run-level bootstrap B=10000 (point)",
+   "static": false,
+   "value": "3"
+  },
+  "crossFirstPairedWideAtThree": {
+   "source": "boot_crossover_dev.csv: first-win crossover, paired estimator, W=8, run-level bootstrap B=10000 (share of replicates with crossover at p=3)",
+   "static": false,
+   "value": "0.38"
+  },
+  "crossFirstPairedWideCI": {
+   "source": "boot_crossover_dev.csv: first-win crossover, paired estimator, W=8, run-level bootstrap B=10000 (95% CI)",
+   "static": false,
+   "value": "1--6"
+  },
+  "crossFirstUnpairedTwo": {
+   "source": "boot_crossover_dev.csv: first-win crossover, unpaired estimator, W=4, run-level bootstrap B=10000 (point)",
+   "static": false,
+   "value": "5"
+  },
+  "crossFirstUnpairedTwoAtThree": {
+   "source": "boot_crossover_dev.csv: first-win crossover, unpaired estimator, W=4, run-level bootstrap B=10000 (share of replicates with crossover at p=3)",
+   "static": false,
+   "value": "0.35"
+  },
+  "crossFirstUnpairedTwoCI": {
+   "source": "boot_crossover_dev.csv: first-win crossover, unpaired estimator, W=4, run-level bootstrap B=10000 (95% CI)",
+   "static": false,
+   "value": "1--7"
+  },
+  "crossFirstUnpairedWide": {
+   "source": "boot_crossover_dev.csv: first-win crossover, unpaired estimator, W=8, run-level bootstrap B=10000 (point)",
+   "static": false,
+   "value": "3"
+  },
+  "crossFirstUnpairedWideAtThree": {
+   "source": "boot_crossover_dev.csv: first-win crossover, unpaired estimator, W=8, run-level bootstrap B=10000 (share of replicates with crossover at p=3)",
+   "static": false,
+   "value": "0.52"
+  },
+  "crossFirstUnpairedWideCI": {
+   "source": "boot_crossover_dev.csv: first-win crossover, unpaired estimator, W=8, run-level bootstrap B=10000 (95% CI)",
+   "static": false,
+   "value": "1--6"
   },
   "crossMeasTwo": {
    "source": "fair_*_r*.csv: first p where the W=4 median even-odd/direct ratio is >=1",
@@ -54,6 +394,11 @@
    "static": false,
    "value": "63"
   },
+  "crossoverTable": {
+   "source": "boot_eo_ratio_dev.csv: table of paired even-odd/direct ratios with run-level bootstrap CIs and P(even-odd faster)",
+   "static": false,
+   "value": "%\n\\begin{tabular}{rcccc}\\toprule\n & \\multicolumn{2}{c}{AVX2 ($W=4$)} & \\multicolumn{2}{c}{AVX-512 ($W=8$)}\\\\\n$p$ & even-odd/direct [95\\% CI] & $P$(eo faster) & even-odd/direct [95\\% CI] & $P$(eo faster)\\\\\\midrule\n1 & \\prelim{0.77 [0.52, 0.97]} & \\prelim{0.01} & \\prelim{0.84 [0.52, 1.05]} & \\prelim{0.23}\\\\\n2 & \\prelim{0.82 [0.67, 0.86]} & \\prelim{0.00} & \\prelim{0.90 [0.60, 1.13]} & \\prelim{0.23}\\\\\n3 & \\prelim{1.02 [0.75, 1.35]} & \\prelim{0.56} & \\prelim{1.09 [0.90, 1.62]} & \\prelim{0.66}\\\\\n4 & \\prelim{1.08 [0.88, 1.25]} & \\prelim{0.77} & \\prelim{1.07 [0.93, 1.38]} & \\prelim{0.88}\\\\\n5 & \\prelim{1.14 [1.03, 1.24]} & \\prelim{0.99} & \\prelim{1.09 [0.91, 1.69]} & \\prelim{0.78}\\\\\n6 & \\prelim{1.15 [0.93, 1.74]} & \\prelim{0.91} & \\prelim{1.06 [0.84, 1.25]} & \\prelim{0.60}\\\\\n7 & \\prelim{1.34 [1.06, 1.68]} & \\prelim{0.99} & \\prelim{1.44 [1.31, 2.50]} & \\prelim{1.00}\\\\\n8 & \\prelim{1.32 [1.06, 1.49]} & \\prelim{1.00} & \\prelim{1.18 [1.07, 1.30]} & \\prelim{1.00}\\\\\n\\bottomrule\\end{tabular}%\n"
+  },
   "eoAgreeTwo": {
    "source": "model_v1_validation.csv: degrees where predicted and measured eo/direct fall on the same side of 1, W=4",
    "static": false,
@@ -78,6 +423,86 @@
    "source": "fair_*_r*.csv: min--max over W in {4,8}, p in {1,2} of the per-(W,p) median over runs of best-EO/best-direct GFLOP/s",
    "static": false,
    "value": "0.77--0.90"
+  },
+  "eoRatioTwoEightCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=4, p=8",
+   "static": false,
+   "value": "1.06--1.49"
+  },
+  "eoRatioTwoFiveCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=4, p=5",
+   "static": false,
+   "value": "1.03--1.24"
+  },
+  "eoRatioTwoFourCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=4, p=4",
+   "static": false,
+   "value": "0.88--1.25"
+  },
+  "eoRatioTwoOneCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=4, p=1",
+   "static": false,
+   "value": "0.52--0.97"
+  },
+  "eoRatioTwoSevenCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=4, p=7",
+   "static": false,
+   "value": "1.06--1.68"
+  },
+  "eoRatioTwoSixCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=4, p=6",
+   "static": false,
+   "value": "0.93--1.74"
+  },
+  "eoRatioTwoThreeCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=4, p=3",
+   "static": false,
+   "value": "0.75--1.35"
+  },
+  "eoRatioTwoTwoCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=4, p=2",
+   "static": false,
+   "value": "0.67--0.86"
+  },
+  "eoRatioWideEightCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=8, p=8",
+   "static": false,
+   "value": "1.07--1.30"
+  },
+  "eoRatioWideFiveCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=8, p=5",
+   "static": false,
+   "value": "0.91--1.69"
+  },
+  "eoRatioWideFourCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=8, p=4",
+   "static": false,
+   "value": "0.93--1.38"
+  },
+  "eoRatioWideOneCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=8, p=1",
+   "static": false,
+   "value": "0.52--1.05"
+  },
+  "eoRatioWideSevenCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=8, p=7",
+   "static": false,
+   "value": "1.31--2.50"
+  },
+  "eoRatioWideSixCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=8, p=6",
+   "static": false,
+   "value": "0.84--1.25"
+  },
+  "eoRatioWideThreeCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=8, p=3",
+   "static": false,
+   "value": "0.90--1.62"
+  },
+  "eoRatioWideTwoCI": {
+   "source": "boot_eo_ratio_dev.csv: 95% CI of the paired even-odd/direct ratio, W=8, p=2",
+   "static": false,
+   "value": "0.60--1.13"
   },
   "eoRuns": {
    "source": "fair_*_r*.csv: number of runs per (W,p)",
@@ -138,6 +563,26 @@
    "static": false,
    "value": "7 of 8"
   },
+  "layoutHitsNoEcmTwo": {
+   "source": "boot_ablation_layout_dev.csv: BP1 layout winner predicted right, drop=ecm, W=4",
+   "static": false,
+   "value": "7/8"
+  },
+  "layoutHitsNoEcmWide": {
+   "source": "boot_ablation_layout_dev.csv: BP1 layout winner predicted right, drop=ecm, W=8",
+   "static": false,
+   "value": "8/8"
+  },
+  "layoutHitsNoneTwo": {
+   "source": "boot_ablation_layout_dev.csv: BP1 layout winner predicted right, drop=none, W=4",
+   "static": false,
+   "value": "7/8"
+  },
+  "layoutHitsNoneWide": {
+   "source": "boot_ablation_layout_dev.csv: BP1 layout winner predicted right, drop=none, W=8",
+   "static": false,
+   "value": "7/8"
+  },
   "mcaPermPctTwo": {
    "source": "audit.csv: (wx4_perm_p6 / wx4_bcast_p6 - 1) in %, same setting",
    "static": false,
@@ -192,6 +637,86 @@
    "source": "fair_eo_vs_direct_summary.csv: min--max over p of the median 'old eo/blocked' speed ratio",
    "static": false,
    "value": "0.48--1.04"
+  },
+  "pEoTwoEight": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=4, p=8",
+   "static": false,
+   "value": "1.00"
+  },
+  "pEoTwoFive": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=4, p=5",
+   "static": false,
+   "value": "0.99"
+  },
+  "pEoTwoFour": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=4, p=4",
+   "static": false,
+   "value": "0.77"
+  },
+  "pEoTwoOne": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=4, p=1",
+   "static": false,
+   "value": "0.01"
+  },
+  "pEoTwoSeven": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=4, p=7",
+   "static": false,
+   "value": "0.99"
+  },
+  "pEoTwoSix": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=4, p=6",
+   "static": false,
+   "value": "0.91"
+  },
+  "pEoTwoThree": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=4, p=3",
+   "static": false,
+   "value": "0.56"
+  },
+  "pEoTwoTwo": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=4, p=2",
+   "static": false,
+   "value": "0.00"
+  },
+  "pEoWideEight": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=8, p=8",
+   "static": false,
+   "value": "1.00"
+  },
+  "pEoWideFive": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=8, p=5",
+   "static": false,
+   "value": "0.78"
+  },
+  "pEoWideFour": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=8, p=4",
+   "static": false,
+   "value": "0.88"
+  },
+  "pEoWideOne": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=8, p=1",
+   "static": false,
+   "value": "0.23"
+  },
+  "pEoWideSeven": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=8, p=7",
+   "static": false,
+   "value": "1.00"
+  },
+  "pEoWideSix": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=8, p=6",
+   "static": false,
+   "value": "0.60"
+  },
+  "pEoWideThree": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=8, p=3",
+   "static": false,
+   "value": "0.66"
+  },
+  "pEoWideTwo": {
+   "source": "boot_eo_ratio_dev.csv: P(even-odd faster), paired, W=8, p=2",
+   "static": false,
+   "value": "0.23"
   },
   "permMedianTwo": {
    "source": "layout*.csv: median over p=1..8 of the per-p median perm/bcast speed, W=4 (poster bar)",
@@ -638,6 +1163,76 @@
    "source": "unroll_spills.csv (audit/unroll_spills.py): g++ spill stores, template AVX-512 direct p=8 with the q-block loop unrolled",
    "static": false,
    "value": "229"
+  },
+  "tuneAllTwo": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), time all (autotuner), W=4, 32 kernel timings",
+   "static": false,
+   "value": "15.7"
+  },
+  "tuneAllWide": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), time all (autotuner), W=8, 24 kernel timings",
+   "static": false,
+   "value": "7.8"
+  },
+  "tuneModelVoneTwo": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v1 (no timing), W=4, 0 kernel timings",
+   "static": false,
+   "value": "19.0"
+  },
+  "tuneModelVoneWide": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v1 (no timing), W=8, 0 kernel timings",
+   "static": false,
+   "value": "3.0"
+  },
+  "tuneModelVtwoClangTwo": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v2 clang (no timing), W=4, 0 kernel timings",
+   "static": false,
+   "value": "11.9"
+  },
+  "tuneModelVtwoClangWide": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v2 clang (no timing), W=8, 0 kernel timings",
+   "static": false,
+   "value": "3.5"
+  },
+  "tuneVoneTopThreeTwo": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v1 top-3 timed, W=4, 24 kernel timings",
+   "static": false,
+   "value": "14.0"
+  },
+  "tuneVoneTopThreeWide": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v1 top-3 timed, W=8, 24 kernel timings",
+   "static": false,
+   "value": "7.8"
+  },
+  "tuneVoneTopTwoTwo": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v1 top-2 timed, W=4, 16 kernel timings",
+   "static": false,
+   "value": "17.7"
+  },
+  "tuneVoneTopTwoWide": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v1 top-2 timed, W=8, 16 kernel timings",
+   "static": false,
+   "value": "4.6"
+  },
+  "tuneVtwoClangTopThreeTwo": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 clang top-3 timed, W=4, 24 kernel timings",
+   "static": false,
+   "value": "14.3"
+  },
+  "tuneVtwoClangTopThreeWide": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 clang top-3 timed, W=8, 24 kernel timings",
+   "static": false,
+   "value": "7.8"
+  },
+  "tuneVtwoClangTopTwoTwo": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 clang top-2 timed, W=4, 16 kernel timings",
+   "static": false,
+   "value": "11.9"
+  },
+  "tuneVtwoClangTopTwoWide": {
+   "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 clang top-2 timed, W=8, 16 kernel timings",
+   "static": false,
+   "value": "5.7"
   },
   "withinWinPRange": {
    "source": "layout*.csv: degrees where the W=8 median within/cross speed ratio is >1",
