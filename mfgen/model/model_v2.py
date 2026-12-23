@@ -291,17 +291,54 @@ def cost_v2(alg, W, NQ, ND, QB, KB, n_out, n_in, mach, cal_rows, deriv=False, ex
             nqb = min(QB, NQ // 2 - q0)
             extra += core_cycles(v1.body(load=2 * nqb * KB, add=2 * nqb * KB, store=2 * nqb * KB), 1e9, mach, mode)[0]
     T_aud, tier = sweep_cycles(cal_rows, bodies, mach, mode, allow_rate, exact_only)
+    mid_st = 0
+    if T_aud is None and alg == "eo" and NQ % 2 and COUNT_FUSED and FIX_MID and not exact_only:
+        # odd NQ: contract_eo_fx computes the middle output row in the same compiled loop, so that loop's
+        # FMA count is body + middle row and the body-only match fails. Retry with the middle row (v1's
+        # `mid` block) appended as its own body, then fused into the last q-block's body.
+        HD, od = ND // 2, ND % 2
+        nt = HD + (1 if (od and not deriv) else 0)
+        mid = (nt * KB, core_cycles(v1.body(fma=nt * KB, load=nt * KB, store=KB), KB, mach, mode)[0])
+        for alt in (bodies + [mid], bodies[:-1] + [(bodies[-1][0] + mid[0], bodies[-1][1] + mid[1])]):
+            MATCH_STATS["none"] -= 1        # the failed try is replaced by this one in the coverage count
+            T_aud, tier = sweep_cycles(cal_rows, alt, mach, mode, allow_rate, exact_only)
+            if T_aud is not None:
+                bodies, mid_st = alt, KB
+                break
     T_v1 = sum(t for _, t in bodies)
     if T_aud is None:
         return base + n_blk * (extra + (uncal_scale - 1.0) * T_v1), False
     covered = 0.0
-    if alg == "eo" and COUNT_FUSED and MATCHED:
-        covered = eo_fused_v1(W, NQ, ND, QB, KB, mach, sum(a for a, _ in MATCHED), sum(s for _, s in MATCHED))
+    if COUNT_FUSED and MATCHED:
+        adds_in, st_in = sum(a for a, _ in MATCHED), sum(s for _, s in MATCHED)
+        if alg == "eo":
+            covered = eo_fused_v1(W, NQ, ND, QB, KB, mach, adds_in, st_in - mid_st)
+        elif FIX_DIRECT:
+            covered = direct_fused_v1(W, NQ, ND, QB, KB, mach, st_in)
     LAST_BODY["t"] = (T_aud, T_v1 + covered)
     return base - n_blk * (T_v1 + covered) + n_blk * (T_aud + extra), True
 
 
+def direct_fused_v1(W, NQ, ND, QB, KB, mach, stores_in):
+    """v1 cycles (per tile) of the direct kernel's accumulator zero + store blocks when the audited loop
+    already contains the stores (the compiled tile loop stores its accumulators in the same loop body;
+    v1 charges that as a separate block per q-block, so keeping it would count it twice)."""
+    mode = v1.mode_of(W)
+    blk, st = 0.0, 0
+    for q0 in range(0, NQ, QB):
+        nqb = min(QB, NQ - q0)
+        blk += core_cycles(v1.body(store=nqb * KB, other=nqb * KB), 1e9, mach, mode)[0]
+        st += nqb * KB
+    return blk if stores_in >= 0.5 * st else 0.0
+
+
 COUNT_FUSED = True   # False reproduces the track-F double count (audited loop + v1's own pre/recombine blocks)
+FIX_MID = True       # track I: odd NQ, middle output row fused into the matched loop
+FIX_DIRECT = False   # track I: the direct tile loop also contains its accumulator stores, which v1 charges again as a
+                     # separate block. Removing that double count is right by construction but makes the model a
+                     # WORSE predictor of measured speed ratios (pairwise error g++ 16.2 -> 20.8 %, clang 14.5 -> 17.3 %,
+                     # notes/trackI.md): the extra store block stands in for a real per-tile cost that the
+                     # steady-state loop model misses (one short iteration per tile). Off until that cost is modelled.
 
 
 def eo_fused_v1(W, NQ, ND, QB, KB, mach, adds_in, stores_in):
