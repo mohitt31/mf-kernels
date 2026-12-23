@@ -308,13 +308,13 @@ def build(res, machine):
                                                     ("tileregret_v1", "tilev1"), ("tileregret_v2_clang", "tilevtwoclang"),
                                                     ("regret_FLOPfit", "flopfit"), ("algregret_FLOPfit", "algflopfit"),
                                                     ("tileregret_FLOPfit", "tileflopfit"), ("tileregret_v2_g++", "tilevtwogcc"),
-                                                    ("algregret_v2_g++", "algvtwogcc")])
+                                                    ("algregret_v2_g++", "algvtwogcc"), ("tileregret_Kempf", "tilekempf")])
     rg.update(regret_file("mfgen_regret_dev.csv", [("regret_fixed_default", "fixed")]))
     names = {"v1": "Vone", "flop": "Flop", "fixed": "Fixed", "vtwogcc": "VtwoGcc", "vtwoclang": "VtwoClang", "kempf": "Kempf",
              "flopany": "FlopAny", "algv1": "AlgVone", "algvtwoclang": "AlgVtwoClang", "algflop": "AlgFlop",
              "algkempf": "AlgKempf", "tilev1": "TileVone", "tilevtwoclang": "TileVtwoClang",
              "flopfit": "FlopFit", "algflopfit": "AlgFlopFit", "tileflopfit": "TileFlopFit",
-             "tilevtwogcc": "TileVtwoGcc", "algvtwogcc": "AlgVtwoGcc"}
+             "tilevtwogcc": "TileVtwoGcc", "algvtwogcc": "AlgVtwoGcc", "tilekempf": "TileKempf"}
     for key, nm in names.items():
         for W, w in ((8, "Wide"), (4, "Two")):
             if (key, W) in rg:

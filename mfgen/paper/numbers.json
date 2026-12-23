@@ -1213,6 +1213,38 @@
    "static": false,
    "value": "38"
   },
+  "regretTileKempfTwo": {
+   "raw": 1.119263973778806,
+   "source": "regret CSV, column for 'tilekempf', W=4: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "11.9"
+  },
+  "regretTileKempfTwoPerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "1 of 8"
+  },
+  "regretTileKempfTwoWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "28"
+  },
+  "regretTileKempfWide": {
+   "raw": 1.0815267872771792,
+   "source": "regret CSV, column for 'tilekempf', W=8: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "8.2"
+  },
+  "regretTileKempfWidePerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "5 of 8"
+  },
+  "regretTileKempfWideWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "38"
+  },
   "regretTileVoneTwo": {
    "raw": 1.1009502209334665,
    "source": "regret CSV, column for 'tilev1', W=4: (geo-mean regret - 1) in %",
