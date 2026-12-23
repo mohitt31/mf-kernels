@@ -1,0 +1,94 @@
+model v1.1, machine = skylake_gold6148 (cycles from YAML only; ratios are clock-free)
+model/model_v1_1.py = model v1 + the five track-Q count changes (notes/trackQ.md section 7);
+three-way calls: E = even-odd, D = direct, T = no clear winner (|ratio - 1| <= 0.03); rules at the end
+
+1) even-odd / direct speedup, x pass (n_out = n_q n_d, n_in = 1; best fair config each):
+   p          1      2      3      4      5      6      7      8
+   W=4     0.93   0.92   1.12   0.90   1.03   0.89   1.01   0.86
+   W=8     0.97   1.18   1.33   1.35   1.36   1.31   1.39   1.30
+   W=4 predicted crossover: first-win p = 3, always-wins p = 9 (9 = never)
+   W=4 call (margin 0.03)         D      D      E      D      E      D      T      D
+   W=4 call (margin 0.05)         D      D      E      D      T      D      T      D
+   W=8 predicted crossover: first-win p = 2, always-wins p = 2 (9 = never)
+   W=8 call (margin 0.03)         T      E      E      E      E      E      E      E
+   W=8 call (margin 0.05)         T      E      E      E      E      E      E      E
+
+2) within-element pass x, BCAST time / PERM time  (<1 = PERM slower):
+   W=4 k2    0.91   0.93   0.95   0.92   0.93   0.94   0.95   0.93
+   W=4 k4    0.86   0.89   0.92   0.88   0.89   0.90   0.94   0.92
+   W=8 k2    0.91   0.93   0.95   0.96   0.96   0.97   0.97   0.95
+   W=8 k4    0.86   0.89   0.91   0.92   0.93   0.94   0.69   0.67
+   W=4 k2 call (F/S/T, margin 0.03)   S  S  S  S  S  S  S  S
+   W=4 k4 call (F/S/T, margin 0.03)   S  S  S  S  S  S  S  S
+   W=8 k2 call (F/S/T, margin 0.03)   S  S  S  S  S  S  T  S
+   W=8 k4 call (F/S/T, margin 0.03)   S  S  S  S  S  S  S  S
+
+3) BP1 mass operator, FLOP/cycle per core (best config per layout):
+   W=4 cross           7.34   8.94   9.87  10.48   9.41   9.99   9.41   9.98
+   W=4 within_bcast    4.68   6.92   5.97   7.22   9.47  11.36   9.13   9.70
+   W=4 within_perm     4.50   6.72   5.80   7.01   9.18  11.05   8.93   9.48
+   W=4 predicted winner        C      C      C      C      W      W      C      C
+   W=4 call (C/W/T, margin 0.03)      C      C      C      C      T      W      T      T
+   W=4 cross: share of time in L2 term     0%    0%    0%    0%   15%   13%   52%   49%
+   W=8 cross          14.68  17.88  19.74  14.90  11.29  11.32  12.38  13.37
+   W=8 within_bcast    4.68   6.92   9.98  12.03  15.68  18.40  13.22  14.50
+   W=8 within_perm     4.50   6.72   9.67  11.73  15.28  17.99  12.31  12.77
+   W=8 predicted winner        C      C      C      C      W      W      W      W
+   W=8 call (C/W/T, margin 0.03)      C      C      C      C      W      W      W      W
+   W=8 cross: share of time in L2 term     0%    0%    0%   29%   64%   71%   68%   66%
+
+4) sensitivity: predicted BP1 winner vs the one unmeasured input (L1<->L2 B/cycle):
+   bw=  16 W=4    C  C  C  C  W  W  W  W
+   bw=  16 W=8    C  C  C  W  W  W  W  W
+   bw=  24 W=4    C  C  C  C  W  W  W  W
+   bw=  24 W=8    C  C  C  C  W  W  W  W
+   bw=  32 W=4    C  C  C  C  W  W  C  C
+   bw=  32 W=8    C  C  C  C  W  W  W  W
+   bw=  48 W=4    C  C  C  C  C  W  C  C
+   bw=  48 W=8    C  C  C  C  W  W  C  C
+   bw=  64 W=4    C  C  C  C  C  W  C  C
+   bw=  64 W=8    C  C  C  C  C  W  C  C
+   bw= inf W=4    C  C  C  C  C  C  C  C
+   bw= inf W=8    C  C  C  C  C  C  C  C
+
+5) mf-gen picks for this machine, W = 4 (model v1.1 costs; shapes x value/deriv, 32 entries):
+   eo q2k1 x12, eo q3k1 x10, eo q1k2 x6, direct q2k3 x2, direct q3k3 x2
+   p=1: interpolation shape 3x2 -> direct q3k3
+   p=2: interpolation shape 4x3 -> eo q1k2
+   p=3: interpolation shape 5x4 -> eo q1k2
+   p=4: interpolation shape 6x5 -> eo q3k1
+   p=5: interpolation shape 7x6 -> eo q3k1
+   p=6: interpolation shape 8x7 -> eo q2k1
+   p=7: interpolation shape 9x8 -> eo q2k1
+   p=8: interpolation shape 10x9 -> eo q3k1
+
+6) mf-gen picks for this machine, W = 8 (model v1.1 costs; shapes x value/deriv, 32 entries):
+   eo q2k2 x18, eo q3k2 x8, eo q1k3 x4, direct q3k3 x2
+   p=1: interpolation shape 3x2 -> direct q3k3
+   p=2: interpolation shape 4x3 -> eo q2k2
+   p=3: interpolation shape 5x4 -> eo q2k2
+   p=4: interpolation shape 6x5 -> eo q3k2
+   p=5: interpolation shape 7x6 -> eo q3k2
+   p=6: interpolation shape 8x7 -> eo q2k2
+   p=7: interpolation shape 9x8 -> eo q2k2
+   p=8: interpolation shape 10x9 -> eo q2k2
+
+rules (results/PREREG_v2.md, commit 1687fc9; applied by analysis/score_frozen_v1_1.py; fixed with this file,
+before any measurement of the repaired kernels on this machine; m = TIE_MARGIN = 0.03, secondary 0.05):
+  Unit: each compiler is its own data set; one allocation (job or run directory) = one run; point estimate =
+     median over the compiler's runs; the min-max over runs is reported (a 95% bootstrap CI only with >= 10 runs).
+  E  even-odd / direct, x pass (fair configs as in section 1), each (compiler, W, p): measured ratio = best
+     even-odd GFLOP/s / best direct GFLOP/s; class E if ratio > 1+m, D if < 1-m, T (no clear winner) otherwise.
+     HIT iff the predicted class (the call rows) equals the measured class: a T call hits only a measured T,
+     and E never hits D. Headline per (compiler, W): share of degrees with a HIT, next to the same share for
+     the reference predictors (never predicting T): always even-odd, always direct, even-odd from p >= 2,
+     p >= 3, p >= 9, and the best single threshold fitted on the data (oracle). The model's claim holds at a
+     (compiler, W) only if its share exceeds every reference predictor's share there.
+  X  crossover per (compiler, W): first-win and always-wins, paired estimator (each run's own ratio, median
+     over runs); predicted vs measured reported, no hit rule.
+  P  within-element pass x, BCAST time / PERM time, each (compiler, W, k, p) measured: class F (permute faster)
+     if > 1+m, S (permute slower) if < 1-m, T otherwise; HIT iff equal; references: always S, always T.
+  L  BP1 layout, each (compiler, W, p): ratio = best within (bcast or perm) / best cross useful GFLOP/s;
+     class W if > 1+m, C if < 1-m, T otherwise; HIT iff equal (the predicted ratio is the frozen FLOP/cycle
+     rows of section 3); references: always C, always W.
+  Every case without data is listed as NO DATA and never counted. No rule is changed after data are seen.

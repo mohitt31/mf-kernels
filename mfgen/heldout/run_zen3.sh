@@ -42,6 +42,8 @@ mkdir -p "$OUT" "$BUILD"
 # 3) frozen predictions must be unchanged
 (cd mfgen && sha256sum -c results/frozen_pred_zen3_v1.sha256) > "$OUT/frozen_check.txt" 2>&1 \
   || echo "WARNING: a file changed since the predictions were frozen; results/frozen_pred_zen3_v1.txt stays the reference (see mfgen/heldout/README.md)"
+(cd mfgen && sha256sum -c results/frozen_pred_zen3_v1_1.sha256) >> "$OUT/frozen_check.txt" 2>&1 \
+  || echo "WARNING: a file changed since the model v1.1 predictions were frozen; results/frozen_pred_zen3_v1_1.txt stays the reference"
 cat "$OUT/frozen_check.txt"
 
 # 4) machine record
@@ -84,6 +86,11 @@ $CXX $FLAGS -Imfgen/kernels mfgen/kernels/layout_bench.cpp -o "$BUILD/layout"
 $RUN "$BUILD/layout" --reps 31 --csv "$OUT/layout.csv"
 $CXX $FLAGS $INC mfgen/bench/bench_op.cpp -o "$BUILD/bench_op"
 $RUN "$BUILD/bench_op" --target 2000000 --reps 31 --csv "$OUT/bench_op.csv"
+
+# 8) frozen-prediction verdicts (no timing): model v1.1 (PREREG_v2 rules) and model v1 (v1-era rules),
+#    trivial predictors beside; the raw CSVs above stay the record
+python3 mfgen/analysis/score_frozen_v1_1.py --machine zen3 --results "$OUT" --v1 --csv "$OUT/verdict_zen3.csv" \
+    | tee "$OUT/verdict_zen3.txt" || true
 
 echo
 echo "done. Results in $OUT  (tar czf zen3.tgz -C results_zen3 $(basename "$OUT"))"
