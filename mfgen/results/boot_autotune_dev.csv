@@ -1,13 +1,13 @@
 W,tuner,kernel_timings_for_8_degrees,regret_geomean_over_tuning_runs,min_over_runs,max_over_runs
 4,model v1 (no timing),0,1.1897,1.0969,1.2907
-4,model v2 clang (no timing),0,1.1191,1.0588,1.1832
+4,model v2 clang (no timing),0,1.0797,1.0429,1.1180
 4,v1 top-2 timed,16,1.1771,1.0800,1.3248
 4,v1 top-3 timed,24,1.1403,1.0631,1.2383
-4,v2 clang top-2 timed,16,1.1194,1.0846,1.2066
-4,v2 clang top-3 timed,24,1.1431,1.0756,1.2383
+4,v2 clang top-2 timed,16,1.1201,1.0799,1.2173
+4,v2 clang top-3 timed,24,1.1343,1.0756,1.2173
 4,time all (autotuner),32,1.1570,1.0864,1.2607
 8,model v1 (no timing),0,1.0298,1.0229,1.0388
-8,model v2 clang (no timing),0,1.0436,1.0296,1.0597
+8,model v2 clang (no timing),0,1.0629,1.0465,1.0771
 8,v1 top-2 timed,16,1.0460,1.0077,1.1149
 8,v1 top-3 timed,24,1.0781,1.0304,1.1490
 8,v2 clang top-2 timed,16,1.0567,1.0077,1.1196

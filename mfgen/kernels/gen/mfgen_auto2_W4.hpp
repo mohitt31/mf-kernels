@@ -19,7 +19,7 @@ inline MidFn pick4_v(int nq, int nd) {
   if (nq == 8 && nd == 7) return &eo_entry<4, 2, 2, false, 8, 7>;   // tmpl eo q2k2, model v2: 4052 cycles, 3/3 passes audited
   if (nq == 8 && nd == 9) return &eo_entry<4, 2, 2, false, 8, 9>;   // tmpl eo q2k2, model v2: 6322 cycles, 3/3 passes audited
   if (nq == 9 && nd == 8) return &eo_entry<4, 2, 2, false, 9, 8>;   // tmpl eo q2k2, model v2: 7376 cycles, 3/3 passes audited
-  if (nq == 9 && nd == 10) return &gen::as_mid<&gen::gen_e4_9x10_q2k2_v_x>;   // gen-x eo q2k2, model v2: 11243 cycles, 3/3 passes audited
+  if (nq == 9 && nd == 10) return &eo_entry<4, 1, 4, false, 9, 10>;   // tmpl eo q1k4, model v2: 12788 cycles, 3/3 passes audited
   if (nq == 10 && nd == 9) return &eo_entry<4, 2, 2, false, 10, 9>;   // tmpl eo q2k2, model v2: 12557 cycles, 3/3 passes audited
   return nullptr;
 }
@@ -42,7 +42,7 @@ inline MidFn pick4_d(int nq, int nd) {
   if (nq == 8 && nd == 7) return &eo_entry<4, 2, 2, true, 8, 7>;   // tmpl eo q2k2, model v2: 4052 cycles, 3/3 passes audited
   if (nq == 8 && nd == 9) return &eo_entry<4, 2, 2, true, 8, 9>;   // tmpl eo q2k2, model v2: 6322 cycles, 3/3 passes audited
   if (nq == 9 && nd == 8) return &eo_entry<4, 2, 2, true, 9, 8>;   // tmpl eo q2k2, model v2: 7376 cycles, 3/3 passes audited
-  if (nq == 9 && nd == 10) return &gen::as_mid<&gen::gen_e4_9x10_q2k2_d_x>;   // gen-x eo q2k2, model v2: 11243 cycles, 3/3 passes audited
+  if (nq == 9 && nd == 10) return &eo_entry<4, 1, 4, true, 9, 10>;   // tmpl eo q1k4, model v2: 12788 cycles, 3/3 passes audited
   if (nq == 10 && nd == 9) return &eo_entry<4, 2, 2, true, 10, 9>;   // tmpl eo q2k2, model v2: 12557 cycles, 3/3 passes audited
   return nullptr;
 }
