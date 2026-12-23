@@ -270,6 +270,66 @@
    "static": false,
    "value": "41.0"
   },
+  "colGradCallsColloc": {
+   "source": "bp3_fma_counts.csv: contractions per element, collocation gradient + transpose",
+   "static": false,
+   "value": "12"
+  },
+  "colGradCallsRect": {
+   "source": "bp3_fma_counts.csv: contractions per element, rectangular-pass gradient + transpose",
+   "static": false,
+   "value": "16"
+  },
+  "colGradExtraPctEight": {
+   "source": "bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=8",
+   "static": false,
+   "value": "21"
+  },
+  "colGradExtraPctFive": {
+   "source": "bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=5",
+   "static": false,
+   "value": "16"
+  },
+  "colGradExtraPctFour": {
+   "source": "bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=4",
+   "static": false,
+   "value": "12"
+  },
+  "colGradExtraPctOne": {
+   "source": "bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=1",
+   "static": false,
+   "value": "-11"
+  },
+  "colGradExtraPctSeven": {
+   "source": "bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=7",
+   "static": false,
+   "value": "20"
+  },
+  "colGradExtraPctSix": {
+   "source": "bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=6",
+   "static": false,
+   "value": "18"
+  },
+  "colGradExtraPctThree": {
+   "source": "bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=3",
+   "static": false,
+   "value": "8"
+  },
+  "colGradExtraPctTwo": {
+   "source": "bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=2",
+   "static": false,
+   "value": "1"
+  },
+  "colGradExtraRange": {
+   "source": "bp3_fma_counts.csv: extra direct multiply-adds of the rectangular-pass gradient, p from colGradFromP to 8, in %",
+   "static": false,
+   "value": "1--21"
+  },
+  "colGradFromP": {
+   "source": "bp3_fma_counts.csv: smallest p where the collocation gradient needs fewer direct multiply-adds",
+   "static": false,
+   "value": "2"
+  },
   "countsMatch": {
    "source": "model_v1_counts.csv: audited loops whose FMA count equals a source loop body",
    "static": false,

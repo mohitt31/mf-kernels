@@ -14,7 +14,7 @@
 //   g++ -O3 -march=native -std=c++17 -Iinclude/mfk -Ibenchmarks/mfem-comparison/include \
 //       -Imfgen/kernels -Imfgen/kernels/gen mfgen/bench/cg_bp3.cpp -o cg_bp3
 // Run:  ./cg_bp3 [--target 200000] [--pmin 1] [--pmax 8] [--tol 1e-10] [--maxit 2000]
-//                [--variant naive,fx_eo4q2k2,mfgen_gen] [--csv out.csv] [--n 4 (fixed mesh, error must fall with p)]
+//                [--variant naive,fx_eo4q2k2,mfgen_gen,col_t4q2k4,col_eo4q2k2,col_mfgen_gen] [--csv out.csv] [--n 4 (fixed mesh, error must fall with p)]
 #include "numerics.hpp"
 #include "apply_1d.hpp"
 #include "bp_operator.hpp"
@@ -23,6 +23,7 @@
 #include "operator_fused.hpp"
 #include "fixed.hpp"
 #include "gather.hpp"
+#include "colloc.hpp"
 #include "gen/mfgen_auto2_W4.hpp"
 #include <algorithm>
 #include <chrono>
@@ -36,7 +37,7 @@ using namespace mfk;
 
 static void K_naive(const double* S, const double* u, double* v, int q, int d, int s) { apply_1d_naive(S, u, v, q, d, s); }
 
-struct Variant { const char* name; Apply1DFn Kv, Kd; mfg::MidFn Mv = nullptr, Md = nullptr; };
+struct Variant { const char* name; Apply1DFn Kv, Kd; mfg::MidFn Mv = nullptr, Md = nullptr; bool colloc = false; };  // colloc: BP3 via the collocation gradient
 
 static double now_s() {
   return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -46,7 +47,7 @@ int main(int argc, char** argv) {
   long target = 200000;
   int pmin = 1, pmax = 8, maxit = 2000, nfix = 0;
   double tol = 1e-10;
-  const char* var_sel = "naive,fx_eo4q2k2,fx_t4q2k4,mfgen_gen";
+  const char* var_sel = "naive,fx_eo4q2k2,fx_t4q2k4,mfgen_gen,col_t4q2k4,col_eo4q2k2,col_mfgen_gen";   // col_*: collocation gradient
   const char* csv = nullptr;
   for (int a = 1; a < argc; ++a) {
     if (!strcmp(argv[a], "--target") && a + 1 < argc) target = atol(argv[++a]);
@@ -63,6 +64,9 @@ int main(int argc, char** argv) {
     {"fx_t4q2k4", nullptr, nullptr, mfg::fx_any<4, 2, 4>, mfg::fx_any<4, 2, 4>},
     {"fx_eo4q2k2", nullptr, nullptr, mfg::eo_any<4, 2, 2, false>, mfg::eo_any<4, 2, 2, true>},
     {"mfgen_gen", nullptr, nullptr, mfg::autogen2::auto4_v, mfg::autogen2::auto4_d},
+    {"col_t4q2k4", nullptr, nullptr, mfg::fx_any<4, 2, 4>, mfg::fx_any<4, 2, 4>, true},
+    {"col_eo4q2k2", nullptr, nullptr, mfg::eo_any<4, 2, 2, false>, mfg::eo_any<4, 2, 2, true>, true},
+    {"col_mfgen_gen", nullptr, nullptr, mfg::autogen2::auto4_v, mfg::autogen2::auto4_d, true},
   };
   std::vector<Variant> variants;
   for (const auto& v : all) if (strstr(var_sel, v.name)) variants.push_back(v);
@@ -91,6 +95,8 @@ int main(int argc, char** argv) {
     }
     std::vector<double> B, dB, qx, qw, nodes;
     num::build_B(p, B, dB, qx, qw, nodes);
+    std::vector<double> Dc, Dct;
+    mfg::build_colloc_D(qx, Dc, Dct);
     std::vector<double> Bt(nd * nq), dBt(nd * nq);
     for (int i = 0; i < nd; ++i) for (int q = 0; q < nq; ++q) { Bt[i * nq + q] = B[q * nd + i]; dBt[i * nq + q] = dB[q * nd + i]; }
     const double h = 1.0 / n, detJ = std::pow(h * 0.5, 3), mscale = h * 0.5;
@@ -135,7 +141,10 @@ int main(int argc, char** argv) {
         const int act = (int)std::min((long)lanes, nelem - e0);
         for (int j = 0; j < nd3; ++j) for (int l = 0; l < lanes; ++l)
           ue[(size_t)j * lanes + l] = l < act ? x[emap[(size_t)(e0 + l) * nd3 + j]] : 0.0;
-        if (V.Mv) {
+        if (V.colloc && !bp1) {
+          mfg::bp3c_elem_f<4>(V.Mv, V.Md, B.data(), Bt.data(), Dc.data(), Dct.data(), ue.get(), ve.get(), qd6.data(),
+                              Q.get(), Gx.get(), Gy.get(), Gz.get(), t1.get(), t2.get(), nq, nd);
+        } else if (V.Mv) {
           if (bp1) mfg::bp1_elem_f<4>(V.Mv, B.data(), Bt.data(), ue.get(), ve.get(), qd1.data(), t1.get(), t2.get(), Q.get(), nq, nd);
           else mfg::bp3_elem_f<4>(V.Mv, V.Md, B.data(), dB.data(), Bt.data(), dBt.data(), ue.get(), ve.get(), qd6.data(),
                                   Gx.get(), Gy.get(), Gz.get(), tx.get(), ta.get(), tb.get(), tc.get(), acc.get(), nq, nd);

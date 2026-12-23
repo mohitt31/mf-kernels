@@ -8,8 +8,9 @@
 // Here every pass contracts the middle index of an x-fastest tensor directly
 // (contract_mid in tiled.hpp), so there are NO transposes at all, and the
 // gradient / its transpose share passes the way deal.II does:
-//   grad   : 7 contractions instead of 9   (pass-x result shared by d/dy, d/dz)
+//   grad   : 8 contractions instead of 9   (pass-x result shared by d/dy, d/dz)
 //   grad^T : 8 contractions instead of 9   (d/dy, d/dz contributions summed before pass x)
+// (bench/bp3_fma_count.cpp counts the calls; colloc.hpp has the collocation-gradient scheme, 6 + 6)
 //
 // Layouts (W cells interleaved in lanes):
 //   nodal U  [i3][i2][i1][W]   (i1 fastest, same as bp_operator.hpp)

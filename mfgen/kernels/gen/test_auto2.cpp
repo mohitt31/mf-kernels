@@ -49,10 +49,13 @@ int main() {
   std::uniform_real_distribution<double> d(-1, 1);
   int fails = 0, entries = 0;
   long checked = 0;
+  // orient 0/1: the rectangular (p+2, p+1) / (p+1, p+2) passes; orient 2: the square (p+2, p+2) collocation
+  // derivative passes of BP3 (colloc.hpp), derivative parity only
   for (int p = 1; p <= 8; ++p)
-    for (int orient = 0; orient < 2; ++orient)
+    for (int orient = 0; orient < 3; ++orient)
       for (int deriv = 0; deriv < 2; ++deriv) {
-        const int nq = orient ? p + 1 : p + 2, nd = orient ? p + 2 : p + 1;
+        if (orient == 2 && !deriv) continue;
+        const int nq = orient == 1 ? p + 1 : p + 2, nd = orient == 0 ? p + 1 : p + 2;
 #if MFG_TEST_W == 4
         MidFn f = deriv ? autogen2::pick4_d(nq, nd) : autogen2::pick4_v(nq, nd);
 #else

@@ -30,20 +30,28 @@ inline void auto4_v(const double* S, const double* u, double* v, int nq, int nd,
 inline MidFn pick4_d(int nq, int nd) {
   if (nq == 2 && nd == 3) return &gen::as_mid<&gen::gen_d4_2x3_q2k4>;   // gen direct q2k4, model v2: 103 cycles, 3/3 passes audited
   if (nq == 3 && nd == 2) return &fx_entry<4, 2, 4, 3, 2>;   // tmpl direct q2k4, model v2: 115 cycles, 3/3 passes audited
+  if (nq == 3 && nd == 3) return &fx_entry<4, 2, 4, 3, 3>;   // tmpl direct q2k4, model v2: 195 cycles, 3/3 passes audited
   if (nq == 3 && nd == 4) return &fx_entry<4, 2, 4, 3, 4>;   // tmpl direct q2k4, model v2: 310 cycles, 3/3 passes audited
   if (nq == 4 && nd == 3) return &gen::as_mid<&gen::gen_d4_4x3_q4k2>;   // gen direct q4k2, model v2: 302 cycles, 3/3 passes audited
+  if (nq == 4 && nd == 4) return &fx_entry<4, 2, 4, 4, 4>;   // tmpl direct q2k4, model v2: 480 cycles, 3/3 passes audited
   if (nq == 4 && nd == 5) return &gen::as_mid<&gen::gen_d4_4x5_q4k2>;   // gen direct q4k2, model v2: 742 cycles, 3/3 passes audited
   if (nq == 5 && nd == 4) return &fx_entry<4, 2, 4, 5, 4>;   // tmpl direct q2k4, model v2: 768 cycles, 3/3 passes audited
+  if (nq == 5 && nd == 5) return &fx_entry<4, 2, 4, 5, 5>;   // tmpl direct q2k4, model v2: 1148 cycles, 3/3 passes audited
   if (nq == 5 && nd == 6) return &eo_entry<4, 2, 2, true, 5, 6>;   // tmpl eo q2k2, model v2: 1549 cycles, 3/3 passes audited
   if (nq == 6 && nd == 5) return &fx_entry<4, 2, 4, 6, 5>;   // tmpl direct q2k4, model v2: 1653 cycles, 3/3 passes audited
+  if (nq == 6 && nd == 6) return &eo_entry<4, 1, 4, true, 6, 6>;   // tmpl eo q1k4, model v2: 2106 cycles, 3/3 passes audited
   if (nq == 6 && nd == 7) return &fx_entry<4, 2, 4, 6, 7>;   // tmpl direct q2k4, model v2: 3069 cycles, 3/3 passes audited
   if (nq == 7 && nd == 6) return &eo_entry<4, 1, 4, true, 7, 6>;   // tmpl eo q1k4, model v2: 2970 cycles, 3/3 passes audited
+  if (nq == 7 && nd == 7) return &fx_entry<4, 2, 4, 7, 7>;   // tmpl direct q2k4, model v2: 4126 cycles, 3/3 passes audited
   if (nq == 7 && nd == 8) return &eo_entry<4, 1, 4, true, 7, 8>;   // tmpl eo q1k4, model v2: 5017 cycles, 3/3 passes audited
   if (nq == 8 && nd == 7) return &eo_entry<4, 2, 2, true, 8, 7>;   // tmpl eo q2k2, model v2: 4052 cycles, 3/3 passes audited
+  if (nq == 8 && nd == 8) return &eo_entry<4, 2, 2, true, 8, 8>;   // tmpl eo q2k2, model v2: 4896 cycles, 3/3 passes audited
   if (nq == 8 && nd == 9) return &eo_entry<4, 2, 2, true, 8, 9>;   // tmpl eo q2k2, model v2: 6322 cycles, 3/3 passes audited
   if (nq == 9 && nd == 8) return &eo_entry<4, 2, 2, true, 9, 8>;   // tmpl eo q2k2, model v2: 7376 cycles, 3/3 passes audited
+  if (nq == 9 && nd == 9) return &eo_entry<4, 2, 2, true, 9, 9>;   // tmpl eo q2k2, model v2: 9102 cycles, 3/3 passes audited
   if (nq == 9 && nd == 10) return &eo_entry<4, 1, 4, true, 9, 10>;   // tmpl eo q1k4, model v2: 12788 cycles, 3/3 passes audited
   if (nq == 10 && nd == 9) return &eo_entry<4, 2, 2, true, 10, 9>;   // tmpl eo q2k2, model v2: 12557 cycles, 3/3 passes audited
+  if (nq == 10 && nd == 10) return &eo_entry<4, 1, 4, true, 10, 10>;   // tmpl eo q1k4, model v2: 15250 cycles, 3/3 passes audited
   return nullptr;
 }
 inline void auto4_d(const double* S, const double* u, double* v, int nq, int nd, int no, int ni) {

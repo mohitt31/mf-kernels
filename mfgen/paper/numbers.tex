@@ -2805,3 +2805,27 @@ $p$ & even-odd/direct [95\% CI] & $P$(eo faster) & even-odd/direct [95\% CI] & $
 \newcommand{\latVoneOverMcaLowChains}{1.8--4.1}
 % latVoneOverMcaHighChains: latency_overlap_mca.csv: model v1 / llvm-mca cycles per tile, tiles with >= 8 chains (Skylake-SP)
 \newcommand{\latVoneOverMcaHighChains}{0.9--1.7}
+% colGradExtraPctOne: bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=1
+\newcommand{\colGradExtraPctOne}{-11}
+% colGradExtraPctTwo: bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=2
+\newcommand{\colGradExtraPctTwo}{1}
+% colGradExtraPctThree: bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=3
+\newcommand{\colGradExtraPctThree}{8}
+% colGradExtraPctFour: bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=4
+\newcommand{\colGradExtraPctFour}{12}
+% colGradExtraPctFive: bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=5
+\newcommand{\colGradExtraPctFive}{16}
+% colGradExtraPctSix: bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=6
+\newcommand{\colGradExtraPctSix}{18}
+% colGradExtraPctSeven: bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=7
+\newcommand{\colGradExtraPctSeven}{20}
+% colGradExtraPctEight: bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p=8
+\newcommand{\colGradExtraPctEight}{21}
+% colGradCallsRect: bp3_fma_counts.csv: contractions per element, rectangular-pass gradient + transpose
+\newcommand{\colGradCallsRect}{16}
+% colGradCallsColloc: bp3_fma_counts.csv: contractions per element, collocation gradient + transpose
+\newcommand{\colGradCallsColloc}{12}
+% colGradFromP: bp3_fma_counts.csv: smallest p where the collocation gradient needs fewer direct multiply-adds
+\newcommand{\colGradFromP}{2}
+% colGradExtraRange: bp3_fma_counts.csv: extra direct multiply-adds of the rectangular-pass gradient, p from colGradFromP to 8, in %
+\newcommand{\colGradExtraRange}{1--21}

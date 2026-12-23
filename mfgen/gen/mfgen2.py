@@ -32,7 +32,15 @@ import model_v2 as v2  # noqa: E402
 from model_v0 import load_machine  # noqa: E402
 
 
+# rectangular shapes of the nodal <-> quadrature passes, plus the square (n_q, n_q) passes of the BP3
+# collocation gradient (kernels/colloc.hpp; derivative parity, template kernels only: the emitter
+# does not generate square shapes)
+SHAPES = list(mfgen.SHAPES) + list(v2.SQUARE_SHAPES)
+
+
 def passes_for(R_out, C):
+    if R_out == C:   # collocation derivative along x, y, z of an n_q^3 tensor
+        return [(R_out, C, R_out * R_out, 1), (R_out, C, R_out, R_out), (R_out, C, 1, R_out * R_out)]
     if R_out > C:
         nq, nd = R_out, C
         return mfgen.op_passes(nq, nd)
@@ -91,11 +99,13 @@ def select(W, mach, cal, tmpl_mode="fair", exact_only=False, scale=False, audite
     table, calib_used = {}, 0
     sc = body_scales(W, mach, cal, tmpl_mode) if scale else {"direct": 1.0, "eo": 1.0}
     select.scales = sc
-    for (R_out, C) in mfgen.SHAPES:
-        for deriv in (False, True):
+    for (R_out, C) in SHAPES:
+        for deriv in ((True,) if R_out == C else (False, True)):   # D and D^T only (derivative parity)
             costs, ncal = {}, {}
             for cand in candidates(W, mach, tmpl_mode):
                 src, alg, QB, KB = cand
+                if R_out == C and src != "tmpl":
+                    continue
                 tot, nc = 0.0, 0
                 for r, c, no, ni in passes_for(R_out, C):
                     nm = kname(W, src, alg, QB, KB, r, c, deriv)

@@ -522,6 +522,26 @@ def build(res, machine):
         high = [float(r["v1_over_mca"]) for r in lo_ if int(r["A_chains"]) >= 8]
         B.put("latVoneOverMcaLowChains", rng(min(low), max(low), 1), "latency_overlap_mca.csv: model v1 / llvm-mca cycles per tile, tiles with <= 4 chains (Skylake-SP)")
         B.put("latVoneOverMcaHighChains", rng(min(high), max(high), 1), "latency_overlap_mca.csv: model v1 / llvm-mca cycles per tile, tiles with >= 8 chains (Skylake-SP)")
+
+    # 10) BP3 gradient scheme: multiply-add counts of the rectangular-pass gradient (operator_fused.hpp)
+    #     vs the collocation gradient (colloc.hpp, deal.II's scheme for p >= 2); exact counts of the calls
+    #     the code makes (analysis/bp3_fma_counts.py -> results/bp3_fma_counts.csv), no timing
+    fc = {int(r["p"]): r for r in rows(os.path.join(res, "bp3_fma_counts.csv"))}
+    words = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight"}
+    if fc:
+        for p, r in sorted(fc.items()):
+            extra = (float(r["direct_rect_over_colloc"]) - 1.0) * 100.0
+            B.put(f"colGradExtraPct{words[p]}", fmt(extra, 0),
+                  f"bp3_fma_counts.csv: (rect / collocation direct multiply-adds - 1) in %, BP3, p={p}")
+        B.put("colGradCallsRect", fc[1]["rect_calls"], "bp3_fma_counts.csv: contractions per element, rectangular-pass gradient + transpose")
+        B.put("colGradCallsColloc", fc[1]["colloc_calls"], "bp3_fma_counts.csv: contractions per element, collocation gradient + transpose")
+        ps = [p for p, r in sorted(fc.items()) if float(r["direct_rect_over_colloc"]) > 1.0]
+        B.put("colGradFromP", str(min(ps)) if ps else "none", "bp3_fma_counts.csv: smallest p where the collocation gradient needs fewer direct multiply-adds")
+        B.put("colGradExtraRange", rng((float(fc[min(ps)]["direct_rect_over_colloc"]) - 1) * 100,
+                                       (float(fc[8]["direct_rect_over_colloc"]) - 1) * 100, 0) if ps else "none",
+              "bp3_fma_counts.csv: extra direct multiply-adds of the rectangular-pass gradient, p from colGradFromP to 8, in %")
+    else:
+        B.miss("colGradExtraPctFour", "results/bp3_fma_counts.csv missing (python3 analysis/bp3_fma_counts.py)")
     return B
 
 
