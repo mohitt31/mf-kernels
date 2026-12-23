@@ -10,6 +10,7 @@
 #   calibrate (compile-only audit for model v2 + frozen v2 picks, no dependency; all timing waits for it)
 #   microbench ──afterok──> stream ──afterok──> bench <c> x N_ALLOC for c in COMPILERS (gcc icx clang)
 #                                         bench gcc #1 ──afterok──> baselines x N_ALLOC_BASELINES
+#   calibrate, microbench, stream ──afterok──> autotune <c>, cg <c>, fullspace <c> (full candidate space, track Q)
 #   Track J (TRACKJ_STEPS, after stream): tj_bench / tj_clock / tj_scale / tj_gs x N_ALLOC,
 #             tj_dealii_1 ──afterok──> tj_dealii_2 ... (the first one builds deal.II)
 #   analysis (afterany of everything above): measured machine file + frozen-prediction VERDICT.txt,
@@ -55,7 +56,8 @@ if [ "$MODE" != status ]; then
     else echo "fill the CHANGE_ME values in $CONF first (see SHAKTI_DAY1.md, step 3)" >&2; exit 1; fi
   fi
   for s in mfgen/slurm/shakti_microbench.sbatch mfgen/slurm/shakti_stream.sbatch mfgen/slurm/shakti_bench.sbatch \
-           mfgen/baselines/shakti_baselines.sbatch mfgen/slurm/shakti_analysis.sbatch mfgen/slurm/shakti_calibrate.sbatch; do
+           mfgen/baselines/shakti_baselines.sbatch mfgen/slurm/shakti_analysis.sbatch mfgen/slurm/shakti_calibrate.sbatch \
+           mfgen/slurm/shakti_fullspace.sbatch; do
     [ -f "$s" ] || { echo "missing $s" >&2; exit 1; }
   done
   for t in ${TRACKJ_STEPS:-}; do [ -f "mfgen/slurm/shakti_trackj_$t.sbatch" ] || { echo "missing mfgen/slurm/shakti_trackj_$t.sbatch" >&2; exit 1; }; done
@@ -118,6 +120,7 @@ if [ "$MODE" = status ]; then
   for t in ${TRACKJ_STEPS:-}; do for r in $(seq 1 "$N_ALLOC"); do steps+=("tj_${t}_$r"); done; done
   [ "${RUN_AUTOTUNE:-1}" = 1 ] && for c in $COMPILERS; do steps+=("autotune_$c"); done
   [ "${RUN_CG:-1}" = 1 ] && for c in $COMPILERS; do steps+=("cg_$c"); done
+  [ "${RUN_FULLSPACE:-1}" = 1 ] && for c in $COMPILERS; do steps+=("fullspace_$c"); done
   steps+=(analysis)
   printf '%-16s %-10s %s\n' STEP JOB STATE
   for s in "${steps[@]}"; do
@@ -181,6 +184,15 @@ fi
 if [ "${RUN_CG:-1}" = 1 ]; then
   for c in $COMPILERS; do
     submit "cg_$c" "$(dep_ok "$MB" "$ST")" mfgen/slurm/shakti_cg.sbatch "MFG_CC=$c"
+    ALL+=("$ID")
+  done
+fi
+
+# Full candidate space (track Q): every mf-gen tile, 32 points per width, one job per compiler;
+# afterok on calibrate (explicit) and on microbench + stream, like the other timing jobs
+if [ "${RUN_FULLSPACE:-1}" = 1 ]; then
+  for c in $COMPILERS; do
+    submit "fullspace_$c" "$(dep_ok "${CAL:-}" "$MB" "$ST")" mfgen/slurm/shakti_fullspace.sbatch "MFG_CC=$c"
     ALL+=("$ID")
   done
 fi
