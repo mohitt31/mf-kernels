@@ -22,6 +22,7 @@ This folder is the start of `mf-gen`, the model-guided sum-factorization generat
 | `microbench/gen_microbench.py` | Generates literal-asm microbenchmarks: clock per ISA license, **port test for Claim C1** (k FMA + m vpermpd), simple vs indexed stores, DSB loop-size sweep. |
 | `model/model_v0.py` | Section 2 model: exact port-scheduling bound, latency/accumulator bound, front-end bound, tiled-kernel composition with tails. Parameters only from `machines/*.yaml`. |
 | `model/model_v1.py` | Kernel- and operator-level model built from the kernel source structure: `contract_fx` (tiles, q-tails, spectator tail), `contract_eo_fx` (pre-combine, X/Y channels, recombine, odd middle row, E/O register pressure), `passx_within` (BCAST vs PERM), and BP1 in both layouts with an ECM-style L1-L2 term. `predict` (frozen-style table + L2-bandwidth sensitivity) and `validate` (clock-free ratios vs dev CSVs). |
+| `gen/mfgen.py` | First cut of the generator: enumerate direct / even-odd tiles per shape, score with model v1, emit a dispatch header (`kernels/mfgen_auto_W4.hpp`); `regret` scores the selection against measurements. |
 | `machines/*.yaml` | Skylake Gold 6148 (Shakti), Zen 3 EPYC 7763 (held-out), Apple M4, and `dev_goldencove` (the dev VM, shape checks only). Every field marked verified or assumed. |
 | `bench/bench_op.cpp` | Full CEED BP1/BP3 operator (gather, sum factorization, Q-function, scatter) with old and tiled kernels, correctness vs naive, one CSV row per repetition in the section 6.6 schema. |
 | `bench/stats.py` | Hierarchical bootstrap (allocations, then reps): medians with 95% CIs, and paired ratio-of-medians comparisons. |
@@ -63,6 +64,12 @@ This folder is the start of `mf-gen`, the model-guided sum-factorization generat
 26. **Roofline note for reviewer R2 (single core):** best BP3 at p = 8 runs at about 16 ns/DOF. Even with per-element stored geometric factors (6 x nq^3 / nd^3 x 8 B, about 66 B/DOF, which this Cartesian benchmark does not store) plus input and output vectors, the single-core operator sits well below the ~28 GB/s triad line, so it is compute/latency bound on one core. With 20 cores sharing a socket's bandwidth it will not be: that is the P3 multicore experiment, and the place where the memory argument goes.
 27. **Model counts vs compiled code (`model_v1.py counts`).** For every audited specialised loop the model enumerates the loop bodies the source can produce (main tile, q tail, spectator tail, fully unrolled). FMA counts match exactly for 18 of 20 audited loops, and the check names which body the audit picked: 14 main bodies, 4 tails or unrolled variants (the finding-17 problem, now detected automatically instead of needing a function-level audit), 2 unmatched (clang even-odd, partially re-rolled). **Load counts do not match the source**: up to 3x off, because compilers fold AVX-512 broadcasts into FMA memory operands, hoist or re-load S values, and spill. So FMA counts can come from the source, while load, store and spill counts must come from the audit of the compiled code (or mf-gen must emit them under its own control). That is C2's point in one table.
 
+### Part 6: mf-gen generator, first cut
+
+28. **`gen/mfgen.py`: selection by model, no timing runs (Claim C3 seed).** For every shape (p = 1..8, both orientations, values and derivatives) it enumerates direct and even-odd register tiles that fit the register file (25 candidates for AVX2), scores each with model v1 on the operator's real pass geometries, and emits `kernels/mfgen_auto_W4.hpp`, a dispatch table used by `bench_op --variant mfgen_auto`. The committed header was generated from the Skylake machine file (it picks mostly direct tiles there, consistent with the frozen prediction that AVX2 even-odd spills on Skylake); the dev test regenerates it from `dev_goldencove.yaml` (mostly even-odd).
+29. **End to end on the dev VM** (BP1 + BP3, p = 1..8, median of 3 runs, `results/mfgen_auto_dev_r*.csv`): the model-selected operator is within **2.1% (geo-mean)** of the better of the two hand-picked variants (direct q2k4, even-odd q2k2), faster than both in 6 of 16 cases (up to 9%), worst case 15% slower (BP1 p = 2, where the model picks even-odd and direct wins). Note the comparison is generous to the baseline: "better of two" already needs a measurement per p, the generator needs none. Correctness: 0 wrong.
+30. **Selection regret at kernel level** (`mfgen.py regret`, against the fair-comparison measurements): AVX-512 model picks are best (geo-mean regret 1.027, 5/8 perfect) vs a FLOP-count rule (1.079) and a fixed default (1.132). **On AVX2 the model is worse than the FLOP rule** (1.169 vs 1.121): it mis-ranks even-odd tiles (q1k4 vs q2k2) and picks even-odd at p = 2. Same root cause as finding 27: AVX2 register pressure and load counts are not modelled well from the source. Many candidates also tie in the model (0% margin), so a tie-break is needed. These are the concrete targets for model v2.
+
 ## Reproduce (any x86-64 with AVX2; AVX-512 parts need AVX-512)
 
 ```bash
@@ -78,6 +85,8 @@ python3 mfgen/bench/stats.py compare op.csv --a t4_q2k4 --b blocked
 g++ -O3 -march=native -std=c++17 -Imfgen/kernels mfgen/kernels/layout_bench.cpp -o layout && ./layout --csv layout.csv
 python3 mfgen/model/model_v1.py predict --machine skylake_gold6148
 python3 mfgen/model/model_v1.py validate --machine dev_goldencove
+python3 mfgen/gen/mfgen.py emit --machine skylake_gold6148 --W 4     # regenerates kernels/mfgen_auto_W4.hpp
+python3 mfgen/gen/mfgen.py regret --machine dev_goldencove
 ```
 
 ## P0 checklist status
@@ -101,4 +110,5 @@ python3 mfgen/model/model_v1.py validate --machine dev_goldencove
 - [x] Within-element full BP1 operator vs cross-element, p = 1..15 (findings 19-21). Hybrid layout not built: the data says it is only worth it where WITHIN wins (p = 13-14 here, model-dependent on Skylake)
 - [x] Audit loop identification: `model_v1.py counts` matches each audited loop to its source body (finding 27); a function-level audit is no longer needed
 - [x] Model v1: even-odd, permute and strided-tile counts, register/spill term, ECM-style L1-L2 term (findings 22-23)
+- [x] mf-gen first cut: model-based selection + emitted dispatch header, used end to end (findings 28-30)
 - [ ] Model v1: measured L1-L2 bandwidth and DRAM terms (needs P1 microbench + STREAM)

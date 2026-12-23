@@ -1,0 +1,17 @@
+W,p,model_pick,measured_best,regret_model,regret_flop_rule,regret_fixed_default
+4,1,fx4_q4k2,fx4_q4k2,1.0,1.536,1.019
+4,2,eofx4_q2k2,fx4_q4k2,1.624,1.521,1.271
+4,3,eofx4_q1k4,fx4_q2k4,1.065,1.065,1.0
+4,4,fx4_q2k4,fx4_q4k2,1.11,1.006,1.11
+4,5,eofx4_q1k4,eofx4_q1k4,1.0,1.0,1.136
+4,6,eofx4_q2k2,eofx4_q1k4,1.244,1.0,1.146
+4,7,eofx4_q2k2,eofx4_q1k4,1.285,1.0,1.322
+4,8,eofx4_q2k2,eofx4_q1k4,1.139,1.0,1.145
+8,1,fx8_q4k4,fx8_q4k4,1.0,1.533,1.0
+8,2,fx8_q4k4,fx8_q4k4,1.0,1.186,1.0
+8,3,eofx8_q2k4,eofx8_q2k4,1.0,1.0,1.141
+8,4,eofx8_q4k2,eofx8_q2k4,1.122,1.0,1.111
+8,5,eofx8_q4k2,eofx8_q4k2,1.0,1.0,1.152
+8,6,eofx8_q4k2,fx8_q4k4,1.013,1.013,1.0
+8,7,eofx8_q2k4,eofx8_q4k2,1.087,1.0,1.544
+8,8,eofx8_q4k2,eofx8_q4k2,1.0,1.0,1.194
