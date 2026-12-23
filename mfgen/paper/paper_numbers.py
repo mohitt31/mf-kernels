@@ -293,9 +293,15 @@ def build(res, machine):
     # mfgen_regret_dev.csv column "regret_flop_rule" was "always even-odd with the measured-best tile",
     # which uses timings and is not a FLOP rule, so it is no longer used. v2 = track F default matcher (tiered).
     rg = regret_file("compare_selection_dev.csv", [("regret_v1", "v1"), ("regret_FLOP", "flop"), ("regret_v2_g++", "vtwogcc"),
-                                                    ("regret_v2_clang", "vtwoclang"), ("regret_Kempf", "kempf")])
+                                                    ("regret_v2_clang", "vtwoclang"), ("regret_Kempf", "kempf"),
+                                                    ("regret_FLOP_anytile", "flopany"),
+                                                    ("algregret_v1", "algv1"), ("algregret_v2_clang", "algvtwoclang"),
+                                                    ("algregret_FLOP", "algflop"), ("algregret_Kempf", "algkempf"),
+                                                    ("tileregret_v1", "tilev1"), ("tileregret_v2_clang", "tilevtwoclang")])
     rg.update(regret_file("mfgen_regret_dev.csv", [("regret_fixed_default", "fixed")]))
-    names = {"v1": "Vone", "flop": "Flop", "fixed": "Fixed", "vtwogcc": "VtwoGcc", "vtwoclang": "VtwoClang", "kempf": "Kempf"}
+    names = {"v1": "Vone", "flop": "Flop", "fixed": "Fixed", "vtwogcc": "VtwoGcc", "vtwoclang": "VtwoClang", "kempf": "Kempf",
+             "flopany": "FlopAny", "algv1": "AlgVone", "algvtwoclang": "AlgVtwoClang", "algflop": "AlgFlop",
+             "algkempf": "AlgKempf", "tilev1": "TileVone", "tilevtwoclang": "TileVtwoClang"}
     for key, nm in names.items():
         for W, w in ((8, "Wide"), (4, "Two")):
             if (key, W) in rg:

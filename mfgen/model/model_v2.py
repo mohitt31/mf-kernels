@@ -158,6 +158,13 @@ def _unique_loops(rows):
     return out
 
 
+MATCHED = []   # (adds, stores) of the audited loops used by the current sweep match (rate tier: none)
+
+
+def _note(r, sc=1.0):
+    MATCHED.append((int(r["N_ADD"]) * sc, int(r["N_ST"]) * sc))
+
+
 def match_body(rows, n_fma, mach, mode, max_k=8):
     """Cycles of one main body of n_fma FMAs from the audited loops, and the tier used.
     exact    : a loop with exactly n_fma FMAs
@@ -171,16 +178,16 @@ def match_body(rows, n_fma, mach, mode, max_k=8):
     T = lambda r, sc=1.0: core_cycles(_loop_counts(r, sc), max(1e-9, int(r["A_chains"]) * sc) if int(r["A_chains"]) else 1, mach, mode)[0]
     for r in loops:
         if int(r["N_FMA"]) == n_fma:
-            return T(r), "exact"
+            _note(r); return T(r), "exact"
     for r in loops:
         nf = int(r["N_FMA"])
         if nf % n_fma == 0 and 2 <= nf // n_fma <= max_k:
-            return T(r, 1.0 / (nf // n_fma)), "multiple"
+            _note(r, 1.0 / (nf // n_fma)); return T(r, 1.0 / (nf // n_fma)), "multiple"
     import itertools
     for size in (2, 3, 4):
         for combo in itertools.combinations(loops[:12], size):
             if sum(int(r["N_FMA"]) for r in combo) == n_fma:
-                return sum(T(r) for r in combo), "split"
+                [_note(r) for r in combo]; return sum(T(r) for r in combo), "split"
     tot = sum(int(r["N_FMA"]) for r in loops)
     agg = {k: sum(_loop_counts(r)[k] for r in loops) * n_fma / tot for k in ("fma", "load", "add", "shuf", "store_data", "store_addr_simple", "inst")}
     A = max(1.0, sum(int(r["A_chains"]) for r in loops) * n_fma / tot)
@@ -234,8 +241,11 @@ def sweep_cycles(rows, bodies, mach, mode, allow_rate=True, exact_only=False):
         MATCH_STATS["none"] += 1
         return None, "none"
     total = sum(nf for nf, _ in bodies)
+    MATCHED.clear()
     if not exact_only and len(bodies) > 1:
         t, tier = match_body(rows, total, mach, mode)
+        if tier not in ("exact", "multiple"):
+            MATCHED.clear()
         if tier in ("exact", "multiple"):
             MATCH_STATS["sweep-" + tier] += 1
             return t, "sweep-" + tier
@@ -284,8 +294,51 @@ def cost_v2(alg, W, NQ, ND, QB, KB, n_out, n_in, mach, cal_rows, deriv=False, ex
     T_v1 = sum(t for _, t in bodies)
     if T_aud is None:
         return base + n_blk * (extra + (uncal_scale - 1.0) * T_v1), False
-    LAST_BODY["t"] = (T_aud, T_v1)
-    return base - n_blk * T_v1 + n_blk * (T_aud + extra), True
+    covered = 0.0
+    if alg == "eo" and COUNT_FUSED and MATCHED:
+        covered = eo_fused_v1(W, NQ, ND, QB, KB, mach, sum(a for a, _ in MATCHED), sum(s for _, s in MATCHED))
+    LAST_BODY["t"] = (T_aud, T_v1 + covered)
+    return base - n_blk * (T_v1 + covered) + n_blk * (T_aud + extra), True
+
+
+COUNT_FUSED = True   # False reproduces the track-F double count (audited loop + v1's own pre/recombine blocks)
+
+
+def eo_fused_v1(W, NQ, ND, QB, KB, mach, adds_in, stores_in):
+    """v1 cycles (per spectator block) of the even-odd work that the compiled hot loop already contains.
+    contract_eo_fx fuses the pre-combine into the tile, and the recombine stores the outputs from the same
+    loop, so the audited loop matched by its FMA count also carries that work. v1 charges it as separate
+    blocks (pre, recombine, spill stores); leaving those in would count it twice. Which parts are inside
+    is read from the audited loop itself: stores -> recombine (+ spill stores), the remaining adds -> pre-combine."""
+    mode = v1.mode_of(W)
+    R = mach["isa_modes"][mode]["R"]
+    HQ, HD, od = NQ // 2, ND // 2, ND % 2
+    NI = HD + od
+    eo_live = 2 * NI * KB
+    rc_cyc = sp_cyc = 0.0
+    rc_add = rc_st = sp_st = 0
+    for q0 in range(0, HQ, QB):
+        nqb = min(QB, HQ - q0)
+        rc = v1.body(add=2 * nqb * KB, fma=2 * nqb * KB, store=2 * nqb * KB)
+        rc_cyc += core_cycles(rc, 1e9, mach, mode)[0]
+        rc_add += 2 * nqb * KB; rc_st += 2 * nqb * KB
+        sp = v1.spill_extra(eo_live + 2 * nqb * KB + 3, R)
+        if sp:
+            sp_cyc += core_cycles(v1.body(store=sp), 1e9, mach, mode)[0]
+            sp_st += sp
+    pre_add = KB * 2 * HD
+    pre_cyc = core_cycles(v1.body(load=KB * (2 * HD + od), add=pre_add, other=0), 1e9, mach, mode)[0]
+    out = 0.0
+    rc_in = stores_in >= 0.5 * rc_st
+    if rc_in:
+        out += rc_cyc
+        # v1's E/O spill stores count as inside only for the share the audited stores show beyond the recombine
+        if sp_st:
+            out += sp_cyc * min(1.0, max(0.0, stores_in - rc_st) / sp_st)
+    # recombine add/sub + scalings show up as adds/muls in the audit (2 * rc_add when it is inside)
+    if adds_in - (2 * rc_add if rc_in else 0) >= 0.5 * pre_add:
+        out += pre_cyc
+    return out
 
 
 def live_regs(alg, ND, QB, KB):

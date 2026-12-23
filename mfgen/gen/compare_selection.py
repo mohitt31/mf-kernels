@@ -7,7 +7,13 @@ measured best / measured speed of the pick (1.00 = the autotuning oracle). Rules
     v2 g++    model v2, track F matcher, g++ audit calibration
     v2 clang  model v2, track F matcher, clang++ audit calibration
     Kempf     Kempf et al.'s hardware-agnostic fallback, flops x ilp x loads (baseline_kempf.py)
-    FLOP      fewest FLOPs per call; ties -> larger tile (more reuse)
+    FLOP      fewest FLOPs per call; ties -> larger tile (more reuse), then kernel name
+              FLOPs do not depend on the tile, so FLOP's tile choice is a tie-break, not information.
+              Also reported: FLOP (any tile) = expected regret with the tile drawn uniformly among
+              the candidates of the FLOP-chosen algorithm (geo-mean over those tiles).
+Each regret is split into algorithm regret (best overall / best tile of the picked algorithm) and
+tile regret (best tile of the picked algorithm / the pick); total = algorithm x tile. Summaries
+give geo-mean, median, IQR and worst case; results/compare_selection_summary_dev.csv holds them.
 Only measured template tiles appear here: the emitted kernels were never timed, so no rule's
 pick of an emitted kernel can be scored (see mfgen2.py for those picks). No new timing runs.
 
@@ -63,9 +69,16 @@ def main():
             picks["Kempf"] = min(names, key=lambda k: (kempf.kempf_cost(names[k], nq, nd), k))
             picks["FLOP"] = min(names, key=lambda k: (kempf.flops(names[k][0], nq, nd), -names[k][1] * names[k][2], k))
             reg = {r: best / m[picks[r]] for r in RULES}
+            alg_of = lambda nm: names[nm][0]
+            best_of = lambda a: max(m[k] for k in names if alg_of(k) == a)
+            parts = {r: (best / best_of(alg_of(picks[r])), best_of(alg_of(picks[r])) / m[picks[r]]) for r in RULES}
+            fa = alg_of(picks["FLOP"])
+            flop_any = statistics.geometric_mean([best / m[k] for k in names if alg_of(k) == fa])
             for r in RULES:
-                summ[(r, W)].append(reg[r])
-            rows.append([W, p, max(m, key=m.get)] + [x for r in RULES for x in (picks[r], round(reg[r], 3))])
+                summ[(r, W)].append(reg[r]); summ[(r + "|alg", W)].append(parts[r][0]); summ[(r + "|tile", W)].append(parts[r][1])
+            summ[("FLOP (any tile)", W)].append(flop_any)
+            rows.append([W, p, max(m, key=m.get)] + [x for r in RULES for x in (picks[r], round(reg[r], 3))]
+                        + [x for r in RULES for x in (round(parts[r][0], 3), round(parts[r][1], 3))] + [round(flop_any, 3)])
             print(f"{W:>2} {p:>2} {max(m, key=m.get):12} "
                   + " ".join(f"{reg[r]:5.2f} [{picks[r]:>10}]" for r in RULES))
     print()
@@ -78,8 +91,27 @@ def main():
     out = os.path.join(RES, "compare_selection_dev.csv")
     with open(out, "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["W", "p", "measured_best"] + [f"{s}_{r.replace(' ', '_')}" for r in RULES for s in ("pick", "regret")])
+        w.writerow(["W", "p", "measured_best"] + [f"{s}_{r.replace(' ', '_')}" for r in RULES for s in ("pick", "regret")]
+                   + [f"{s}_{r.replace(' ', '_')}" for r in RULES for s in ("algregret", "tileregret")] + ["regret_FLOP_anytile"])
         w.writerows(rows)
+    sm = os.path.join(RES, "compare_selection_summary_dev.csv")
+    with open(sm, "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["W", "rule", "part", "n", "geomean", "median", "q1", "q3", "worst", "perfect"])
+        for W in (4, 8):
+            for r in RULES + ["FLOP (any tile)"]:
+                for part in (("total", "alg", "tile") if r in RULES else ("total",)):
+                    v = summ[(r if part == "total" else f"{r}|{part}", W)]
+                    if not v:
+                        continue
+                    q = statistics.quantiles(v, n=4, method="inclusive")
+                    w.writerow([W, r, part, len(v), round(statistics.geometric_mean(v), 4), round(statistics.median(v), 4),
+                                round(q[0], 4), round(q[2], 4), round(max(v), 4), sum(x < 1.0001 for x in v)])
+    print(f"wrote {sm}")
+    for W in (4, 8):
+        print(f"W={W} " + "; ".join(f"{r}: alg {statistics.geometric_mean(summ[(r + '|alg', W)]):.3f} x tile "
+                                     f"{statistics.geometric_mean(summ[(r + '|tile', W)]):.3f}" for r in RULES)
+              + f"; FLOP (any tile) {statistics.geometric_mean(summ[('FLOP (any tile)', W)]):.3f}")
     print(f"wrote {out}")
 
 
