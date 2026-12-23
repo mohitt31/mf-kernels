@@ -1,0 +1,126 @@
+% mf-gen paper, working draft. Target: ACM TOMS (switch to \documentclass[acmsmall]{acmart} for submission).
+% Numbers in orange (\prelim) come from the 2-core development VM and are placeholders:
+% every one is replaced by PARAM Shakti (Xeon Gold 6148) data, via mfgen/paper/figs.py.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+
+\newcommand{\prelim}[1]{\textcolor{orange!80!black}{#1}}
+\newcommand{\TBD}[1]{\textcolor{red!70!black}{[TBD: #1]}}
+\newcommand{\nq}{n_q}
+\newcommand{\nd}{n_d}
+
+\title{When Does Halving the FLOPs Pay Off?\\
+\large Predicting the Direct versus Even-Odd Crossover in SIMD Sum-Factorization Kernels}
+\author{Mohit Prajapati\\ Indian Institute of Technology Kharagpur}
+\date{Working draft, \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Matrix-free high-order finite element operators spend most of their time in sum-factorization contractions. The even-odd decomposition roughly halves the floating-point work of each contraction, yet whether it makes the operator faster depends on the machine. We show that the answer is not a constant: when the direct and the even-odd kernel are optimised to the same standard (compile-time shapes, register tiles with enough independent accumulator chains, coefficients and intermediates in registers), the faster algorithm changes with the polynomial degree, the SIMD width and the register budget. On a development system the crossover sits at $p \approx 3$ \prelim{(even-odd/direct speed 0.70--0.82 at $p \le 2$, mostly 1.06--1.34 at $p \ge 4$)}. We derive an in-core model built from the kernels' source structure (exact port-scheduling bound, accumulator latency, register pressure, and an L1--L2 traffic term) whose parameters come only from a machine description, never from kernel timings. The model predicts the crossover before any run \prelim{(AVX-512: predicted and measured $p = 3$)}, and its predictions for Intel Skylake-SP were frozen and hashed before the first measurement on that machine. Finally, \texttt{mf-gen} uses the model to choose the algorithm and register tile for every contraction of the CEED BP1 and BP3 operators without autotuning; the resulting operator is within \prelim{2.1\%} (geometric mean) of the better of two hand-picked variants. \TBD{Skylake-SP and held-out-machine results.}
+\end{abstract}
+
+\section{Introduction}
+High-order matrix-free finite element methods evaluate operators element by element with sum factorization~\citep{orszag1980}: a $d$-dimensional interpolation becomes $d$ one-dimensional contractions, so the cost per element drops from $\mathcal{O}(\nq^{d}\nd^{d})$ to $\mathcal{O}(d\,\nq^{d+1})$. Production libraries such as deal.II~\citep{kronbichler2012,kronbichler2019}, MFEM~\citep{anderson2021} and libCEED~\citep{brown2021} all build on it, and the CEED bake-off problems~\citep{fischer2020} have become the standard way to compare them.
+
+For symmetric one-dimensional bases, the even-odd decomposition~\citep{solomonoff1992,kopriva2009} splits each contraction into two half-size products, removing close to half of the multiply-adds. Whether this halving pays off on a SIMD CPU is less clear than the FLOP count suggests: the decomposition adds pre-combination and recombination work, doubles the number of live accumulators per output, and keeps the combined inputs in registers across the whole tile. Published comparisons usually set one carefully tuned implementation against another that is not, and so report a single winner.
+
+Our own earlier comparison is an example. A first version of this study concluded that register blocking of the direct contraction beats even-odd. An instruction-level audit showed that the even-odd kernel in that comparison ran one or two dependent accumulator chains and recomputed scalar coefficients inside its hot loop, so it was latency-bound at about a quarter of the machine's multiply-add throughput. Once both algorithms were optimised to the same standard, the conclusion no longer held.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item \textbf{A fair comparison with a crossover (C1).} We implement direct and even-odd contractions to the same standard and show that the faster algorithm depends on polynomial degree and ISA width (\cref{sec:crossover}). We also measure the element-layout question that comes with it, cross-element versus within-element vectorisation, and find that lane padding and L2 bandwidth, not L1 capacity, decide it on the systems tested (\cref{sec:layout}).
+\item \textbf{A machine-file-only model that predicts the crossover (C2).} The model composes exact port-scheduling, latency and register-pressure bounds from the kernels' source structure, with an Execution-Cache-Memory style L2 term~\citep{treibig2010,stengel2015}. Its FMA counts match the compiled code for 18 of 20 audited loops; load and spill counts do not, which shows why the compiler must be measured, not assumed (\cref{sec:model}).
+\item \textbf{Model-guided generation without autotuning (C3).} \texttt{mf-gen} chooses the algorithm and register tile per contraction from the model and emits the dispatch code. Kempf et al.~\citep{kempf2020} choose such strategies by autotuning, with a hardware-agnostic fallback cost; we compare against both kinds of baseline (\cref{sec:mfgen}).
+\item \textbf{A reproducible protocol}: predictions for the target machine frozen and hashed before the first run on it, every repetition recorded, hierarchical bootstrap confidence intervals~\citep{hoefler2015}, and all code and data released.
+\end{enumerate}
+
+\section{Background and related work}\label{sec:related}
+\paragraph{Sum factorization and its vectorisation.}
+For tensor-product elements with $\nd = p+1$ nodes and $\nq = p+2$ Gauss points per direction, each pass applies a small dense $\nq\times\nd$ matrix along one tensor index. Vectorisation either places $W$ elements in the SIMD lanes (cross-element), as deal.II and libCEED's blocked backends do, or vectorises inside one element along the contiguous index (within-element). Sun et al.~\citep{sun2020} study cross-element vectorisation in Firedrake. \TBD{Position against Chang et al.~\citep{chang2026} after reading it.}
+
+\paragraph{Even-odd decomposition.}
+For a centrosymmetric (values) or anti-centrosymmetric (derivatives) matrix $S$, writing $E_i = u_i + u_{\nd-1-i}$ and $O_i = u_i - u_{\nd-1-i}$ gives $v_q = \tfrac12(X_q + Y_q)$ and $v_{\nq-1-q} = \tfrac12(X_q - Y_q)$, with $X$ and $Y$ products of half-size matrices with $E$ and $O$. deal.II uses this form in its matrix-free kernels~\citep{kronbichler2019}.
+
+\paragraph{Performance models and code generation.}
+Roofline~\citep{williams2009} bounds a kernel by peak throughput and memory bandwidth; ECM~\citep{treibig2010,stengel2015} adds the in-core and cache-transfer terms; OSACA~\citep{laukemann2018} and llvm-mca estimate in-core throughput from assembly. Kempf et al.~\citep{kempf2020} generate DG kernels and select vectorisation strategies by autotuning, falling back to a cost of FLOPs $\times$ ILP $\times$ loads that does not depend on the hardware. Our model differs in that every parameter comes from a machine description (port map, latencies, register count, cache sizes), and in that it is evaluated on the operator's real pass geometries.
+
+\section{Kernels}\label{sec:kernels}
+All kernels contract the middle index of an $x$-fastest tensor,
+\[
+v[(o\,\nq + q)\,n_{\mathrm{in}} + j] = \sum_{i} S_{qi}\; u[(o\,\nd + i)\,n_{\mathrm{in}} + j],
+\]
+with $W$ lanes per entry, so that all three passes of BP1 and BP3 need no memory transposes. The gradient uses 7 contractions and its transpose 8 by sharing passes.
+
+\paragraph{Direct.} A $Q_B\times K_B$ register tile keeps $Q_B K_B$ independent accumulators; each step loads $K_B$ vectors, broadcasts $Q_B$ coefficients and issues $Q_B K_B$ FMAs. With FMA latency $L$ and $A$ FMA ports, at least $L\cdot A$ chains are needed ($8$ on Skylake-SP).
+
+\paragraph{Even-odd.} The same tiling applied to the $X$ and $Y$ channels gives $2 Q_B K_B$ chains; $E$ and $O$ for $K_B$ spectators stay in registers across all $q$-blocks, the coefficient tables are precomputed, and the odd middle node and middle row are handled separately.
+
+\paragraph{Within-element.} Along the contiguous axis the input must be broadcast across lanes, either from memory (a load-port operation) or by an in-register lane permute (\texttt{vpermpd}, a shuffle-port operation). Compilers turned intrinsic permutes back into broadcast loads, so the permute form is forced with inline assembly.
+
+All kernels are specialised at compile time for each $(\nq,\nd)$ and checked against a scalar reference for $p = 1,\dots,8$, all pass shapes, values and derivatives.
+
+\section{Experimental setup}\label{sec:setup}
+\TBD{PARAM Shakti node: 2$\times$ Intel Xeon Gold 6148 (Skylake-SP, 20 cores each, AVX-512, two FMA units), compilers, flags, pinning, frequency, number of allocations and repetitions.} Development numbers in this draft (\prelim{orange}) come from a 2-core cloud VM with an Emerald Rapids class CPU and a noisy clock; they show trends only.
+
+\section{Direct versus even-odd: a crossover}\label{sec:crossover}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/fig_crossover.pdf}
+\caption{Even-odd and direct are about equal at $p \approx 3$, below it direct is faster and above it even-odd. Strided middle pass, best tile per algorithm, both compile-time specialised; median and min--max over 6 runs (\prelim{dev VM}). Open markers: model prediction from the machine file only.}
+\label{fig:crossover}
+\end{figure}
+\Cref{fig:crossover} shows the speed of even-odd relative to direct. At $p \le 2$ direct wins \prelim{(0.70--0.82)}: the pre-combination and recombination are a large share of a small contraction. From $p \ge 4$ even-odd mostly wins \prelim{(1.06--1.34)}, with an exception near $p=6$. The original, unequal comparison gave \prelim{0.48--1.04} for the same ratio. On the full operator, the specialised direct kernels are \prelim{1.5--2$\times$} faster than the original register-blocked ones at every $p$, and even-odd is best at high $p$ \prelim{(BP3, $p=8$: 41.0 vs 16.3 GFLOP/s)}. \TBD{Skylake-SP: does the crossover move, and is it where the frozen prediction put it?}
+
+\section{Element layout: padding and L2 bandwidth, not L1}\label{sec:layout}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/fig_layout.pdf}\hfill
+\includegraphics[width=0.48\linewidth]{figures/fig_permute.pdf}
+\caption{Left: the within-element layout reaches the cross-element one only where no lane padding is needed ($\nq$ a multiple of $W$), up to $p=15$. Right: the in-register permute costs throughput on AVX-512 but not on AVX2. Full BP1 operator, best configuration per layout, median and min--max (\prelim{dev VM}; 6 runs for $p\le8$, 2 for $p>8$).}
+\label{fig:layout}
+\end{figure}
+Our initial hypothesis was that cross-element vectorisation wins at low $p$ and that the code must switch to the within-element layout once the cross-element working set ($\propto W\nq^3$) leaves L1. \Cref{fig:layout} (left) does not support this. The cross-element scratch leaves L1 already at $p=4$ for $W=8$ \prelim{(63 KiB)} and reaches \prelim{1.4 MiB} at $p=14$, yet the cross-element operator barely slows down, because its scratch is streamed in order. The within-element layout instead follows its padding efficiency $\nq/\lceil \nq/W\rceil W$: it peaks at $p=6$ and $p=14$ for $W=8$ ($\nq = 8, 16$) and drops right after. It overtakes cross-element only at \prelim{$p = 13$--$14$ on AVX-512, by 3--8\%}.
+
+Inside the within-element layout, forcing the lane broadcast into the shuffle port costs \prelim{6--18\%} on AVX-512 and nothing measurable on AVX2 (\cref{fig:layout}, right). This matches the Skylake-SP port map, where 512-bit permutes occupy the port of the second FMA unit while 256-bit FMAs use other ports; llvm-mca gives \prelim{1.6$\times$} for the AVX-512 kernel and \prelim{9\%} for AVX2 at $p=6$.
+
+\section{An in-core model from the machine file}\label{sec:model}
+For a loop body with uop counts $c_k$ on port sets $P_k$, the throughput bound is the maximum over unions $U$ of port sets of $\sum_{P_k\subseteq U} c_k / |U|$, which is exact for this bipartite structure. With $A$ independent accumulator chains of $N_{\mathrm{FMA}}$ FMAs and latency $L$, the latency bound is $N_{\mathrm{FMA}}L/A$, and the front end gives $N_{\mathrm{inst}}/w$. Kernel time is composed from the source structure: main tiles, $q$-tails, spectator tails, even-odd pre-combination, channels, recombination and odd middle rows. Live vectors beyond the register file turn operands into loads. For each pass whose working set exceeds L1, an ECM-style term $T=\max(T_{\mathrm{core}}, T_{\mathrm{nOL}} + B_{\mathrm{L2}}/\beta)$ adds the L1--L2 traffic.
+
+\paragraph{Validation against llvm-mca and compiled code.} Over 80 audited loops the base model is within \prelim{1.4\%} (median) of llvm-mca. Matching every audited loop to the loop bodies its source can produce, the model's FMA counts are exact for 18 of 20 loops. Load counts are up to $3\times$ off, because compilers fold AVX-512 broadcasts into FMA memory operands, re-load coefficients and spill: g++ produced 229 vector spill stores in one AVX-512 kernel when the $q$-block loop was unrolled. Load and spill counts must therefore come from the compiled code, or be fixed by the generator.
+
+\paragraph{Predictions.} Against development measurements, using clock-free ratios only, the model places the even-odd crossover at $p=3$ for AVX-512, as measured (winner correct at 8 of 8 degrees; AVX2: 6 of 8), and picks the faster element layout at 7 of 8 degrees for both widths. Its main error is an overestimate of the L2 penalty. The frozen Skylake-SP predictions say that even-odd wins at every $p$ with AVX-512 \prelim{(1.15--1.35)} but not with AVX2 \prelim{(0.83--1.04)}, because $E$ and $O$ spill from 16 registers. The layout winner depends on a single unmeasured parameter, the sustained L1--L2 bandwidth: at 64 B/cycle cross-element wins everywhere but $p=6$, at 32 B/cycle within-element wins for $p\ge5$ with AVX-512. \TBD{Measured L1--L2 bandwidth on Skylake-SP, then frozen predictions vs measurement.}
+
+\section{mf-gen: choosing kernels from the model}\label{sec:mfgen}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/fig_mfgen.pdf}
+\caption{Kernels chosen by the model alone come within a few percent of hand-picked ones. Full BP1/BP3 operator with every pass's kernel chosen by \texttt{mf-gen}, relative to the faster of direct q2k4 and even-odd q2k2 (\prelim{dev VM}, 3 runs).}
+\label{fig:mfgen}
+\end{figure}
+For each shape, \texttt{mf-gen} enumerates direct and even-odd tiles that fit the register file (25 candidates with AVX2), scores each with the model on the operator's actual pass geometries, and emits a dispatch table. No kernel is timed. On the development system the generated operator is within \prelim{2.1\%} (geometric mean) of the faster of two hand-picked variants, faster than both at \prelim{6 of 16} points, and at worst \prelim{15\%} slower (BP1, $p=2$, where the model picks even-odd) (\cref{fig:mfgen}). At kernel level, the AVX-512 picks lose \prelim{2.7\%} on average against the measured best, compared with \prelim{7.9\%} for a FLOP-count rule and \prelim{13.2\%} for a fixed tile. With AVX2 the model does worse than the FLOP-count rule (\prelim{16.9\%} vs \prelim{12.1\%}), for the reason given in \cref{sec:model}. \TBD{Skylake-SP and held-out machine (Zen 3) regret; comparison with Kempf et al.'s fallback cost.}
+
+\section{Operator level}\label{sec:operator}
+\TBD{Node-level scaling, 1--40 cores, DoF/s vs problem size, measured roofline with STREAM and the FMA microbenchmark; gather/scatter share (\prelim{18--24\%} of BP3 single-core time at $p\ge4$); end-to-end BP3 CG solve in libCEED or MFEM.}
+
+\section{Limitations}
+Development results come from a shared VM whose clock varies by up to $\pm50\%$; they are trends, not measurements. Gather and scatter are excluded from the layout comparison and favour the within-element layout when included. The model does not yet capture compiler-induced loads and spills, which limits it with AVX2. GPUs are out of scope.
+
+\section{Conclusion}
+\TBD{After Shakti data.}
+
+\paragraph{Artifact.} Code, raw CSVs (one row per repetition), the frozen predictions with their hashes, and the scripts that draw every figure: \url{https://github.com/mohitt31/mf-kernels} (branch \texttt{mfgen-p0}).
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

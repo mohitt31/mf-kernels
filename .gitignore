@@ -21,3 +21,9 @@ build/
 build_shakti/
 mfgen/results/asm/
 __pycache__/
+mfgen/paper/*.aux
+mfgen/paper/*.log
+mfgen/paper/*.bbl
+mfgen/paper/*.blg
+mfgen/paper/*.out
+mfgen/paper/main.pdf

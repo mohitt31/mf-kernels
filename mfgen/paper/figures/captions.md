@@ -1,0 +1,8 @@
+**fig_crossover**: Strided middle pass, best tile per algorithm, both compile-time specialised. Line: median, band: min-max over 6 runs (dev VM). Open markers: model v1 (dev_goldencove), parameters from the machine file only.
+
+**fig_layout**: Full BP1 mass operator, best configuration per layout, L2-resident pool of elements, gather/scatter excluded (dev VM). Line: median, band: min-max (6 runs for p <= 8, 2 for p > 8). Ringed points: n_q a multiple of W (no lane padding).
+
+**fig_permute**: Within-element BP1 operator with the contiguous-axis pass done by in-register lane broadcast (vpermpd, forced via inline asm) vs broadcast from memory, best tile each. Median and min-max over 6 runs (dev VM).
+
+**fig_mfgen**: Full operator with every pass's kernel chosen by mf-gen from model v1 alone, relative to the faster of direct q2k4 and even-odd q2k2 (which itself needs a measurement per p). Open markers: runs; bar: median (dev VM). Geo-mean 1.021.
+
