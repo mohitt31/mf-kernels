@@ -85,15 +85,15 @@ their rules and stay the reference for their own claims; v1.1 is reported next t
 
 ### Disclosure (relevant to every held-out claim)
 
-- **Zen 3 is not an unseen machine.** The same AMD EPYC 7763 (Zen 3) was used in June 2026 for the BP1/BP3
-  benchmarks of the earlier mf-kernels work (top-level `README.md`, "Setup"; `benchmarks/mfem-comparison/`),
-  with the older direct and even-odd kernels. No run of the current kernels (track Q) has been made on it,
-  and none of those June numbers enters model v1 or v1.1 (whose inputs are the machine file only), but the
-  author had seen that machine's behaviour. Results on it are reported as "previously benchmarked machine,
-  new kernels", not as a blind held-out test.
-- **The author develops on Apple Silicon (an M4 MacBook Air).** Kernels and model were written on that machine;
-  no timing of the current kernels on it has entered any frozen prediction (`machines/apple_m4*.yaml` values
-  are M1 literature values marked assumed), but the M4 is the author's daily machine, not a remote unknown.
+- **Zen 3 is not an unseen machine.** An AMD EPYC 7763 (Zen 3), the held-out chip, was benchmarked in June 2026
+  (BP1/BP3 of the earlier mf-kernels work: top-level `README.md`, "Setup"; `benchmarks/mfem-comparison/`), with
+  older direct and even-odd kernels. The current (track Q) kernels have not been run on it. Models v1 and v1.1
+  read only `machines/zen3_epyc7763.yaml`, whose values come from uops.info and a published core analysis (or
+  are marked assumed), not from those runs; still, the author had seen that chip's behaviour. Results on it are
+  reported as "previously benchmarked chip, new kernels", not as a blind held-out test.
+- **The author develops on Apple Silicon (an M4 MacBook Air).** The M4 is the author's daily machine, not a remote
+  unknown. The models read only `machines/apple_m4*.yaml`, whose in-core values are mostly M1 measurements
+  carried over and marked assumed.
 - **libCEED's even-odd threshold is not independent of this work.** libCEED's even-odd tensor-contraction
   implementation (PR #2010) is the author's; libCEED's maintainers set its p >= 9 threshold
   (`CEED_EVEN_ODD_MIN_DIM`) from Apple M4 measurements of that generic implementation. The "even-odd from
