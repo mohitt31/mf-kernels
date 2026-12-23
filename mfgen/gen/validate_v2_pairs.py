@@ -4,6 +4,7 @@ FAIR candidates, |log predicted speed ratio - log measured ratio| (median) and t
 accounting step (COUNT_FUSED, FIX_MID, FIX_DIRECT). Dev fair_*.csv only, no timing.  python3 mfgen/gen/validate_v2_pairs.py"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(os.path.join(HERE, ".."))
+import sys, csv, glob, math, statistics as st, itertools
 sys.path.insert(0,'model'); import model_v2 as v2, model_v1 as v1
 from collections import defaultdict
 mach=v2.load_machine('dev_goldencove')
