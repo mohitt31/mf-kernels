@@ -1,0 +1,1079 @@
+From 2c57cfcee78c6a7021c12a1c6c75a1f9636cf546 Mon Sep 17 00:00:00 2001
+From: Mohit <mohitprajapati3112.24@kgpian.iitkgp.ac.in>
+Date: Wed, 23 Dec 2026 09:04:03 +0530
+Subject: [PATCH] Prototype /cpu/self/mfgen/blocked: mf-gen specialised tensor
+ contractions
+
+---
+ Makefile                               |  16 +
+ backends/ceed-backend-list-mfgen.h     |  10 +
+ backends/ceed-backend-list.h           |   1 +
+ backends/mfgen/ceed-mfgen-blocked.c    |  34 ++
+ backends/mfgen/ceed-mfgen-tensor.cpp   | 162 ++++++++++
+ backends/mfgen/ceed-mfgen.h            |  18 ++
+ backends/mfgen/mfgen/fixed.hpp         | 243 ++++++++++++++
+ backends/mfgen/mfgen/mfgen_auto_W4.hpp |  52 +++
+ backends/mfgen/mfgen/tiled.hpp         | 426 +++++++++++++++++++++++++
+ backends/weak/ceed-mfgen-weak.c        |  10 +
+ 10 files changed, 972 insertions(+)
+ create mode 100644 backends/ceed-backend-list-mfgen.h
+ create mode 100644 backends/mfgen/ceed-mfgen-blocked.c
+ create mode 100644 backends/mfgen/ceed-mfgen-tensor.cpp
+ create mode 100644 backends/mfgen/ceed-mfgen.h
+ create mode 100644 backends/mfgen/mfgen/fixed.hpp
+ create mode 100644 backends/mfgen/mfgen/mfgen_auto_W4.hpp
+ create mode 100644 backends/mfgen/mfgen/tiled.hpp
+ create mode 100644 backends/weak/ceed-mfgen-weak.c
+
+diff --git a/Makefile b/Makefile
+index febdd64..7e323fb 100644
+--- a/Makefile
++++ b/Makefile
+@@ -380,6 +380,9 @@ opt.c          := $(sort $(wildcard backends/opt/*.c))
+ opt.h          := $(sort $(wildcard backends/opt/*.h))
+ avx.c          := $(sort $(wildcard backends/avx/*.c))
+ avx.h          := $(sort $(wildcard backends/avx/*.h))
++mfgen.c        := $(sort $(wildcard backends/mfgen/*.c))
++mfgen.cpp      := $(sort $(wildcard backends/mfgen/*.cpp))
++mfgen.h        := $(sort $(wildcard backends/mfgen/*.h backends/mfgen/mfgen/*.hpp))
+ sve.c          := $(sort $(wildcard backends/sve/*.c))
+ sve.h          := $(sort $(wildcard backends/sve/*.h))
+ sme.c          := $(sort $(wildcard backends/sme/*.c))
+@@ -628,6 +631,19 @@ ifneq ($(AVX),)
+   BACKENDS_MAKE += $(AVX_BACKENDS)
+ endif
+ 
++# mf-gen Backend (prototype): needs a C++17 compiler that targets AVX2 + FMA
++MFGEN_STATUS   = Disabled
++MFGEN         := $(shell printf '%s\n' '$(HASH)if !defined(__AVX2__) || !defined(__FMA__)' '$(HASH)error' '$(HASH)endif' | $(CXX) $(CPPFLAGS) $(filter-out --coverage,$(CXXFLAGS:-M%=)) -std=c++17 -mavx2 -mfma -x c++ -c -o /dev/null - >/dev/null 2>&1 && echo 1)
++MFGEN_BACKENDS = /cpu/self/mfgen/blocked
++ifeq ($(MFGEN),1)
++  MFGEN_STATUS = Enabled
++  libceed.c   += $(mfgen.c)
++  libceed.cpp += $(mfgen.cpp)
++  libceed.h   += $(mfgen.h)
++  BACKENDS_MAKE += $(MFGEN_BACKENDS)
++  $(mfgen.cpp:%.cpp=$(OBJDIR)/%.o) : CXXFLAGS += -std=c++17 -mavx2 -mfma
++endif
++
+ # ARM SVE Backends
+ SVE_STATUS   = Disabled
+ SVE         := $(shell printf '%s\n' \
+diff --git a/backends/ceed-backend-list-mfgen.h b/backends/ceed-backend-list-mfgen.h
+new file mode 100644
+index 0000000..b3b9d58
+--- /dev/null
++++ b/backends/ceed-backend-list-mfgen.h
+@@ -0,0 +1,10 @@
++// Copyright (c) 2017-2026, Lawrence Livermore National Security, LLC and other CEED contributors.
++// All Rights Reserved. See the top-level LICENSE and NOTICE files for details.
++//
++// SPDX-License-Identifier: BSD-2-Clause
++//
++// This file is part of CEED:  http://github.com/ceed
++
++// This header does not have guards because it is included multiple times.
++
++CEED_BACKEND(CeedRegister_Mfgen_Blocked, 1, "/cpu/self/mfgen/blocked")
+diff --git a/backends/ceed-backend-list.h b/backends/ceed-backend-list.h
+index 40058d2..b77283f 100644
+--- a/backends/ceed-backend-list.h
++++ b/backends/ceed-backend-list.h
+@@ -17,6 +17,7 @@
+ #include "ceed-backend-list-cpu-gen.h"
+ // Requires AVX support
+ #include "ceed-backend-list-avx.h"
++#include "ceed-backend-list-mfgen.h"
+ // Requires ARM SVE support
+ #include "ceed-backend-list-sve.h"
+ // Requires ARM SME support
+diff --git a/backends/mfgen/ceed-mfgen-blocked.c b/backends/mfgen/ceed-mfgen-blocked.c
+new file mode 100644
+index 0000000..7d9dc93
+--- /dev/null
++++ b/backends/mfgen/ceed-mfgen-blocked.c
+@@ -0,0 +1,34 @@
++// Copyright (c) 2017-2026, Lawrence Livermore National Security, LLC and other CEED contributors.
++// All Rights Reserved. See the top-level LICENSE and NOTICE files for details.
++//
++// SPDX-License-Identifier: BSD-2-Clause
++//
++// This file is part of CEED:  http://github.com/ceed
++
++// /cpu/self/mfgen/blocked: prototype backend. Everything is delegated to /cpu/self/opt/blocked
++// except the tensor contraction, which uses mf-gen's compile-time-specialised kernels.
++
++#include <ceed.h>
++#include <ceed/backend.h>
++#include <stdbool.h>
++#include <string.h>
++
++#include "ceed-mfgen.h"
++
++static int CeedInit_Mfgen(const char *resource, Ceed ceed) {
++  Ceed ceed_ref;
++
++  CeedCheck(!strcmp(resource, "/cpu/self/mfgen") || !strcmp(resource, "/cpu/self/mfgen/blocked"), ceed, CEED_ERROR_BACKEND,
++            "mf-gen backend cannot use resource: %s", resource);
++  CeedCallBackend(CeedSetDeterministic(ceed, true));
++
++  CeedCallBackend(CeedInit("/cpu/self/opt/blocked", &ceed_ref));
++  CeedCallBackend(CeedSetDelegate(ceed, ceed_ref));
++  CeedCallBackend(CeedDestroy(&ceed_ref));
++
++  CeedCallBackend(CeedSetBackendFunction(ceed, "Ceed", ceed, "TensorContractCreate", CeedTensorContractCreate_Mfgen));
++  return CEED_ERROR_SUCCESS;
++}
++
++// Priority 90: never chosen for a generic "/cpu/self" request; only when asked for by name.
++CEED_INTERN int CeedRegister_Mfgen_Blocked(void) { return CeedRegister("/cpu/self/mfgen/blocked", CeedInit_Mfgen, 90); }
+diff --git a/backends/mfgen/ceed-mfgen-tensor.cpp b/backends/mfgen/ceed-mfgen-tensor.cpp
+new file mode 100644
+index 0000000..fe7631a
+--- /dev/null
++++ b/backends/mfgen/ceed-mfgen-tensor.cpp
+@@ -0,0 +1,162 @@
++// Copyright (c) 2017-2026, Lawrence Livermore National Security, LLC and other CEED contributors.
++// All Rights Reserved. See the top-level LICENSE and NOTICE files for details.
++//
++// SPDX-License-Identifier: BSD-2-Clause
++//
++// This file is part of CEED:  http://github.com/ceed
++
++// Tensor contraction for /cpu/self/mfgen/blocked.
++//
++// libCEED's contraction  v[a][j][c] (+)= sum_b T[j][b] u[a][b][c]  is exactly mf-gen's strided
++// "middle index" contraction with n_out = A, rows = J, contracted = B, and the inner index c
++// (elements of the block innermost) split into n_in = C/4 vectors of W = 4 lanes.
++// Kernel choice per (J, B) comes from mf-gen's generated table (mfgen_auto_W4.hpp, chosen by the
++// mf-gen performance model for Skylake-SP, no timing runs):
++//   T centrosymmetric      -> value table (direct or even-odd)
++//   T anti-centrosymmetric -> derivative table (direct or even-odd)
++//   otherwise              -> direct kernel for that shape (valid for any matrix)
++// Shapes outside the table, C not a multiple of 4, or single precision fall back to a generic path.
++
++#include "ceed-mfgen.h"
++
++#include <cmath>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <vector>
++
++#if defined(CEED_SCALAR_IS_FP64) && defined(__AVX2__) && defined(__FMA__)
++#define MFG_UNALIGNED 1
++#include "mfgen/mfgen_auto_W4.hpp"
++#define CEED_MFGEN_KERNELS 1
++#endif
++
++namespace {
++
++// Coverage counters, printed at exit when CEED_MFGEN_STATS is set: how many contractions used a
++// table kernel (value / derivative / direct-any), the generic strided kernel, or the scalar path.
++struct Stats {
++  long table_v = 0, table_d = 0, direct_any = 0, strided_generic = 0, scalar = 0;
++  ~Stats() {
++    if (std::getenv("CEED_MFGEN_STATS"))
++      std::fprintf(stderr, "[mfgen] table(values)=%ld table(derivs)=%ld direct(any matrix)=%ld strided-generic=%ld scalar=%ld\n", table_v,
++                   table_d, direct_any, strided_generic, scalar);
++  }
++} g_stats;
++
++#if defined(CEED_MFGEN_KERNELS)
++// 0: general, 1: centrosymmetric (values), 2: anti-centrosymmetric (derivatives)
++int Symmetry(const double *S, int J, int B) {
++  double mx = 0.0, dc = 0.0, da = 0.0;
++  for (int j = 0; j < J; j++) {
++    for (int b = 0; b < B; b++) {
++      const double s = S[j * B + b], m = S[(J - 1 - j) * B + (B - 1 - b)];
++      mx = std::fmax(mx, std::fabs(s));
++      dc = std::fmax(dc, std::fabs(s - m));
++      da = std::fmax(da, std::fabs(s + m));
++    }
++  }
++  const double tol = 1e-14 * (mx > 0 ? mx : 1.0);
++  if (dc <= tol) return 1;
++  if (da <= tol) return 2;
++  return 0;
++}
++
++// Square shapes (Q x Q) appear in collocated-gradient bases; mf-gen's table has none yet, so they get
++// the direct specialised kernel (valid for any matrix).
++mfg::MidFn SquareDirect(int n) {
++  switch (n) {
++#define X(N) \
++  case N:    \
++    return &mfg::fx_entry<4, 2, 4, N, N>;
++    X(2) X(3) X(4) X(5) X(6) X(7) X(8) X(9) X(10)
++#undef X
++    default:
++      return nullptr;
++  }
++}
++
++mfg::MidFn Pick(const double *S, int J, int B) {
++  const int sym = Symmetry(S, J, B);
++  if (std::getenv("CEED_MFGEN_DIRECT_ONLY") == nullptr) {
++    if (J != B && sym == 1) {
++      mfg::MidFn f = mfg::autogen::pick4_v(J, B);
++      if (f) g_stats.table_v++;
++      return f;
++    }
++    if (J != B && sym == 2) {
++      mfg::MidFn f = mfg::autogen::pick4_d(J, B);
++      if (f) g_stats.table_d++;
++      return f;
++    }
++  }
++  mfg::MidFn f = (J == B) ? SquareDirect(J) : mfg::fx_for<4, 2, 4>(J, B);
++  if (f) g_stats.direct_any++;
++  return f;  // direct kernel: valid for any matrix (nullptr if shape not covered)
++}
++#endif
++
++void Generic(int A, int B, int C, int J, const CeedScalar *S, const CeedScalar *u, CeedScalar *out) {
++  for (int a = 0; a < A; a++) {
++    for (int j = 0; j < J; j++) {
++      CeedScalar *o = out + ((size_t)a * J + j) * C;
++      for (int c = 0; c < C; c++) o[c] = 0;
++      for (int b = 0; b < B; b++) {
++        const CeedScalar s  = S[j * B + b];
++        const CeedScalar *x = u + ((size_t)a * B + b) * C;
++        for (int c = 0; c < C; c++) o[c] += s * x[c];
++      }
++    }
++  }
++}
++
++}  // namespace
++
++static int CeedTensorContractApply_Mfgen(CeedTensorContract contract, CeedInt A, CeedInt B, CeedInt C, CeedInt J, const CeedScalar *t,
++                                         CeedTransposeMode t_mode, const CeedInt add, const CeedScalar *u, CeedScalar *v) {
++  // Thread-local scratch: libCEED CPU backends call this from one thread per Ceed, but be safe.
++  thread_local std::vector<CeedScalar> S_buf, out_buf;
++  const CeedScalar *S = t;
++
++  if (t_mode == CEED_TRANSPOSE) {  // T given as B x J: make it J x B row-major
++    S_buf.resize((size_t)J * B);
++    for (CeedInt j = 0; j < J; j++) {
++      for (CeedInt b = 0; b < B; b++) S_buf[(size_t)j * B + b] = t[(size_t)b * J + j];
++    }
++    S = S_buf.data();
++  }
++  CeedScalar *out = v;
++
++  if (add) {
++    out_buf.resize((size_t)A * J * C);
++    out = out_buf.data();
++  }
++
++  bool done = false;
++#if defined(CEED_MFGEN_KERNELS)
++  if (C % 4 == 0) {
++    mfg::MidFn f = Pick(S, J, B);
++    if (f) f(S, u, out, J, B, A, C / 4);
++    else {
++      g_stats.strided_generic++;
++      mfg::contract_mid<4, 2, 4>(S, u, out, J, B, A, C / 4);
++    }
++    done = true;
++  }
++#endif
++  if (!done) {
++    g_stats.scalar++;
++    Generic(A, B, C, J, S, u, out);
++  }
++
++  if (add) {
++    const size_t n = (size_t)A * J * C;
++    for (size_t i = 0; i < n; i++) v[i] += out[i];
++  }
++  return CEED_ERROR_SUCCESS;
++}
++
++int CeedTensorContractCreate_Mfgen(CeedTensorContract contract) {
++  CeedCallBackend(CeedSetBackendFunction(CeedTensorContractReturnCeed(contract), "TensorContract", contract, "Apply", CeedTensorContractApply_Mfgen));
++  return CEED_ERROR_SUCCESS;
++}
+diff --git a/backends/mfgen/ceed-mfgen.h b/backends/mfgen/ceed-mfgen.h
+new file mode 100644
+index 0000000..92e4539
+--- /dev/null
++++ b/backends/mfgen/ceed-mfgen.h
+@@ -0,0 +1,18 @@
++// Copyright (c) 2017-2026, Lawrence Livermore National Security, LLC and other CEED contributors.
++// All Rights Reserved. See the top-level LICENSE and NOTICE files for details.
++//
++// SPDX-License-Identifier: BSD-2-Clause
++//
++// This file is part of CEED:  http://github.com/ceed
++#pragma once
++
++#include <ceed.h>
++#include <ceed/backend.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++CEED_INTERN int CeedTensorContractCreate_Mfgen(CeedTensorContract contract);
++#ifdef __cplusplus
++}
++#endif
+diff --git a/backends/mfgen/mfgen/fixed.hpp b/backends/mfgen/mfgen/fixed.hpp
+new file mode 100644
+index 0000000..d1521c9
+--- /dev/null
++++ b/backends/mfgen/mfgen/fixed.hpp
+@@ -0,0 +1,243 @@
++// SPDX-License-Identifier: MIT
++// mfgen/kernels/fixed.hpp - compile-time-specialised strided contractions:
++// the form mf-gen will emit (one kernel per (NQ, ND) shape), hand-written here
++// for both algorithms so the C1 comparison is fair:
++//
++//   contract_fx   <W, NQ, ND, QB, KB>          direct, QB x KB register tile
++//   contract_eo_fx<W, NQ, ND, QB, KB, DERIV>   even-odd, E/O kept in registers,
++//                                              pre-combine fused into the tile
++//
++// Same layout as contract_mid (tiled.hpp):
++//   v[((o*NQ + q)*n_in + j)*W + l] = sum_i S[q*ND + i] * u[((o*ND + i)*n_in + j)*W + l]
++// Spectators s = o*n_in + j are walked incrementally (no division per tile),
++// which removes the low-p overhead of contract_mid.
++#pragma once
++#include "tiled.hpp"
++
++namespace mfg {
++
++// incremental (o, j) walker for flattened spectators
++struct SpecWalk {
++  int o = 0, j = 0, n_in;
++  explicit SpecWalk(int nin) : n_in(nin) {}
++  MFG_INLINE void advance(int k) { j += k; while (j >= n_in) { j -= n_in; ++o; } }
++};
++
++// ----------------------------------------------------------------- direct
++template <int W, int NQ, int ND, int QB, int KB>
++MFG_INLINE void contract_fx(const double* MFG_RESTRICT S, const double* MFG_RESTRICT u,
++                            double* MFG_RESTRICT v, int n_out, int n_in) {
++  using V = Vec<W>;
++  using T = typename V::T;
++  const size_t is = (size_t)n_in * W;
++  const int n_spec = n_out * n_in;
++  SpecWalk w(n_in);
++  int s = 0;
++  for (; s + KB <= n_spec; s += KB) {
++    const double* up[KB];
++    double* vp[KB];
++    SpecWalk t = w;
++#pragma GCC unroll 16
++    for (int b = 0; b < KB; ++b) {
++      up[b] = u + ((size_t)t.o * ND * n_in + t.j) * W;
++      vp[b] = v + ((size_t)t.o * NQ * n_in + t.j) * W;
++      t.advance(1);
++    }
++    w = t;
++    // NOT unrolled on purpose: unrolling across q-blocks lets the compiler keep all
++    // ND*KB loaded vectors live (load CSE) -> massive spills on AVX-512 (audit: 229).
++#pragma GCC unroll 1
++    for (int q0 = 0; q0 < NQ; q0 += QB) {
++      constexpr int dummy = 0; (void)dummy;
++      const int nqb = (q0 + QB <= NQ) ? QB : NQ - q0;   // constant-folded after unrolling
++      T acc[QB][KB];
++#pragma GCC unroll 16
++      for (int a = 0; a < QB; ++a)
++#pragma GCC unroll 16
++        for (int b = 0; b < KB; ++b) acc[a][b] = V::zero();
++#pragma GCC unroll 16
++      for (int i = 0; i < ND; ++i) {
++        T x[KB];
++#pragma GCC unroll 16
++        for (int b = 0; b < KB; ++b) x[b] = V::load(up[b] + i * is);
++#pragma GCC unroll 16
++        for (int a = 0; a < QB; ++a)
++          if (a < nqb) {
++            const T sv = V::bcast(S + (q0 + a) * ND + i);
++#pragma GCC unroll 16
++            for (int b = 0; b < KB; ++b) acc[a][b] = V::fma(sv, x[b], acc[a][b]);
++          }
++      }
++#pragma GCC unroll 16
++      for (int a = 0; a < QB; ++a)
++        if (a < nqb)
++#pragma GCC unroll 16
++          for (int b = 0; b < KB; ++b) V::store(vp[b] + (size_t)(q0 + a) * is, acc[a][b]);
++    }
++  }
++  for (; s < n_spec; ++s) {   // spectator tail, one at a time, all rows (A = NQ chains)
++    const double* up = u + ((size_t)w.o * ND * n_in + w.j) * W;
++    double* vp = v + ((size_t)w.o * NQ * n_in + w.j) * W;
++    w.advance(1);
++    T acc[NQ];
++#pragma GCC unroll 16
++    for (int q = 0; q < NQ; ++q) acc[q] = V::zero();
++#pragma GCC unroll 16
++    for (int i = 0; i < ND; ++i) {
++      const T x = V::load(up + i * is);
++#pragma GCC unroll 16
++      for (int q = 0; q < NQ; ++q) acc[q] = V::fma(V::bcast(S + q * ND + i), x, acc[q]);
++    }
++#pragma GCC unroll 16
++    for (int q = 0; q < NQ; ++q) V::store(vp + (size_t)q * is, acc[q]);
++  }
++}
++
++// --------------------------------------------------------------- even-odd
++// Values (DERIV=false): S centrosymmetric.  Derivs (DERIV=true): antisymmetric.
++// Coefficients are taken from S on the fly as broadcasts of (S[q][i] +- S[q][ND-1-i]);
++// to avoid scalar adds in the hot loop the caller passes S; we precompute the
++// HQ x HD coefficient blocks once per call into a small aligned table.
++template <int W, int NQ, int ND, int QB, int KB, bool DERIV>
++MFG_INLINE void contract_eo_fx(const double* MFG_RESTRICT S, const double* MFG_RESTRICT u,
++                               double* MFG_RESTRICT v, int n_out, int n_in) {
++  using V = Vec<W>;
++  using T = typename V::T;
++  constexpr int HQ = NQ / 2, HD = ND / 2, MD = HD;
++  constexpr bool ODDD = ND & 1, ODDQ = NQ & 1;
++  alignas(64) double CX[HQ > 0 ? HQ : 1][HD + 1], CY[HQ > 0 ? HQ : 1][HD + 1];
++  for (int q = 0; q < HQ; ++q) {
++    for (int i = 0; i < HD; ++i) {
++      const double p = S[q * ND + i] + S[q * ND + ND - 1 - i];
++      const double m = S[q * ND + i] - S[q * ND + ND - 1 - i];
++      CX[q][i] = DERIV ? m : p;
++      CY[q][i] = DERIV ? p : m;
++    }
++    const double mid = ODDD ? 2.0 * S[q * ND + MD] : 0.0;
++    CX[q][HD] = DERIV ? 0.0 : mid;   // mid node joins X for values,
++    CY[q][HD] = DERIV ? mid : 0.0;   // Y for derivatives
++  }
++  const T half = V::bcast_val(0.5);
++  const size_t is = (size_t)n_in * W;
++  const int n_spec = n_out * n_in;
++  SpecWalk w(n_in);
++  for (int s = 0; s < n_spec; s += KB) {
++    const int nkb = (s + KB <= n_spec) ? KB : n_spec - s;
++    const double* up[KB];
++    double* vp[KB];
++    for (int b = 0; b < KB; ++b) {
++      const int bb = b < nkb ? b : nkb - 1;           // clamp: duplicate last spectator in a tail
++      SpecWalk t = w; t.advance(bb);
++      up[b] = u + ((size_t)t.o * ND * n_in + t.j) * W;
++      vp[b] = v + ((size_t)t.o * NQ * n_in + t.j) * W;
++    }
++    w.advance(nkb);
++    // pre-combine straight into registers
++    T E[HD + 1][KB], O[HD + 1][KB];
++#pragma GCC unroll 16
++    for (int b = 0; b < KB; ++b) {
++#pragma GCC unroll 16
++      for (int i = 0; i < HD; ++i) {
++        const T a = V::load(up[b] + i * is), c = V::load(up[b] + (ND - 1 - i) * is);
++        E[i][b] = a + c;
++        O[i][b] = a - c;
++      }
++      if constexpr (ODDD) { E[HD][b] = V::load(up[b] + MD * is); O[HD][b] = E[HD][b]; }
++    }
++    constexpr int NI = HD + (ODDD ? 1 : 0);   // mid node as an extra term (zero coefficient in the other channel)
++#pragma GCC unroll 1
++    for (int q0 = 0; q0 < HQ; q0 += QB) {
++      const int nqb = (q0 + QB <= HQ) ? QB : HQ - q0;
++      T X[QB][KB], Y[QB][KB];
++#pragma GCC unroll 16
++      for (int a = 0; a < QB; ++a)
++#pragma GCC unroll 16
++        for (int b = 0; b < KB; ++b) { X[a][b] = V::zero(); Y[a][b] = V::zero(); }
++#pragma GCC unroll 16
++      for (int i = 0; i < NI; ++i) {
++        const bool midterm = ODDD && i == HD;
++#pragma GCC unroll 16
++        for (int a = 0; a < QB; ++a)
++          if (a < nqb) {
++            if (!midterm || !DERIV) {
++              const T cx = V::bcast(&CX[q0 + a][i]);
++#pragma GCC unroll 16
++              for (int b = 0; b < KB; ++b) X[a][b] = V::fma(cx, DERIV ? O[i][b] : E[i][b], X[a][b]);
++            }
++            if (!midterm || DERIV) {
++              const T cy = V::bcast(&CY[q0 + a][i]);
++#pragma GCC unroll 16
++              for (int b = 0; b < KB; ++b) Y[a][b] = V::fma(cy, DERIV ? E[i][b] : O[i][b], Y[a][b]);
++            }
++          }
++      }
++#pragma GCC unroll 16
++      for (int a = 0; a < QB; ++a)
++        if (a < nqb)
++#pragma GCC unroll 16
++          for (int b = 0; b < KB; ++b) {
++            if (b >= nkb) continue;
++            const int q = q0 + a;
++            V::store(vp[b] + (size_t)q * is, (X[a][b] + Y[a][b]) * half);
++            V::store(vp[b] + (size_t)(NQ - 1 - q) * is, (X[a][b] - Y[a][b]) * half);
++          }
++    }
++    if constexpr (ODDQ) {   // middle row: values use E (+ mid), derivatives use O (mid coefficient is 0)
++#pragma GCC unroll 16
++      for (int b = 0; b < KB; ++b) {
++        if (b >= nkb) continue;
++        T acc = V::zero();
++#pragma GCC unroll 16
++        for (int i = 0; i < HD; ++i) acc = V::fma(V::bcast(S + HQ * ND + i), DERIV ? O[i][b] : E[i][b], acc);
++        if constexpr (ODDD && !DERIV) acc = V::fma(V::bcast(S + HQ * ND + MD), E[HD][b], acc);
++        V::store(vp[b] + (size_t)HQ * is, acc);
++      }
++    }
++  }
++}
++
++// ------------------------------------------------------------- dispatch
++// MidFn-compatible wrappers: (S, u, v, n_rows_out, n_contract, n_out, n_in).
++// Shapes covered: CEED BPs, p = 1..8 -> (NQ, ND) in {(p+2, p+1), (p+1, p+2)}.
++template <int W, int QB, int KB, int NQ, int ND>
++void fx_entry(const double* S, const double* u, double* v, int, int, int no, int ni) {
++  contract_fx<W, NQ, ND, QB, KB>(S, u, v, no, ni);
++}
++template <int W, int QB, int KB, bool DERIV, int NQ, int ND>
++void eo_entry(const double* S, const double* u, double* v, int, int, int no, int ni) {
++  contract_eo_fx<W, NQ, ND, QB, KB, DERIV>(S, u, v, no, ni);
++}
++
++#define MFG_SHAPES(X)                                                                  \
++  X(3, 2) X(2, 3) X(4, 3) X(3, 4) X(5, 4) X(4, 5) X(6, 5) X(5, 6) X(7, 6) X(6, 7)       \
++  X(8, 7) X(7, 8) X(9, 8) X(8, 9) X(10, 9) X(9, 10)
++
++template <int W, int QB, int KB>
++inline MidFn fx_for(int nq, int nd) {
++#define X(a, b) if (nq == a && nd == b) return &fx_entry<W, QB, KB, a, b>;
++  MFG_SHAPES(X)
++#undef X
++  return nullptr;
++}
++template <int W, int QB, int KB, bool DERIV>
++inline MidFn eo_for(int nq, int nd) {
++#define X(a, b) if (nq == a && nd == b) return &eo_entry<W, QB, KB, DERIV, a, b>;
++  MFG_SHAPES(X)
++#undef X
++  return nullptr;
++}
++
++// Runtime-shape front ends usable as MidFn: look up the specialised kernel each
++// call (a handful of compares, negligible next to the contraction).
++template <int W, int QB, int KB>
++void fx_any(const double* S, const double* u, double* v, int nq, int nd, int no, int ni) {
++  MidFn f = fx_for<W, QB, KB>(nq, nd);
++  if (f) f(S, u, v, nq, nd, no, ni); else contract_mid<W, QB, KB>(S, u, v, nq, nd, no, ni);
++}
++template <int W, int QB, int KB, bool DERIV>
++void eo_any(const double* S, const double* u, double* v, int nq, int nd, int no, int ni) {
++  MidFn f = eo_for<W, QB, KB, DERIV>(nq, nd);
++  if (f) f(S, u, v, nq, nd, no, ni); else contract_mid_eo<W, QB, KB, DERIV>(S, u, v, nq, nd, no, ni);
++}
++
++} // namespace mfg
+diff --git a/backends/mfgen/mfgen/mfgen_auto_W4.hpp b/backends/mfgen/mfgen/mfgen_auto_W4.hpp
+new file mode 100644
+index 0000000..47c6441
+--- /dev/null
++++ b/backends/mfgen/mfgen/mfgen_auto_W4.hpp
+@@ -0,0 +1,52 @@
++// GENERATED by mfgen/gen/mfgen.py - do not edit by hand.
++// machine: skylake_gold6148   W = 4   selection by model v1 only (no timing runs)
++#pragma once
++#include "fixed.hpp"
++namespace mfg { namespace autogen {
++inline MidFn pick4_v(int nq, int nd) {
++  if (nq == 2 && nd == 3) return &fx_entry<4, 2, 3, 2, 3>;   // model: 122 cycles
++  if (nq == 3 && nd == 2) return &fx_entry<4, 3, 3, 3, 2>;   // model: 119 cycles
++  if (nq == 3 && nd == 4) return &fx_entry<4, 3, 3, 3, 4>;   // model: 343 cycles
++  if (nq == 4 && nd == 3) return &fx_entry<4, 4, 3, 4, 3>;   // model: 376 cycles
++  if (nq == 4 && nd == 5) return &fx_entry<4, 4, 3, 4, 5>;   // model: 894 cycles
++  if (nq == 5 && nd == 4) return &fx_entry<4, 3, 3, 5, 4>;   // model: 1015 cycles
++  if (nq == 5 && nd == 6) return &fx_entry<4, 3, 3, 5, 6>;   // model: 2009 cycles
++  if (nq == 6 && nd == 5) return &eo_entry<4, 3, 1, false, 6, 5>;   // model: 1684 cycles
++  if (nq == 6 && nd == 7) return &eo_entry<4, 3, 1, false, 6, 7>;   // model: 3342 cycles
++  if (nq == 7 && nd == 6) return &fx_entry<4, 4, 3, 7, 6>;   // model: 3560 cycles
++  if (nq == 7 && nd == 8) return &fx_entry<4, 4, 3, 7, 8>;   // model: 5939 cycles
++  if (nq == 8 && nd == 7) return &fx_entry<4, 4, 3, 8, 7>;   // model: 6105 cycles
++  if (nq == 8 && nd == 9) return &fx_entry<4, 4, 3, 8, 9>;   // model: 9555 cycles
++  if (nq == 9 && nd == 8) return &fx_entry<4, 3, 3, 9, 8>;   // model: 9771 cycles
++  if (nq == 9 && nd == 10) return &fx_entry<4, 3, 3, 9, 10>;   // model: 14642 cycles
++  if (nq == 10 && nd == 9) return &fx_entry<4, 2, 4, 10, 9>;   // model: 15679 cycles
++  return nullptr;
++}
++inline void auto4_v(const double* S, const double* u, double* v, int nq, int nd, int no, int ni) {
++  MidFn f = pick4_v(nq, nd);
++  if (f) f(S, u, v, nq, nd, no, ni); else contract_mid<4, 2, 4>(S, u, v, nq, nd, no, ni);
++}
++inline MidFn pick4_d(int nq, int nd) {
++  if (nq == 2 && nd == 3) return &fx_entry<4, 2, 3, 2, 3>;   // model: 122 cycles
++  if (nq == 3 && nd == 2) return &fx_entry<4, 3, 3, 3, 2>;   // model: 119 cycles
++  if (nq == 3 && nd == 4) return &fx_entry<4, 3, 3, 3, 4>;   // model: 343 cycles
++  if (nq == 4 && nd == 3) return &fx_entry<4, 4, 3, 4, 3>;   // model: 376 cycles
++  if (nq == 4 && nd == 5) return &fx_entry<4, 4, 3, 4, 5>;   // model: 894 cycles
++  if (nq == 5 && nd == 4) return &fx_entry<4, 3, 3, 5, 4>;   // model: 1015 cycles
++  if (nq == 5 && nd == 6) return &fx_entry<4, 3, 3, 5, 6>;   // model: 2009 cycles
++  if (nq == 6 && nd == 5) return &eo_entry<4, 3, 1, true, 6, 5>;   // model: 1684 cycles
++  if (nq == 6 && nd == 7) return &eo_entry<4, 3, 1, true, 6, 7>;   // model: 3342 cycles
++  if (nq == 7 && nd == 6) return &fx_entry<4, 4, 3, 7, 6>;   // model: 3560 cycles
++  if (nq == 7 && nd == 8) return &fx_entry<4, 4, 3, 7, 8>;   // model: 5939 cycles
++  if (nq == 8 && nd == 7) return &fx_entry<4, 4, 3, 8, 7>;   // model: 6105 cycles
++  if (nq == 8 && nd == 9) return &fx_entry<4, 4, 3, 8, 9>;   // model: 9555 cycles
++  if (nq == 9 && nd == 8) return &fx_entry<4, 3, 3, 9, 8>;   // model: 9771 cycles
++  if (nq == 9 && nd == 10) return &fx_entry<4, 3, 3, 9, 10>;   // model: 14642 cycles
++  if (nq == 10 && nd == 9) return &fx_entry<4, 2, 4, 10, 9>;   // model: 15679 cycles
++  return nullptr;
++}
++inline void auto4_d(const double* S, const double* u, double* v, int nq, int nd, int no, int ni) {
++  MidFn f = pick4_d(nq, nd);
++  if (f) f(S, u, v, nq, nd, no, ni); else contract_mid<4, 2, 4>(S, u, v, nq, nd, no, ni);
++}
++}} // namespace mfg::autogen
+diff --git a/backends/mfgen/mfgen/tiled.hpp b/backends/mfgen/mfgen/tiled.hpp
+new file mode 100644
+index 0000000..3a52b50
+--- /dev/null
++++ b/backends/mfgen/mfgen/tiled.hpp
+@@ -0,0 +1,426 @@
++// Vendored from mf-kernels (branch mfgen-p0, mfgen/kernels/tiled.hpp) for the /cpu/self/mfgen backend.
++// Only change: MFG_UNALIGNED switches AVX2 loads/stores to the unaligned forms (libCEED work arrays
++// from CeedCalloc are only calloc-aligned).
++// SPDX-License-Identifier: MIT
++// mfgen/kernels/tiled.hpp - register-tiled 1D sum-factorization contraction,
++// the first hand-written seed of the mf-gen schedule space.
++//
++// Same contraction as mfk::apply_1d_*:
++//     v(q, k) = sum_i S(q, i) * u(i, k)       (cross-element: W cells per vector)
++// Layout (W = SIMD width in doubles, cells interleaved in lanes):
++//     u[(k * n_d + i) * W + lane],  v[(k * n_q + q) * W + lane],  S[q * n_d + i]
++//
++// Why this exists. The audit (mfgen/audit) shows every existing mf-kernels
++// variant keeps only 1-2 independent FMA accumulator chains in its inner loop.
++// With FMA latency L = 4 and P = 2 FMA ports, a loop needs A >= L*P = 8
++// independent chains to reach FMA throughput; with 1-2 chains it is latency
++// bound at 0.25-0.5 FMA/cycle. This kernel tiles QB quadrature rows x KB
++// spectator columns, giving A = QB*KB independent accumulators, while sharing
++// each u load across QB rows and each S broadcast across KB columns:
++//     per i:  KB vector loads (u) + QB broadcasts (S) + QB*KB FMAs.
++// Register need ~ QB*KB + KB + 1 (AVX2 R = 16, AVX-512 R = 32).
++//
++// BCAST selects how S is broadcast on AVX-512:
++//     BCAST_REG : vbroadcastsd into a register (1 load uop, 1 register)
++//     BCAST_MEM : FMA with embedded {1to8} memory broadcast (no register, but
++//                 every FMA carries a load uop). This is the model's 2.5 trade-off.
++#pragma once
++#include <stddef.h>   // C header: available for cross targets without libstdc++
++#if defined(__x86_64__) || defined(_M_X64)
++  #include <immintrin.h>
++#endif
++#if defined(__ARM_NEON) || defined(__aarch64__)
++  #include <arm_neon.h>
++#endif
++
++#if defined(__GNUC__) || defined(__clang__)
++  #define MFG_INLINE inline __attribute__((always_inline))
++  #define MFG_RESTRICT __restrict__
++#else
++  #define MFG_INLINE inline
++  #define MFG_RESTRICT
++#endif
++
++namespace mfg {
++
++enum Bcast { BCAST_REG = 0, BCAST_MEM = 1 };
++
++// strided contraction entry point: (S, u, v, n_rows_out, n_contract, n_out, n_in)
++using MidFn = void (*)(const double*, const double*, double*, int, int, int, int);
++
++// ---------------------------------------------------------------- ISA traits
++template <int W> struct Vec;
++
++#if defined(__AVX2__) && defined(__FMA__)
++template <> struct Vec<4> {
++  using T = __m256d;
++  static MFG_INLINE T zero() { return _mm256_setzero_pd(); }
++  static MFG_INLINE T load(const double* p) {
++#if defined(MFG_UNALIGNED)
++    return _mm256_loadu_pd(p);
++#else
++    return _mm256_load_pd(p);
++#endif
++  }
++  static MFG_INLINE void store(double* p, T x) {
++#if defined(MFG_UNALIGNED)
++    _mm256_storeu_pd(p, x);
++#else
++    _mm256_store_pd(p, x);
++#endif
++  }
++  static MFG_INLINE T bcast(const double* p) { return _mm256_broadcast_sd(p); }
++  static MFG_INLINE T fma(T a, T b, T c) { return _mm256_fmadd_pd(a, b, c); }
++  // AVX2 has no embedded broadcast; BCAST_MEM falls back to a register broadcast.
++  static MFG_INLINE T fma_bmem(const double* s, T b, T c) { return _mm256_fmadd_pd(_mm256_broadcast_sd(s), b, c); }
++  static MFG_INLINE T bcast_val(double x) { return _mm256_set1_pd(x); }
++};
++#endif
++
++#if defined(__AVX512F__)
++template <> struct Vec<8> {
++  using T = __m512d;
++  static MFG_INLINE T zero() { return _mm512_setzero_pd(); }
++  static MFG_INLINE T load(const double* p) { return _mm512_load_pd(p); }
++  static MFG_INLINE void store(double* p, T x) { _mm512_store_pd(p, x); }
++  static MFG_INLINE T bcast(const double* p) { return _mm512_set1_pd(*p); }
++  static MFG_INLINE T fma(T a, T b, T c) { return _mm512_fmadd_pd(a, b, c); }
++  // Compilers fold set1(*s) into an embedded {1to8} memory operand of the FMA.
++  static MFG_INLINE T fma_bmem(const double* s, T b, T c) { return _mm512_fmadd_pd(_mm512_set1_pd(*s), b, c); }
++  static MFG_INLINE T bcast_val(double x) { return _mm512_set1_pd(x); }
++};
++#endif
++
++#if defined(__ARM_NEON) || defined(__aarch64__)
++// NEON: 2 doubles per 128-bit register, 32 architectural vector registers.
++// fma(a, b, c) = c + a*b -> vfmaq_f64(c, a, b). Broadcast via vld1q_dup_f64 (load-replicate).
++template <> struct Vec<2> {
++  using T = float64x2_t;
++  static MFG_INLINE T zero() { return vdupq_n_f64(0.0); }
++  static MFG_INLINE T load(const double* p) { return vld1q_f64(p); }
++  static MFG_INLINE void store(double* p, T x) { vst1q_f64(p, x); }
++  static MFG_INLINE T bcast(const double* p) { return vld1q_dup_f64(p); }
++  static MFG_INLINE T fma(T a, T b, T c) { return vfmaq_f64(c, a, b); }
++  static MFG_INLINE T fma_bmem(const double* s, T b, T c) { return vfmaq_f64(c, vld1q_dup_f64(s), b); }
++  static MFG_INLINE T bcast_val(double x) { return vdupq_n_f64(x); }
++};
++#endif
++
++// ------------------------------------------------------- generic tail kernel
++// Handles any leftover (q, k) rectangle one output at a time (A = 1). Only used
++// for remainders, so its latency-bound speed does not matter for full tiles.
++template <int W>
++MFG_INLINE void contract_tail(const double* MFG_RESTRICT S, const double* MFG_RESTRICT u,
++                              double* MFG_RESTRICT v, int n_q, int n_d,
++                              int q0, int q1, int k0, int k1) {
++  using V = Vec<W>;
++  for (int k = k0; k < k1; ++k)
++    for (int q = q0; q < q1; ++q) {
++      typename V::T acc = V::zero();
++      for (int i = 0; i < n_d; ++i)
++        acc = V::fma(V::bcast(S + q * n_d + i), V::load(u + ((size_t)k * n_d + i) * W), acc);
++      V::store(v + ((size_t)k * n_q + q) * W, acc);
++    }
++}
++
++// ------------------------------------------------------------- tiled kernel
++template <int W, int QB, int KB, int BC = BCAST_REG>
++MFG_INLINE void contract_tiled(const double* MFG_RESTRICT S, const double* MFG_RESTRICT u,
++                               double* MFG_RESTRICT v, int n_q, int n_d, int n_spec) {
++  using V = Vec<W>;
++  using T = typename V::T;
++  const int qfull = (n_q / QB) * QB;
++  const int kfull = (n_spec / KB) * KB;
++  for (int k = 0; k < kfull; k += KB) {
++    for (int q = 0; q < qfull; q += QB) {
++      T acc[QB][KB];
++#pragma GCC unroll 16
++      for (int a = 0; a < QB; ++a)
++#pragma GCC unroll 16
++        for (int b = 0; b < KB; ++b) acc[a][b] = V::zero();
++      for (int i = 0; i < n_d; ++i) {
++        T ub[KB];
++#pragma GCC unroll 16
++        for (int b = 0; b < KB; ++b) ub[b] = V::load(u + ((size_t)(k + b) * n_d + i) * W);
++#pragma GCC unroll 16
++        for (int a = 0; a < QB; ++a) {
++          const double* s = S + (q + a) * n_d + i;
++          if constexpr (BC == BCAST_MEM) {
++#pragma GCC unroll 16
++            for (int b = 0; b < KB; ++b) acc[a][b] = V::fma_bmem(s, ub[b], acc[a][b]);
++          } else {
++            const T sv = V::bcast(s);
++#pragma GCC unroll 16
++            for (int b = 0; b < KB; ++b) acc[a][b] = V::fma(sv, ub[b], acc[a][b]);
++          }
++        }
++      }
++#pragma GCC unroll 16
++      for (int a = 0; a < QB; ++a)
++#pragma GCC unroll 16
++        for (int b = 0; b < KB; ++b) V::store(v + ((size_t)(k + b) * n_q + q + a) * W, acc[a][b]);
++    }
++    if (qfull < n_q) contract_tail<W>(S, u, v, n_q, n_d, qfull, n_q, k, k + KB);
++  }
++  if (kfull < n_spec) contract_tail<W>(S, u, v, n_q, n_d, 0, n_q, kfull, n_spec);
++}
++
++// =============================================================================
++// Strided ("middle-index") contraction: the transpose-free building block.
++//
++//   v[((o*n_q + q)*n_in + j)*W + l] = sum_i S[q*n_d + i] * u[((o*n_d + i)*n_in + j)*W + l]
++//
++// One kernel covers all three sum-factorization passes on a tensor stored with
++// x fastest, with NO memory transposes in between:
++//   pass x : n_out = (#y)*(#z), n_in = 1
++//   pass y : n_out = #z,         n_in = #x
++//   pass z : n_out = 1,          n_in = (#x)*(#y)
++// The old 1D kernels are the special case n_in = 1 (k = o).
++//
++// Tiling: QB output rows x KB consecutive spectators s = o*n_in + j. Each
++// spectator in a tile gets its own base pointer, so tiles may cross o boundaries
++// and any n_in works. Tails keep QB (spectator tail) or KB (row tail) chains
++// instead of falling back to a single chain.
++// =============================================================================
++template <int W>
++MFG_INLINE size_t in_base(int s, int n_d, int n_in) {
++  const int o = s / n_in, j = s - o * n_in;
++  return ((size_t)o * n_d * n_in + j) * W;
++}
++
++template <int W, int QB, int KB>
++MFG_INLINE void mid_block(const double* MFG_RESTRICT S, const double* MFG_RESTRICT u,
++                          double* MFG_RESTRICT v, int n_q, int n_d, int n_in,
++                          int q0, int nqb, int s0, int nkb) {
++  // generic block of nqb (<= QB) rows x nkb (<= KB) spectators; nqb, nkb are
++  // compile-time in the hot path (full tiles) and runtime only in tails.
++  using V = Vec<W>;
++  using T = typename V::T;
++  const size_t istride = (size_t)n_in * W;
++  size_t ub[KB], vb[KB];
++  for (int b = 0; b < nkb; ++b) {
++    const int s = s0 + b, o = s / n_in, j = s - o * n_in;
++    ub[b] = ((size_t)o * n_d * n_in + j) * W;
++    vb[b] = ((size_t)o * n_q * n_in + j) * W;
++  }
++  T acc[QB][KB];
++  for (int a = 0; a < nqb; ++a)
++    for (int b = 0; b < nkb; ++b) acc[a][b] = V::zero();
++  for (int i = 0; i < n_d; ++i) {
++    T x[KB];
++    for (int b = 0; b < nkb; ++b) x[b] = V::load(u + ub[b] + i * istride);
++    for (int a = 0; a < nqb; ++a) {
++      const T sv = V::bcast(S + (q0 + a) * n_d + i);
++      for (int b = 0; b < nkb; ++b) acc[a][b] = V::fma(sv, x[b], acc[a][b]);
++    }
++  }
++  for (int a = 0; a < nqb; ++a)
++    for (int b = 0; b < nkb; ++b) V::store(v + vb[b] + (size_t)(q0 + a) * istride, acc[a][b]);
++}
++
++template <int W, int QB, int KB>
++MFG_INLINE void mid_tile_full(const double* MFG_RESTRICT S, const double* MFG_RESTRICT u,
++                              double* MFG_RESTRICT v, int n_q, int n_d, int n_in, int q0, int s0) {
++  using V = Vec<W>;
++  using T = typename V::T;
++  const size_t istride = (size_t)n_in * W;
++  const double* up[KB];
++  double* vp[KB];
++#pragma GCC unroll 16
++  for (int b = 0; b < KB; ++b) {
++    const int s = s0 + b, o = s / n_in, j = s - o * n_in;
++    up[b] = u + ((size_t)o * n_d * n_in + j) * W;
++    vp[b] = v + ((size_t)o * n_q * n_in + j) * W + (size_t)q0 * istride;
++  }
++  T acc[QB][KB];
++#pragma GCC unroll 16
++  for (int a = 0; a < QB; ++a)
++#pragma GCC unroll 16
++    for (int b = 0; b < KB; ++b) acc[a][b] = V::zero();
++  const double* Sq = S + q0 * n_d;
++  for (int i = 0; i < n_d; ++i) {
++    T x[KB];
++#pragma GCC unroll 16
++    for (int b = 0; b < KB; ++b) x[b] = V::load(up[b] + i * istride);
++#pragma GCC unroll 16
++    for (int a = 0; a < QB; ++a) {
++      const T sv = V::bcast(Sq + a * n_d + i);
++#pragma GCC unroll 16
++      for (int b = 0; b < KB; ++b) acc[a][b] = V::fma(sv, x[b], acc[a][b]);
++    }
++  }
++#pragma GCC unroll 16
++  for (int a = 0; a < QB; ++a)
++#pragma GCC unroll 16
++    for (int b = 0; b < KB; ++b) V::store(vp[b] + a * istride, acc[a][b]);
++}
++
++template <int W, int QB, int KB>
++MFG_INLINE void contract_mid(const double* MFG_RESTRICT S, const double* MFG_RESTRICT u,
++                             double* MFG_RESTRICT v, int n_q, int n_d, int n_out, int n_in) {
++  const int n_spec = n_out * n_in;
++  const int qfull = (n_q / QB) * QB, kfull = (n_spec / KB) * KB;
++  for (int s = 0; s < kfull; s += KB) {
++    for (int q = 0; q < qfull; q += QB) mid_tile_full<W, QB, KB>(S, u, v, n_q, n_d, n_in, q, s);
++    if (qfull < n_q) mid_block<W, QB, KB>(S, u, v, n_q, n_d, n_in, qfull, n_q - qfull, s, KB);
++  }
++  if (kfull < n_spec)
++    for (int q = 0; q < n_q; q += QB)
++      mid_block<W, QB, KB>(S, u, v, n_q, n_d, n_in, q, (q + QB <= n_q) ? QB : n_q - q, kfull, n_spec - kfull);
++}
++
++// =============================================================================
++// Tiled even-odd (symmetry) contraction, same strided layout.
++//
++// Values  : S[n_q-1-q][n_d-1-i] =  S[q][i]     (DERIV = false)
++// Derivs  : S[n_q-1-q][n_d-1-i] = -S[q][i]     (DERIV = true)
++// E_i = u_i + u_{n_d-1-i}, O_i = u_i - u_{n_d-1-i} (i < n_d/2), mid node u_md if n_d odd.
++// Two channels X (-> v[q] + v[mirror]) and Y (-> v[q] - v[mirror]):
++//   values: X = sum Sp*E + 2 S[q][md] u_md,  Y = sum Sm*O
++//   derivs: X = sum Sm*O,                     Y = sum Sp*E + 2 S[q][md] u_md
++//   v[q] = (X + Y)/2,  v[n_q-1-q] = (X - Y)/2
++// FMAs per output pair: ~n_d instead of 2*n_d. Tile: QB row-pairs x KB
++// spectators, two accumulators each -> A = 2*QB*KB chains, so it is compared
++// with the direct kernel at EQUAL independent chains (the fair C1 setting).
++// The E/O pre-combination lives in a small L1 scratch (adds, no shuffles:
++// cross-element layout never needs permutes).
++// =============================================================================
++template <int W, int QB, int KB, bool DERIV>
++MFG_INLINE void contract_mid_eo(const double* MFG_RESTRICT S, const double* MFG_RESTRICT u,
++                                double* MFG_RESTRICT v, int n_q, int n_d, int n_out, int n_in) {
++  using V = Vec<W>;
++  using T = typename V::T;
++  constexpr int MAXH = 16;
++  const int hq = n_q / 2, hd = n_d / 2, md = hd;
++  const bool oddd = n_d & 1, oddq = n_q & 1;
++  // coefficient matrices (tiny, rebuilt per call)
++  alignas(64) double Sp[MAXH * MAXH], Sm[MAXH * MAXH], Smid[MAXH];
++  for (int q = 0; q < hq; ++q) {
++    for (int i = 0; i < hd; ++i) {
++      Sp[q * MAXH + i] = S[q * n_d + i] + S[q * n_d + n_d - 1 - i];
++      Sm[q * MAXH + i] = S[q * n_d + i] - S[q * n_d + n_d - 1 - i];
++    }
++    Smid[q] = oddd ? 2.0 * S[q * n_d + md] : 0.0;
++  }
++  const double* CX = DERIV ? Sm : Sp;   // channel X coefficients
++  const double* CY = DERIV ? Sp : Sm;
++  const size_t istride = (size_t)n_in * W;
++  const int n_spec = n_out * n_in;
++  alignas(64) double Eb[KB][MAXH][W], Ob[KB][MAXH][W], Mb[KB][W];
++
++  for (int s0 = 0; s0 < n_spec; s0 += KB) {
++    const int nkb = (s0 + KB <= n_spec) ? KB : n_spec - s0;
++    const double* up[KB];
++    double* vp[KB];
++    for (int b = 0; b < nkb; ++b) {
++      const int s = s0 + b, o = s / n_in, j = s - o * n_in;
++      up[b] = u + ((size_t)o * n_d * n_in + j) * W;
++      vp[b] = v + ((size_t)o * n_q * n_in + j) * W;
++    }
++    // pre-combine
++    for (int b = 0; b < nkb; ++b) {
++      for (int i = 0; i < hd; ++i) {
++        const T a = V::load(up[b] + i * istride), c = V::load(up[b] + (n_d - 1 - i) * istride);
++        V::store(Eb[b][i], a + c);
++        V::store(Ob[b][i], a - c);
++      }
++      if (oddd) V::store(Mb[b], V::load(up[b] + md * istride));
++    }
++    const double (*XB)[MAXH][W] = DERIV ? Ob : Eb;   // channel X input
++    const double (*YB)[MAXH][W] = DERIV ? Eb : Ob;
++    const T half = V::bcast_val(0.5);
++    // row pairs
++    for (int q0 = 0; q0 < hq; q0 += QB) {
++      const int nqb = (q0 + QB <= hq) ? QB : hq - q0;
++      T X[QB][KB], Y[QB][KB];
++      for (int a = 0; a < nqb; ++a)
++        for (int b = 0; b < nkb; ++b) { X[a][b] = V::zero(); Y[a][b] = V::zero(); }
++      if (nqb == QB && nkb == KB) {
++        for (int i = 0; i < hd; ++i) {
++          T xb[KB], yb[KB];
++#pragma GCC unroll 16
++          for (int b = 0; b < KB; ++b) { xb[b] = V::load(XB[b][i]); yb[b] = V::load(YB[b][i]); }
++#pragma GCC unroll 16
++          for (int a = 0; a < QB; ++a) {
++            const T cx = V::bcast(CX + (q0 + a) * MAXH + i), cy = V::bcast(CY + (q0 + a) * MAXH + i);
++#pragma GCC unroll 16
++            for (int b = 0; b < KB; ++b) { X[a][b] = V::fma(cx, xb[b], X[a][b]); Y[a][b] = V::fma(cy, yb[b], Y[a][b]); }
++          }
++        }
++      } else {
++        for (int i = 0; i < hd; ++i)
++          for (int a = 0; a < nqb; ++a) {
++            const T cx = V::bcast(CX + (q0 + a) * MAXH + i), cy = V::bcast(CY + (q0 + a) * MAXH + i);
++            for (int b = 0; b < nkb; ++b) {
++              X[a][b] = V::fma(cx, V::load(XB[b][i]), X[a][b]);
++              Y[a][b] = V::fma(cy, V::load(YB[b][i]), Y[a][b]);
++            }
++          }
++      }
++      if (oddd)   // mid node goes to X for values, Y for derivatives
++        for (int a = 0; a < nqb; ++a) {
++          const T c = V::bcast(Smid + q0 + a);
++          for (int b = 0; b < nkb; ++b) {
++            if (DERIV) Y[a][b] = V::fma(c, V::load(Mb[b]), Y[a][b]);
++            else       X[a][b] = V::fma(c, V::load(Mb[b]), X[a][b]);
++          }
++        }
++      for (int a = 0; a < nqb; ++a)
++        for (int b = 0; b < nkb; ++b) {
++          const int q = q0 + a;
++          V::store(vp[b] + (size_t)q * istride, (X[a][b] + Y[a][b]) * half);
++          V::store(vp[b] + (size_t)(n_q - 1 - q) * istride, (X[a][b] - Y[a][b]) * half);
++        }
++    }
++    if (oddq) {   // middle quadrature row: values use E (+mid), derivs use O
++      for (int b = 0; b < nkb; ++b) {
++        T acc = V::zero();
++        for (int i = 0; i < hd; ++i)
++          acc = V::fma(V::bcast(S + hq * n_d + i), V::load(DERIV ? Ob[b][i] : Eb[b][i]), acc);
++        if (oddd && !DERIV) acc = V::fma(V::bcast(S + hq * n_d + md), V::load(Mb[b]), acc);
++        V::store(vp[b] + (size_t)hq * istride, acc);
++      }
++    }
++  }
++}
++
++// 1D-layout convenience wrappers (n_in = 1), signature-compatible with mfk::Apply1DFn
++template <int W, int QB, int KB>
++MFG_INLINE void contract_tiled2(const double* S, const double* u, double* v, int n_q, int n_d, int n_spec) {
++  contract_mid<W, QB, KB>(S, u, v, n_q, n_d, n_spec, 1);
++}
++template <int W, int QB, int KB, bool DERIV>
++MFG_INLINE void contract_eo_tiled(const double* S, const double* u, double* v, int n_q, int n_d, int n_spec) {
++  contract_mid_eo<W, QB, KB, DERIV>(S, u, v, n_q, n_d, n_spec, 1);
++}
++
++// Strided scalar reference
++template <int W>
++inline void contract_mid_ref(const double* S, const double* u, double* v, int n_q, int n_d, int n_out, int n_in) {
++  for (int o = 0; o < n_out; ++o)
++    for (int q = 0; q < n_q; ++q)
++      for (int j = 0; j < n_in; ++j)
++        for (int l = 0; l < W; ++l) {
++          double acc = 0.0;
++          for (int i = 0; i < n_d; ++i) acc += S[q * n_d + i] * u[(((size_t)o * n_d + i) * n_in + j) * W + l];
++          v[(((size_t)o * n_q + q) * n_in + j) * W + l] = acc;
++        }
++}
++
++// Scalar reference for any W (lanes are independent cells).
++template <int W>
++inline void contract_ref(const double* S, const double* u, double* v, int n_q, int n_d, int n_spec) {
++  for (int k = 0; k < n_spec; ++k)
++    for (int q = 0; q < n_q; ++q)
++      for (int l = 0; l < W; ++l) {
++        double acc = 0.0;
++        for (int i = 0; i < n_d; ++i) acc += S[q * n_d + i] * u[((size_t)k * n_d + i) * W + l];
++        v[((size_t)k * n_q + q) * W + l] = acc;
++      }
++}
++
++inline double contract_flops(int W, int n_q, int n_d, int n_spec) {
++  return 2.0 * n_q * n_d * (double)n_spec * W;
++}
++
++} // namespace mfg
+diff --git a/backends/weak/ceed-mfgen-weak.c b/backends/weak/ceed-mfgen-weak.c
+new file mode 100644
+index 0000000..82a4f2e
+--- /dev/null
++++ b/backends/weak/ceed-mfgen-weak.c
+@@ -0,0 +1,10 @@
++// Copyright (c) 2017-2026, Lawrence Livermore National Security, LLC and other CEED contributors.
++// All Rights Reserved. See the top-level LICENSE and NOTICE files for details.
++//
++// SPDX-License-Identifier: BSD-2-Clause
++//
++// This file is part of CEED:  http://github.com/ceed
++
++#include "ceed-backend-weak.h"
++#include "../ceed-backend-list-mfgen.h"
++#undef CEED_BACKEND
+-- 
+2.43.0
+

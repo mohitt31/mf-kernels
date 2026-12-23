@@ -1,0 +1,36 @@
+# Track C: baselines (P3) and libCEED integration (P7) - development-VM notes
+
+No timing numbers here: the VM is shared by parallel jobs. Correctness and builds only.
+
+## External code (pinned)
+- libCEED `6be5a1737d4557ce05a0e8338d5d5895bf42a8a6` (CEED/libCEED main, 2026-12-22)
+- MFEM `a0b02000930f3567c87d584d8fd1ea3a3b20f21a` (mfem/mfem master, 2026-12-21)
+- LIBXSMM `4b2b2de0a88bdafeeafeda55ad08e7fb76ff9064` (libxsmm main, 2026-12-22), cloned for the Shakti recipe
+
+## Findings
+1. **`/cpu/self/mfgen/blocked` works inside libCEED** (`mfgen/integration/`): libCEED's t3* (45) and t5*
+   (67) tests pass, `check_basis.c` matches `/cpu/self/ref/serial` to 8.6e-16 for p = 1..8 with every
+   contraction on a specialised mf-gen kernel, and ex1-volume / ex2-surface agree with ref to ~1e-13.
+   The mapping is exact: libCEED's contraction `v[a][j][c] (+)= sum_b T[j][b] u[a][b][c]` with 8 elements
+   innermost is mf-gen's strided middle-index contraction with n_in = C/4.
+2. **Upstream libCEED now has its own even-odd path** (`CeedTensorContractApplyEvenOdd`,
+   `interface/ceed-tensor.c`), used by default only when both 1D matrix sizes are >= 10
+   (`CEED_EVEN_ODD_MIN_DIM`, `backends/ref/ceed-ref.h`), i.e. p >= 9; env `CEED_CONTRACT_USE_EVEN_ODD`
+   overrides it. So at p = 1..8 all libCEED baselines run the direct contraction. Our crossover (p ~ 3 on
+   the dev VM, specialised kernels) says a fixed threshold of 10 is machine- and kernel-dependent: a
+   concrete, citable place for the model (related work + P7 story). The paper's related-work section
+   should mention it.
+3. **R1's question answered from source** (`mfgen/baselines/BACKENDS.md`): `/cpu/self/xsmm/blocked` is
+   libCEED's opt operator with 8 interleaved elements per block, where each 1D contraction is a
+   LIBXSMM JIT small GEMM for that exact shape; avx/blocked uses a hand-written 4x8 AVX register tile;
+   opt/blocked leaves the contraction to the auto-vectoriser.
+4. **Node scaling without an MPI build**: `run_throughput.sh` runs N pinned single-core copies at once
+   (operator apply under shared bandwidth, minus halo exchange). An MPI MFEM build (hypre + METIS) can
+   replace it later for true MPI-per-core CEED runs.
+
+## Files
+- `mfgen/baselines/bp_baseline.cpp`: MFEM PA / libCEED driver, per-rep rows in bench_op's schema,
+  same n as bench_op's pick_n, device-independent invariant (BP1: 1^T M 1 = 1; BP3: ||A 1|| ~ 0)
+- `mfgen/baselines/shakti_build_baselines.sh`, `shakti_baselines.sbatch`, `run_throughput.sh`
+- `mfgen/baselines/BACKENDS.md`
+- `mfgen/integration/libceed-mfgen.patch`, `README.md`, `check_basis.c`
