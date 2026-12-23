@@ -6,3 +6,5 @@
 
 **fig_mfgen**: Full operator with every pass's kernel chosen by mf-gen from model v1 alone, relative to the faster of direct q2k4 and even-odd q2k2 (which itself needs a measurement per p). Open markers: runs; bar: median (dev VM). Geo-mean 1.021.
 
+**fig_roofline**: Single-core roofline. Horizontal roofs: FMA peak measured by the microbenchmark (microbench_dev_workspace.csv: 2 k W / t for k independent FMA chains). No STREAM measurement on this machine, so no memory roof. Points: best bench_op variant per p (median over reps), FLOP from the standard sum-factorisation count; intensity uses the compulsory 24 B per unique DoF (u read, v read+write), an upper bound that excludes index and quadrature-data traffic (dev VM).
+

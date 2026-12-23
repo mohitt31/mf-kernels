@@ -15,6 +15,10 @@ Figures
   fig_layout     WITHIN / CROSS element-layout speed vs p (p = 1..15)    (claim C1, layout)
   fig_permute    forced-permute / broadcast speed in the WITHIN layout, AVX2 vs AVX-512
   fig_mfgen      model-selected operator time / better of two hand-picked variants (claim C3)
+  fig_roofline   single-core roofline: measured FMA peak (microbench) + STREAM triad (if a CSV
+                 exists) + bench_op operator points; AI = FLOP / compulsory vector bytes  (P3)
+  fig_scaling    node DoF/s vs cores, throughput mode 1..40 copies (Shakti only; skipped if absent)
+  fig_scaling_size  DoF/s vs problem size at one core (needs >= 2 sizes per series; else skipped)
 """
 import argparse, csv, glob, os, statistics, sys
 from collections import defaultdict
@@ -22,6 +26,7 @@ from collections import defaultdict
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "model"))
@@ -227,6 +232,215 @@ def fig_mfgen(res, size, tag):
     return fig, caption
 
 
+# ----------------------------------------------------------------- P3: roofline and scaling
+# Byte count used for arithmetic intensity (AI = FLOP / byte), per unique DoF and per operator apply:
+#   u read 8 B + v read 8 B + v write 8 B (scatter-add is read-modify-write)  = 24 B / DoF.
+# This is the compulsory L-vector traffic, so the AI is an upper bound (bytes a lower bound). Not counted:
+#   * the element map (int32, (p+1)^3 per element ~ 4 (p+1)^3/p^3 B/DoF with index gather; far less with
+#     the line gather),
+#   * quadrature data: bench_op uses affine geometry with ONE cached qdata block, so it costs no memory
+#     traffic; a general mesh would add 8 n_q^3/p^3 B/DoF (BP1) or 48 n_q^3/p^3 B/DoF (BP3).
+# FLOP per DoF comes from the CSV itself (gflops * 1e9 / dofs_per_s), i.e. the shared standard sum-
+# factorisation count used by bench_op, never from the hardware counters.
+BYTES_PER_DOF = 24.0
+W_OF_ISA = {"avx2": 4, "avx512": 8}
+
+
+def _first(res, patterns):
+    for pat in patterns:
+        hits = sorted(glob.glob(os.path.join(res, pat), recursive=True))
+        if hits:
+            return hits
+    return []
+
+
+def load_fma_peak(res, machine):
+    """{isa: GFLOP/s per core} from the microbench 'port' family with zero permutes:
+    each row is k FMAs (param1) of W doubles in value seconds -> 2 k W / value FLOP/s. Max over k."""
+    files = _first(res, ["microbench*.csv", "**/microbench*.csv"])
+    tok = machine.split("_")[0]
+    pref = [f for f in files if tok in os.path.basename(f)] or files
+    peak = {}
+    if not pref:
+        return peak, None
+    for r in csv.DictReader(open(pref[0])):
+        if r["family"] == "port" and r["param2"] == "0" and r["isa"] in W_OF_ISA:
+            g = 2 * int(r["param1"]) * W_OF_ISA[r["isa"]] / float(r["value"]) * 1e-9
+            peak[r["isa"]] = max(peak.get(r["isa"], 0.0), g)
+    return peak, pref[0]
+
+
+def load_stream(res):
+    """{threads: median triad GB/s over files} from slurm/shakti_stream.sbatch output."""
+    vals = defaultdict(list)
+    for path in _first(res, ["stream*.csv", "**/stream*.csv"]):
+        for r in csv.DictReader(open(path)):
+            try:
+                vals[int(r["threads"])].append(float(r["triad_MBps"]) * 1e-3)
+            except (KeyError, ValueError):
+                pass
+    return {t: statistics.median(v) for t, v in vals.items()}
+
+
+def load_bench_points(res):
+    """{(bp, p): (gflops, flop_per_dof, variant, isa)} best variant by median GFLOP/s, single rank."""
+    files = _first(res, ["bench_op.csv", "bench_op_dev_fx.csv", "shakti/bench_op*.csv"])
+    g = defaultdict(list)
+    for path in files[:1]:
+        for r in csv.DictReader(open(path)):
+            if r.get("nranks", "1") != "1" or r["variant"] == "naive":
+                continue
+            g[(r["bp"], int(r["p"]), r["variant"], r["isa"])].append(
+                (float(r["gflops"]), float(r["gflops"]) * 1e9 / float(r["dofs_per_s"])))
+    best = {}
+    for (bp, p, v, isa), xs in g.items():
+        gf = statistics.median(x[0] for x in xs)
+        fpd = statistics.median(x[1] for x in xs)
+        if (bp, p) not in best or gf > best[(bp, p)][0]:
+            best[(bp, p)] = (gf, fpd, v, isa)
+    return best, (files[0] if files else None)
+
+
+def fig_roofline(res, machine, size, tag):
+    peak, mb_file = load_fma_peak(res, machine)
+    stream = load_stream(res)
+    pts, bo_file = load_bench_points(res)
+    if not peak or not pts:
+        print(f"fig_roofline skipped: need a microbench CSV (found {mb_file}) and a bench_op CSV (found {bo_file})")
+        return None
+    bw1 = stream.get(1)
+    if bw1 is None:
+        print("fig_roofline: no STREAM CSV (stream*.csv) in", res, "- memory roof not drawn")
+    ais = [fpd / BYTES_PER_DOF for (_, fpd, _, _) in pts.values()]
+    xlo, xhi = min(ais) / 2.5, max(ais) * 3.0
+    fig, ax = plt.subplots(figsize=size, layout="constrained")
+    ax.set_xscale("log"); ax.set_yscale("log")
+    xs = [xlo * (xhi / xlo) ** (i / 200) for i in range(201)]
+    for isa, c, lab in (("avx2", C_AVX2, "AVX2"), ("avx512", C_AVX512, "AVX-512")):
+        if isa not in peak:
+            continue
+        y = [min(peak[isa], bw1 * x) if bw1 else peak[isa] for x in xs]
+        ax.plot(xs, y, color=c, lw=plt.rcParams["lines.linewidth"] * 0.8,
+                label=f"{lab} FMA peak" if POSTER else f"{lab} FMA peak {peak[isa]:.0f}")
+    if bw1:
+        ax.plot([], [], color=GREY, lw=0.8, label=f"STREAM 1 core {bw1:.0f} GB/s")
+    yv_all = [v[0] for v in pts.values()]
+    for bp, mk in (("BP1", "o"), ("BP3", "s")):
+        ks = sorted(p for (b, p) in pts if b == bp)
+        if not ks:
+            continue
+        xv = [pts[(bp, p)][1] / BYTES_PER_DOF for p in ks]
+        yv = [pts[(bp, p)][0] for p in ks]
+        c = C_AVX512 if pts[(bp, ks[0])][3] == "avx512" else C_AVX2
+        ax.plot(xv, yv, ls="none", marker=mk, mfc=("none" if bp == "BP1" else c), mec=c, color=c,
+                label=f"{bp}, p = {ks[0]}..{ks[-1]}")
+        for p, x, y in zip(ks, xv, yv):
+            if p in (ks[0], ks[-1]):
+                ax.annotate(f"p={p}", (x, y), textcoords="offset points", xytext=(5, 0),
+                            ha="left", va="center",
+                            fontsize=plt.rcParams["xtick.labelsize"], color=GREY)
+    ax.set_xlabel("FLOP per byte (24 B per DoF)" if not POSTER else "FLOP / byte")
+    ax.set_ylabel("GFLOP/s (one core)")
+    ax.set_xlim(xlo, xhi)
+    ax.set_ylim(0.7 * min(yv_all), 1.35 * max(peak.values()))
+    plain = matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}")
+    for a in (ax.xaxis, ax.yaxis):
+        a.set_major_formatter(plain); a.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_yticks([t for t in (5, 10, 20, 50, 100, 200) if 0.6 * min(yv_all) <= t <= 1.6 * max(peak.values())])
+    fig.legend(loc="outside lower center", ncols=2, columnspacing=0.8, handlelength=1.6, handletextpad=0.4)
+    caption = ("Single-core roofline. Horizontal roofs: FMA peak measured by the microbenchmark "
+               f"({os.path.basename(mb_file)}: 2 k W / t for k independent FMA chains). "
+               + (f"Slanted roof: STREAM triad, 1 thread ({bw1:.1f} GB/s). " if bw1 else
+                  "No STREAM measurement on this machine, so no memory roof. ")
+               + "Points: best bench_op variant per p (median over reps), FLOP from the standard sum-factorisation "
+               "count; intensity uses the compulsory 24 B per unique DoF (u read, v read+write), an upper "
+               f"bound that excludes index and quadrature-data traffic ({tag}).")
+    return fig, caption
+
+
+def load_throughput(res):
+    """{(series, bp, p, N): node DoF/s} from throughput_*_N<N>.csv: per rank median DoF/s, summed."""
+    out = {}
+    for path in _first(res, ["throughput_*_N*.csv", "**/throughput_*_N*.csv"]):
+        base = os.path.basename(path)
+        dev = base[len("throughput_"):base.rfind("_N")]
+        N = int(base[base.rfind("_N") + 2:-4])
+        g = defaultdict(list)
+        for r in csv.DictReader(open(path)):
+            g[(r["variant"], r["bp"], int(r["p"]), r["binding"])].append(float(r["dofs_per_s"]))
+        per = defaultdict(list)
+        for (v, bp, p, _rank), xs in g.items():
+            per[(v if dev == "bench_op" else dev, bp, p)].append(statistics.median(xs))
+        for (ser, bp, p), xs in per.items():
+            out.setdefault((ser, bp, p, N), []).append(sum(xs))  # several job files -> list
+    return {k: statistics.median(v) for k, v in out.items()}
+
+
+def _series_label(s):
+    return {"cpu": "MFEM PA", "ceed-cpu__cpu_self_xsmm_blocked": "libCEED xsmm",
+            "ceed-cpu__cpu_self_mfgen_blocked": "libCEED+mf-gen", "fx_t4q2k4": "direct q2k4",
+            "fx_eo4q2k2": "even-odd q2k2", "mfgen_auto": "mf-gen"}.get(s, s)
+
+
+SCALING_BP, SCALING_P = "BP3", 4
+
+
+def fig_scaling(res, size, tag, bp=SCALING_BP, p=SCALING_P):
+    thr = load_throughput(res)
+    sel = {k: v for k, v in thr.items() if k[1] == bp and k[2] == p}
+    if not sel:
+        print(f"fig_scaling skipped: no throughput_*_N*.csv rows for {bp}, p={p} under {res} "
+              "(produced by mfgen/baselines/shakti_baselines.sbatch on PARAM Shakti)")
+        return None
+    stream = load_stream(res)
+    fig, ax = plt.subplots(figsize=size, layout="constrained")
+    series = sorted({k[0] for k in sel})
+    cyc = [C_AVX512, C_AVX2, "#1b9e77", "#7570b3", GREY, "#e7298a"]
+    mks = "so^Dvx"
+    for i, s in enumerate(series):
+        Ns = sorted(k[3] for k in sel if k[0] == s)
+        ax.plot(Ns, [sel[(s, bp, p, N)] * 1e-9 for N in Ns], marker=mks[i % 6], color=cyc[i % 6],
+                label=_series_label(s))
+    if stream:
+        Ts = sorted(stream)
+        ax.plot(Ts, [stream[t] / BYTES_PER_DOF for t in Ts], color=GREY, ls=(0, (4, 3)), lw=0.9,
+                label="STREAM / 24 B")
+    ax.set_xlabel("Cores (pinned copies)")
+    ax.set_ylabel("GDoF/s (node)")
+    ax.margins(x=0.03)
+    fig.legend(loc="outside lower center", ncols=2, columnspacing=0.8, handlelength=1.6, handletextpad=0.4)
+    caption = (f"{bp}, p = {p}: node throughput with N independent single-core problems pinned to cores "
+               "0..N-1 (throughput mode), per-rank median over reps, summed over ranks, median over jobs. "
+               + ("Dashed: STREAM triad bandwidth at the same thread count divided by the compulsory 24 B per DoF. "
+                  if stream else "") + f"({tag})")
+    return fig, caption
+
+
+def fig_scaling_size(res, size, tag, bp=SCALING_BP, p=SCALING_P):
+    """DoF/s vs unique DoFs at one core, any CSV in bench_op's schema (nranks = 1)."""
+    g = defaultdict(lambda: defaultdict(list))
+    for path in _first(res, ["**/single*.csv", "**/bench_op*size*.csv"]):
+        for r in csv.DictReader(open(path)):
+            if r["bp"] == bp and int(r["p"]) == p and r.get("nranks", "1") == "1":
+                g[r["variant"]][int(r["ndofs"])].append(float(r["dofs_per_s"]))
+    g = {v: d for v, d in g.items() if len(d) >= 2}
+    if not g:
+        print(f"fig_scaling_size skipped: no series with >= 2 problem sizes for {bp}, p={p} under {res} "
+              "(rerun the single-core part with several --target values)")
+        return None
+    fig, ax = plt.subplots(figsize=size, layout="constrained")
+    ax.set_xscale("log")
+    cyc = [C_AVX512, C_AVX2, "#1b9e77", "#7570b3", GREY, "#e7298a"]
+    for i, (v, d) in enumerate(sorted(g.items())):
+        n = sorted(d)
+        ax.plot(n, [statistics.median(d[x]) * 1e-9 for x in n], marker="so^Dvx"[i % 6], color=cyc[i % 6],
+                label=_series_label(v))
+    ax.set_xlabel("Unique DoFs")
+    ax.set_ylabel("GDoF/s (one core)")
+    fig.legend(loc="outside lower center", ncols=2, columnspacing=0.8, handlelength=1.6, handletextpad=0.4)
+    return fig, f"{bp}, p = {p}, one pinned core, median over reps vs problem size ({tag})."
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default=os.path.join(HERE, "..", "results"))
@@ -243,7 +457,11 @@ def main():
         "fig_layout": fig_layout(args.results, size, args.tag),
         "fig_permute": fig_permute(args.results, size, args.tag),
         "fig_mfgen": fig_mfgen(args.results, size, args.tag),
+        "fig_roofline": fig_roofline(args.results, args.machine, size, args.tag),
+        "fig_scaling": fig_scaling(args.results, size, args.tag),
+        "fig_scaling_size": fig_scaling_size(args.results, size, args.tag),
     }
+    figs = {k: v for k, v in figs.items() if v is not None}  # absent data: skipped with a message above
     with open(os.path.join(args.out, "captions.md"), "w") as f:
         for name, (fig, cap) in figs.items():
             path = os.path.join(args.out, f"{name}{'_poster' if args.poster else ''}.{args.fmt}")

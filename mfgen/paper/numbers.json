@@ -1,0 +1,433 @@
+{
+ "final": false,
+ "missing": [],
+ "numbers": {
+  "bpThreeEightBlocked": {
+   "source": "bench_op_dev_fx.csv: BP3 p=8 blocked GFLOP/s (median over reps)",
+   "static": false,
+   "value": "16.3"
+  },
+  "bpThreeEightEo": {
+   "source": "bench_op_dev_fx.csv: BP3 p=8 best fx even-odd GFLOP/s (median over reps)",
+   "static": false,
+   "value": "41.0"
+  },
+  "countsMatch": {
+   "source": "model_v1_counts.csv: audited loops whose FMA count equals a source loop body",
+   "static": false,
+   "value": "18"
+  },
+  "countsTotal": {
+   "source": "model_v1_counts.csv: audited specialised loops",
+   "static": false,
+   "value": "20"
+  },
+  "crossMeasTwo": {
+   "source": "fair_*_r*.csv: first p where the W=4 median even-odd/direct ratio is >=1",
+   "static": false,
+   "value": "3"
+  },
+  "crossMeasWide": {
+   "source": "fair_*_r*.csv: first p where the W=8 median even-odd/direct ratio is >=1",
+   "static": false,
+   "value": "3"
+  },
+  "crossPredTwo": {
+   "source": "model_v1.eo_vs_direct on machines/dev_goldencove.yaml: first p with predicted ratio >=1 (W=4)",
+   "static": false,
+   "value": "2"
+  },
+  "crossPredWide": {
+   "source": "model_v1.eo_vs_direct on machines/dev_goldencove.yaml: first p with predicted ratio >=1 (W=8)",
+   "static": false,
+   "value": "3"
+  },
+  "crossWsHighMiB": {
+   "source": "layout_ext*.csv: ws_kib/1024 of the cross-element scratch, W=8, p=14",
+   "static": false,
+   "value": "1.4"
+  },
+  "crossWsLowKiB": {
+   "source": "layout*.csv: ws_kib of the cross-element scratch, W=8, p=4",
+   "static": false,
+   "value": "63"
+  },
+  "eoAgreeTwo": {
+   "source": "model_v1_validation.csv: degrees where predicted and measured eo/direct fall on the same side of 1, W=4",
+   "static": false,
+   "value": "6 of 8"
+  },
+  "eoAgreeWide": {
+   "source": "model_v1_validation.csv: degrees where predicted and measured eo/direct fall on the same side of 1, W=8",
+   "static": false,
+   "value": "8 of 8"
+  },
+  "eoHighExceptions": {
+   "source": "fair_*_r*.csv: degrees p>=4 where some width's median is <1",
+   "static": false,
+   "value": "none"
+  },
+  "eoHighRange": {
+   "source": "fair_*_r*.csv: min--max of those medians for p>=4 that are >=1 (the 'mostly' range)",
+   "static": false,
+   "value": "1.06--1.44"
+  },
+  "eoLowRange": {
+   "source": "fair_*_r*.csv: min--max over W in {4,8}, p in {1,2} of the per-(W,p) median over runs of best-EO/best-direct GFLOP/s",
+   "static": false,
+   "value": "0.77--0.90"
+  },
+  "eoRuns": {
+   "source": "fair_*_r*.csv: number of runs per (W,p)",
+   "static": false,
+   "value": "6"
+  },
+  "frozenEoTwoRange": {
+   "source": "frozen_pred_skylake_v1.txt section 1: min--max over p of predicted even-odd/direct, W=4",
+   "static": false,
+   "value": "0.83--1.04"
+  },
+  "frozenEoWideRange": {
+   "source": "frozen_pred_skylake_v1.txt section 1: min--max over p of predicted even-odd/direct, W=8",
+   "static": false,
+   "value": "1.15--1.35"
+  },
+  "fxVsBlockedIQR": {
+   "source": "bench_op_dev_fx.csv: inter-quartile range of the same 16 ratios",
+   "static": false,
+   "value": "1.5--1.8"
+  },
+  "fxVsBlockedMedian": {
+   "source": "bench_op_dev_fx.csv: median over BP1/BP3, p=1..8 of best-direct-fx / blocked GFLOP/s (each a median over reps)",
+   "static": false,
+   "value": "1.7"
+  },
+  "fxVsBlockedMin": {
+   "source": "bench_op_dev_fx.csv: smallest of the same ratios",
+   "static": false,
+   "value": "0.74"
+  },
+  "gccUnrollSpills": {
+   "source": "notes/trackA.md: spill count of g++ with the ignored no-unroll pragma (interactive audit)",
+   "static": true,
+   "value": "228"
+  },
+  "genMca": {
+   "source": "audit_gen.csv: llvm-mca cycles/iter, same kernel",
+   "static": false,
+   "value": "76.6"
+  },
+  "genSpills": {
+   "source": "audit_gen.csv: spill stores, clang, skylake-avx512, gen_d8_10x9_q4k4",
+   "static": false,
+   "value": "11"
+  },
+  "gsShareRange": {
+   "source": "README finding 25 (MFG_SKIP_GS dev runs, 2 runs, not saved as CSV)",
+   "static": true,
+   "value": "18--24"
+  },
+  "layoutAgreeTwo": {
+   "source": "model_v1_validation.csv: degrees where predicted and measured within/cross fall on the same side of 1, W=4",
+   "static": false,
+   "value": "7 of 8"
+  },
+  "layoutAgreeWide": {
+   "source": "model_v1_validation.csv: degrees where predicted and measured within/cross fall on the same side of 1, W=8",
+   "static": false,
+   "value": "7 of 8"
+  },
+  "mcaPermPctTwo": {
+   "source": "audit.csv: (wx4_perm_p6 / wx4_bcast_p6 - 1) in %, same setting",
+   "static": false,
+   "value": "9"
+  },
+  "mcaPermRatioWide": {
+   "source": "audit.csv: llvm-mca cycles/iter, clang, skylake-avx512, wx8_perm_p6 / wx8_bcast_p6",
+   "static": false,
+   "value": "1.6"
+  },
+  "mfgenCases": {
+   "source": "mfgen_auto_*.csv: number of (BP, p) cases",
+   "static": false,
+   "value": "16"
+  },
+  "mfgenGeoPct": {
+   "source": "mfgen_auto_*.csv: (geo-mean over BP1/BP3, p=1..8 of median-over-runs t(mfgen_auto)/min(t(direct q2k4), t(eo q2k2)) - 1) in %",
+   "static": false,
+   "value": "2.1"
+  },
+  "mfgenRuns": {
+   "source": "mfgen_auto_*.csv: number of runs",
+   "static": false,
+   "value": "3"
+  },
+  "mfgenWins": {
+   "source": "mfgen_auto_*.csv: cases where that median ratio is <1",
+   "static": false,
+   "value": "6"
+  },
+  "mfgenWorstCase": {
+   "source": "mfgen_auto_*.csv: which case is worst",
+   "static": false,
+   "value": "BP1, $p=2$"
+  },
+  "mfgenWorstPct": {
+   "source": "mfgen_auto_*.csv: worst case, in % slower",
+   "static": false,
+   "value": "15"
+  },
+  "modelMcaLoops": {
+   "source": "model_vs_mca.csv: number of audited loops",
+   "static": false,
+   "value": "80"
+  },
+  "modelMcaMedianErr": {
+   "source": "model_vs_mca.csv: median |err_pct| of model v0 vs llvm-mca over all audited loops",
+   "static": false,
+   "value": "1.4"
+  },
+  "oldEoBlockedRange": {
+   "source": "fair_eo_vs_direct_summary.csv: min--max over p of the median 'old eo/blocked' speed ratio",
+   "static": false,
+   "value": "0.48--1.04"
+  },
+  "permMedianTwo": {
+   "source": "layout*.csv: median over p=1..8 of the per-p median perm/bcast speed, W=4 (poster bar)",
+   "static": false,
+   "value": "0.96"
+  },
+  "permMedianWide": {
+   "source": "layout*.csv: median over p=1..8 of the per-p median perm/bcast speed, W=8 (poster bar)",
+   "static": false,
+   "value": "0.88"
+  },
+  "permTaxRange": {
+   "source": "layout*.csv: 1 - median(perm/bcast speed) in %, W=8, p=1..7, min--max",
+   "static": false,
+   "value": "6--18"
+  },
+  "regretFixedTwo": {
+   "raw": 1.139017313369956,
+   "source": "regret CSV, column for 'fixed', W=4: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "13.9"
+  },
+  "regretFixedTwoPerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "1 of 8"
+  },
+  "regretFixedTwoWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "32"
+  },
+  "regretFixedWide": {
+   "raw": 1.1317825031543292,
+   "source": "regret CSV, column for 'fixed', W=8: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "13.2"
+  },
+  "regretFixedWidePerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "3 of 8"
+  },
+  "regretFixedWideWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "54"
+  },
+  "regretFlopTwo": {
+   "raw": 1.1215238207751088,
+   "source": "regret CSV, column for 'flop', W=4: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "12.2"
+  },
+  "regretFlopTwoPerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "4 of 8"
+  },
+  "regretFlopTwoWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "54"
+  },
+  "regretFlopWide": {
+   "raw": 1.0793307150132232,
+   "source": "regret CSV, column for 'flop', W=8: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "7.9"
+  },
+  "regretFlopWidePerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "5 of 8"
+  },
+  "regretFlopWideWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "53"
+  },
+  "regretKempfTwo": {
+   "raw": 1.255152056446149,
+   "source": "regret CSV, column for 'kempf', W=4: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "25.5"
+  },
+  "regretKempfTwoPerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "0 of 8"
+  },
+  "regretKempfTwoWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "62"
+  },
+  "regretKempfWide": {
+   "raw": 1.1673536072752355,
+   "source": "regret CSV, column for 'kempf', W=8: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "16.7"
+  },
+  "regretKempfWidePerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "3 of 8"
+  },
+  "regretKempfWideWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "64"
+  },
+  "regretVoneTwo": {
+   "raw": 1.1693330653542795,
+   "source": "regret CSV, column for 'v1', W=4: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "16.9"
+  },
+  "regretVoneTwoPerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "2 of 8"
+  },
+  "regretVoneTwoWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "62"
+  },
+  "regretVoneWide": {
+   "raw": 1.0267837356665281,
+   "source": "regret CSV, column for 'v1', W=8: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "2.7"
+  },
+  "regretVoneWidePerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "5 of 8"
+  },
+  "regretVoneWideWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "12"
+  },
+  "regretVtwoClangTwo": {
+   "raw": 1.1268976750675246,
+   "source": "regret CSV, column for 'vtwoclang', W=4: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "12.7"
+  },
+  "regretVtwoClangTwoPerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "2 of 8"
+  },
+  "regretVtwoClangTwoWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "28"
+  },
+  "regretVtwoClangWide": {
+   "raw": 1.0144931223258995,
+   "source": "regret CSV, column for 'vtwoclang', W=8: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "1.4"
+  },
+  "regretVtwoClangWidePerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "7 of 8"
+  },
+  "regretVtwoClangWideWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "12"
+  },
+  "regretVtwoGccTwo": {
+   "raw": 1.1611883679803632,
+   "source": "regret CSV, column for 'vtwogcc', W=4: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "16.1"
+  },
+  "regretVtwoGccTwoPerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "1 of 8"
+  },
+  "regretVtwoGccTwoWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "28"
+  },
+  "regretVtwoGccWide": {
+   "raw": 1.0789596212416488,
+   "source": "regret CSV, column for 'vtwogcc', W=8: (geo-mean regret - 1) in %",
+   "static": false,
+   "value": "7.9"
+  },
+  "regretVtwoGccWidePerfect": {
+   "source": "idem: picks equal to the measured best",
+   "static": false,
+   "value": "6 of 8"
+  },
+  "regretVtwoGccWideWorst": {
+   "source": "idem: worst case in %",
+   "static": false,
+   "value": "64"
+  },
+  "tplMca": {
+   "source": "audit.csv: llvm-mca cycles/iter, fx8_p8",
+   "static": false,
+   "value": "97.1"
+  },
+  "tplSpills": {
+   "source": "audit.csv: spill stores, clang, skylake-avx512, fx8_p8 (template)",
+   "static": false,
+   "value": "38"
+  },
+  "tplUnrollSpills": {
+   "source": "README finding 14: g++ spill stores in the template AVX-512 kernel with the q-block loop unrolled (interactive audit)",
+   "static": true,
+   "value": "229"
+  },
+  "withinWinPRange": {
+   "source": "layout*.csv: degrees where the W=8 median within/cross speed ratio is >1",
+   "static": false,
+   "value": "13--14"
+  },
+  "withinWinPctRange": {
+   "source": "layout*.csv: (ratio-1) in % at those degrees, min--max",
+   "static": false,
+   "value": "3--8"
+  }
+ },
+ "static": [
+  "gsShareRange",
+  "tplUnrollSpills",
+  "gccUnrollSpills"
+ ]
+}
