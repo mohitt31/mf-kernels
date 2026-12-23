@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+"""paper_numbers.py - every number quoted in the paper and on the poster, computed from the result CSVs.
+
+    python3 mfgen/paper/paper_numbers.py                         # dev CSVs in mfgen/results
+    python3 mfgen/paper/paper_numbers.py --results R --machine skylake_gold6148 --final
+
+Writes
+    mfgen/paper/numbers.tex   \\newcommand macros used by main.tex (each with a comment: CSV + statistic)
+    mfgen/paper/numbers.json  the same values (and a few raw ones) for the poster
+Without --final, numbers.tex also sets \\devdatatrue, so main.tex prints them orange ("development
+machine, placeholder"); with --final it sets \\devdatafalse and they print black.
+
+A number whose source CSV is missing is NOT invented: its macro becomes a red [missing: ...] marker and
+the script lists it at the end. A handful of numbers have no regenerating CSV yet (marked STATIC below):
+they come from interactive dev runs recorded only in README findings, and are flagged in numbers.json.
+"""
+import argparse, csv, glob, json, math, os, re, statistics as st, sys
+from collections import defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "model"))
+
+
+# ------------------------------------------------------------------ helpers
+def fmt(x, nd=2):
+    return f"{x:.{nd}f}"
+
+
+def rng(lo, hi, nd=2, scale=1.0):
+    a, b = round(lo * scale, nd), round(hi * scale, nd)
+    return f"{a:.{nd}f}" if a == b else f"{a:.{nd}f}--{b:.{nd}f}"
+
+
+def pct_loss(geo):            # regret r = best/picked speed  ->  "loss" in percent, as used in the text
+    return (geo - 1.0) * 100.0
+
+
+def rows(path):
+    return list(csv.DictReader(open(path))) if os.path.exists(path) else []
+
+
+class Book:
+    def __init__(self):
+        self.tex, self.json, self.missing, self.static = [], {}, [], []
+
+    def put(self, name, value, source, raw=None, static=False):
+        assert re.fullmatch(r"[A-Za-z]+", name), name
+        self.tex.append(f"% {name}: {source}{'  [STATIC: not regenerated from a CSV]' if static else ''}")
+        self.tex.append(f"\\newcommand{{\\{name}}}{{{value}}}")
+        self.json[name] = {"value": value, "source": source, "static": static}
+        if raw is not None:
+            self.json[name]["raw"] = raw
+        if static:
+            self.static.append(name)
+
+    def miss(self, name, why):
+        self.tex.append(f"% {name}: MISSING ({why})")
+        self.tex.append(f"\\newcommand{{\\{name}}}{{\\textcolor{{red}}{{[missing: {why}]}}}}")
+        self.json[name] = {"value": None, "source": why}
+        self.missing.append((name, why))
+
+
+# ------------------------------------------------------------------ sources
+def fair_ratios(res):
+    """per (W, p): list over runs of (best even-odd GFLOP/s / best direct GFLOP/s), fair kernels only."""
+    out = defaultdict(list)
+    for path in glob.glob(os.path.join(res, "fair_*_r*.csv")):
+        g = defaultdict(dict)
+        for r in csv.DictReader(open(path)):
+            g[int(r["p"])][r["kernel"]] = float(r["gflops"])
+        for p, k in g.items():
+            for W, d, e in ((4, ["fx4_q2k4", "fx4_q4k2"], ["eofx4_q1k4", "eofx4_q2k2"]),
+                            (8, ["fx8_q4k4"], ["eofx8_q2k4", "eofx8_q4k2"])):
+                if all(x in k for x in d + e):
+                    out[(W, p)].append(max(k[x] for x in e) / max(k[x] for x in d))
+    return out
+
+
+def layout_ratios(res):
+    lay, perm, ws = defaultdict(list), defaultdict(list), {}
+    for path in sorted(f for f in glob.glob(os.path.join(res, "layout*.csv")) if not f.endswith("summary.csv")):
+        g = defaultdict(lambda: defaultdict(float))
+        for r in csv.DictReader(open(path)):
+            W, p = int(r["W"]), int(r["p"])
+            key = "cross" if r["layout"] == "cross" else ("perm" if "perm" in r["variant"] else "bcast")
+            g[(W, p)][key] = max(g[(W, p)][key], float(r["useful_gflops"]))
+            if r["layout"] == "cross":
+                ws[(W, p)] = float(r["ws_kib"])
+        for k, d in g.items():
+            if "cross" in d and ("bcast" in d or "perm" in d):
+                lay[k].append(max(d.get("bcast", 0), d.get("perm", 0)) / d["cross"])
+            if d.get("bcast") and d.get("perm") and k[1] <= 8:
+                perm[k].append(d["perm"] / d["bcast"])
+    return lay, perm, ws
+
+
+def bench_medians(path, metric="gflops"):
+    g = defaultdict(list)
+    for r in rows(path):
+        g[(r["bp"], int(r["p"]), r["variant"])].append(float(r[metric]))
+    return {k: st.median(v) for k, v in g.items()}
+
+
+def geo(v):
+    return math.exp(sum(math.log(x) for x in v) / len(v))
+
+
+# ------------------------------------------------------------------ main
+def build(res, machine):
+    B = Book()
+
+    # 1) even-odd vs direct, fair comparison (claim C1)
+    fr = fair_ratios(res)
+    if fr:
+        med = {k: st.median(v) for k, v in fr.items()}
+        low = [med[(W, p)] for W in (4, 8) for p in (1, 2) if (W, p) in med]
+        high = [med[(W, p)] for W in (4, 8) for p in range(4, 9) if (W, p) in med]
+        high_win = [x for x in high if x >= 1.0]
+        exc = sorted({p for W in (4, 8) for p in range(4, 9) if med.get((W, p), 2) < 1.0})
+        nruns = max(len(v) for v in fr.values())
+        B.put("eoLowRange", rng(min(low), max(low)), "fair_*_r*.csv: min--max over W in {4,8}, p in {1,2} of the per-(W,p) median over runs of best-EO/best-direct GFLOP/s")
+        B.put("eoHighRange", rng(min(high_win), max(high_win)), "fair_*_r*.csv: min--max of those medians for p>=4 that are >=1 (the 'mostly' range)")
+        B.put("eoHighExceptions", ", ".join(map(str, exc)) if exc else "none", "fair_*_r*.csv: degrees p>=4 where some width's median is <1")
+        B.put("eoRuns", str(nruns), "fair_*_r*.csv: number of runs per (W,p)")
+        for W, nm in ((8, "Wide"), (4, "Two")):
+            mp = next((p for p in range(1, 9) if med.get((W, p), 0) >= 1.0), None)
+            B.put(f"crossMeas{nm}", str(mp), f"fair_*_r*.csv: first p where the W={W} median even-odd/direct ratio is >=1")
+        try:
+            from model_v0 import load_machine
+            from model_v1 import eo_vs_direct
+            mach = load_machine(machine)
+            for W, nm in ((8, "Wide"), (4, "Two")):
+                pp = next((p for p in range(1, 9) if eo_vs_direct(W, p, mach) >= 1.0), None)
+                B.put(f"crossPred{nm}", str(pp), f"model_v1.eo_vs_direct on machines/{machine}.yaml: first p with predicted ratio >=1 (W={W})")
+        except Exception as e:
+            for nm in ("Wide", "Two"):
+                B.miss(f"crossPred{nm}", f"model v1 not importable: {e}")
+    else:
+        for n in ("eoLowRange", "eoHighRange", "eoHighExceptions", "eoRuns", "crossMeasWide", "crossMeasTwo", "crossPredWide", "crossPredTwo"):
+            B.miss(n, "no fair_*_r*.csv")
+
+    summ = os.path.join(res, "fair_eo_vs_direct_summary.csv")
+    if os.path.exists(summ):
+        rr = list(csv.reader(open(summ)))[3:]
+        old = [float(r[7]) for r in rr if len(r) > 7 and r[7]]
+        B.put("oldEoBlockedRange", rng(min(old), max(old)), "fair_eo_vs_direct_summary.csv: min--max over p of the median 'old eo/blocked' speed ratio")
+    else:
+        B.miss("oldEoBlockedRange", "no fair_eo_vs_direct_summary.csv")
+
+    # 2) full operator (bench_op)
+    opfile = next((f for f in [os.path.join(res, "bench_op.csv"), os.path.join(res, "bench_op_dev_fx.csv")] if os.path.exists(f)), None)
+    if opfile:
+        m = bench_medians(opfile)
+        ratios = []
+        for bp in ("BP1", "BP3"):
+            for p in range(1, 9):
+                fx = [m.get((bp, p, v)) for v in ("fx_t4q2k4", "fx_t4q4k2")]
+                bl = m.get((bp, p, "blocked"))
+                if bl and all(fx):
+                    ratios.append(max(fx) / bl)
+        if ratios:
+            q = st.quantiles(ratios, n=4)
+            B.put("fxVsBlockedMedian", fmt(st.median(ratios), 1), f"{os.path.basename(opfile)}: median over BP1/BP3, p=1..8 of best-direct-fx / blocked GFLOP/s (each a median over reps)")
+            B.put("fxVsBlockedIQR", rng(q[0], q[2], 1), f"{os.path.basename(opfile)}: inter-quartile range of the same 16 ratios")
+            B.put("fxVsBlockedMin", fmt(min(ratios), 2), f"{os.path.basename(opfile)}: smallest of the same ratios")
+        eo8 = max((m.get(("BP3", 8, v)) or 0) for v in ("fx_eo4q2k2", "fx_eo4q1k4"))
+        bl8 = m.get(("BP3", 8, "blocked"))
+        if eo8 and bl8:
+            B.put("bpThreeEightEo", fmt(eo8, 1), f"{os.path.basename(opfile)}: BP3 p=8 best fx even-odd GFLOP/s (median over reps)")
+            B.put("bpThreeEightBlocked", fmt(bl8, 1), f"{os.path.basename(opfile)}: BP3 p=8 blocked GFLOP/s (median over reps)")
+    else:
+        for n in ("fxVsBlockedMedian", "fxVsBlockedIQR", "fxVsBlockedMin", "bpThreeEightEo", "bpThreeEightBlocked"):
+            B.miss(n, "no bench_op CSV")
+
+    # gather/scatter share: Shakti sbatch writes bench_op_gsline.csv and bench_op_nogs.csv
+    full, nogs = os.path.join(res, "bench_op_gsline.csv"), os.path.join(res, "bench_op_nogs.csv")
+    if os.path.exists(full) and os.path.exists(nogs):
+        a, b = bench_medians(full, "time_s"), bench_medians(nogs, "time_s")
+        sh = [1 - b[k] / a[k] for k in a if k in b and k[0] == "BP3" and k[1] >= 4]
+        B.put("gsShareRange", rng(min(sh) * 100, max(sh) * 100, 0), "bench_op_gsline.csv vs bench_op_nogs.csv: 1 - t(no G/G^T)/t(full), BP3 p>=4, min--max in %")
+    else:
+        B.put("gsShareRange", "18--24", "README finding 25 (MFG_SKIP_GS dev runs, 2 runs, not saved as CSV)", static=True)
+
+    # 3) layout (C1, layout part)
+    lay, perm, ws = layout_ratios(res)
+    if lay:
+        if (8, 4) in ws:
+            B.put("crossWsLowKiB", fmt(ws[(8, 4)], 0), "layout*.csv: ws_kib of the cross-element scratch, W=8, p=4")
+        if (8, 14) in ws:
+            B.put("crossWsHighMiB", fmt(ws[(8, 14)] / 1024, 1), "layout_ext*.csv: ws_kib/1024 of the cross-element scratch, W=8, p=14")
+        else:
+            B.miss("crossWsHighMiB", "no layout_ext CSV with p=14")
+        wins = sorted((p, st.median(lay[(8, p)])) for (W, p) in lay if W == 8 and st.median(lay[(8, p)]) > 1.0)
+        if wins:
+            ps = [p for p, _ in wins]
+            B.put("withinWinPRange", f"{min(ps)}--{max(ps)}" if len(ps) > 1 else str(ps[0]), "layout*.csv: degrees where the W=8 median within/cross speed ratio is >1")
+            B.put("withinWinPctRange", rng((min(v for _, v in wins) - 1) * 100, (max(v for _, v in wins) - 1) * 100, 0), "layout*.csv: (ratio-1) in % at those degrees, min--max")
+        else:
+            B.put("withinWinPRange", "none", "layout*.csv: no degree where within-element beats cross-element (W=8)")
+            B.put("withinWinPctRange", "0", "layout*.csv: idem")
+        pw = [st.median(perm[(8, p)]) for p in range(1, 8) if (8, p) in perm]
+        pt = [st.median(perm[(4, p)]) for p in range(1, 9) if (4, p) in perm]
+        if pw:
+            B.put("permTaxRange", rng((1 - max(pw)) * 100, (1 - min(pw)) * 100, 0), "layout*.csv: 1 - median(perm/bcast speed) in %, W=8, p=1..7, min--max")
+            B.put("permMedianWide", fmt(st.median([st.median(perm[(8, p)]) for p in range(1, 9) if (8, p) in perm]), 2), "layout*.csv: median over p=1..8 of the per-p median perm/bcast speed, W=8 (poster bar)")
+        if pt:
+            B.put("permMedianTwo", fmt(st.median(pt), 2), "layout*.csv: median over p=1..8 of the per-p median perm/bcast speed, W=4 (poster bar)")
+    else:
+        for n in ("crossWsLowKiB", "crossWsHighMiB", "withinWinPRange", "withinWinPctRange", "permTaxRange", "permMedianWide", "permMedianTwo"):
+            B.miss(n, "no layout CSV")
+
+    # 4) static llvm-mca C1 result (audit.csv, clang, Skylake, p=6 within kernels)
+    au = {(r["compiler"], r["target"], r["kernel"]): r for r in rows(os.path.join(res, "audit.csv"))}
+    def mca(comp, k):
+        r = au.get((comp, "skylake-avx512", k))
+        return float(r["mca_cycles_per_iter"]) if r and r["mca_cycles_per_iter"] else None
+    a8, b8, a4, b4 = mca("clang++", "wx8_perm_p6"), mca("clang++", "wx8_bcast_p6"), mca("clang++", "wx4_perm_p6"), mca("clang++", "wx4_bcast_p6")
+    if all((a8, b8, a4, b4)):
+        B.put("mcaPermRatioWide", fmt(a8 / b8, 1), "audit.csv: llvm-mca cycles/iter, clang, skylake-avx512, wx8_perm_p6 / wx8_bcast_p6")
+        B.put("mcaPermPctTwo", fmt((a4 / b4 - 1) * 100, 0), "audit.csv: (wx4_perm_p6 / wx4_bcast_p6 - 1) in %, same setting")
+    else:
+        B.miss("mcaPermRatioWide", "within-element rows missing in audit.csv"); B.miss("mcaPermPctTwo", "idem")
+
+    # 5) model validation
+    mm = rows(os.path.join(res, "model_vs_mca.csv"))
+    if mm:
+        errs = [abs(float(r["err_pct"])) for r in mm]
+        B.put("modelMcaMedianErr", fmt(st.median(errs), 1), "model_vs_mca.csv: median |err_pct| of model v0 vs llvm-mca over all audited loops")
+        B.put("modelMcaLoops", str(len(errs)), "model_vs_mca.csv: number of audited loops")
+    cnt = rows(os.path.join(res, "model_v1_counts.csv"))
+    if cnt:
+        ok = sum(1 for r in cnt if r["matched_body"] != "UNMATCHED")
+        B.put("countsMatch", str(ok), "model_v1_counts.csv: audited loops whose FMA count equals a source loop body")
+        B.put("countsTotal", str(len(cnt)), "model_v1_counts.csv: audited specialised loops")
+    val = rows(os.path.join(res, "model_v1_validation.csv"))
+    if val:
+        def agree(q, W):
+            rr = [r for r in val if r["quantity"] == q and r["W"] == str(W)]
+            return sum((float(r["predicted"]) >= 1) == (float(r["measured_dev"]) >= 1) for r in rr), len(rr)
+        for q, nm in (("eo/direct", "eoAgree"), ("within/cross", "layoutAgree")):
+            for W, w in ((8, "Wide"), (4, "Two")):
+                a, n = agree(q, W)
+                B.put(f"{nm}{w}", f"{a} of {n}", f"model_v1_validation.csv: degrees where predicted and measured {q} fall on the same side of 1, W={W}")
+
+    fp = os.path.join(res, "frozen_pred_skylake_v1.txt")
+    if os.path.exists(fp):
+        txt = open(fp).read()
+        for W, nm in ((8, "Wide"), (4, "Two")):
+            sec1 = txt.split("2)")[0]
+            line = next(l for l in sec1.splitlines() if l.strip().startswith(f"W={W} ") or l.strip() == f"W={W}")
+            v = [float(x) for x in line.split()[1:]]
+            B.put(f"frozenEo{nm}Range", rng(min(v), max(v)), f"frozen_pred_skylake_v1.txt section 1: min--max over p of predicted even-odd/direct, W={W}")
+    else:
+        B.miss("frozenEoWideRange", "no frozen Skylake predictions"); B.miss("frozenEoTwoRange", "idem")
+
+    # 6) mf-gen end to end + selection regret (C3)
+    auto = defaultdict(list)
+    for path in glob.glob(os.path.join(res, "mfgen_auto_*.csv")):
+        g = defaultdict(list)
+        for r in csv.DictReader(open(path)):
+            g[(r["bp"], int(r["p"]), r["variant"])].append(float(r["time_s"]))
+        for bp in ("BP1", "BP3"):
+            for p in range(1, 9):
+                try:
+                    t = {v: st.median(g[(bp, p, v)]) for v in ("fx_t4q2k4", "fx_eo4q2k2", "mfgen_auto")}
+                except st.StatisticsError:
+                    continue
+                auto[(bp, p)].append(t["mfgen_auto"] / min(t["fx_t4q2k4"], t["fx_eo4q2k2"]))
+    if auto:
+        med = [st.median(v) for v in auto.values()]
+        worst = max(auto, key=lambda k: st.median(auto[k]))
+        B.put("mfgenGeoPct", fmt(pct_loss(geo(med)), 1), "mfgen_auto_*.csv: (geo-mean over BP1/BP3, p=1..8 of median-over-runs t(mfgen_auto)/min(t(direct q2k4), t(eo q2k2)) - 1) in %")
+        B.put("mfgenWins", str(sum(x < 1 for x in med)), "mfgen_auto_*.csv: cases where that median ratio is <1")
+        B.put("mfgenCases", str(len(med)), "mfgen_auto_*.csv: number of (BP, p) cases")
+        B.put("mfgenWorstPct", fmt(pct_loss(max(med)), 0), "mfgen_auto_*.csv: worst case, in % slower")
+        B.put("mfgenWorstCase", f"{worst[0]}, $p={worst[1]}$", "mfgen_auto_*.csv: which case is worst")
+        B.put("mfgenRuns", str(max(len(v) for v in auto.values())), "mfgen_auto_*.csv: number of runs")
+    else:
+        for n in ("mfgenGeoPct", "mfgenWins", "mfgenCases", "mfgenWorstPct", "mfgenWorstCase", "mfgenRuns"):
+            B.miss(n, "no mfgen_auto CSV")
+
+    def regret_file(name, cols):
+        rr = rows(os.path.join(res, name))
+        out = {}
+        for c, key in cols:
+            for W in (4, 8):
+                v = [float(r[c]) for r in rr if r["W"] == str(W) and r[c] not in ("", None)]
+                if v:
+                    out[(key, W)] = (geo(v), max(v), sum(x < 1.0001 for x in v), len(v))
+        return out
+    rg = regret_file("mfgen_regret_dev.csv", [("regret_model", "v1"), ("regret_flop_rule", "flop"), ("regret_fixed_default", "fixed")])
+    rg.update(regret_file("model_v2_regret_dev.csv", [("regret_v2_gcc_cal", "vtwogcc"), ("regret_v2_clang_cal", "vtwoclang")]))
+    rg.update(regret_file("kempf_regret_dev.csv", [("regret_kempf", "kempf")]))
+    names = {"v1": "Vone", "flop": "Flop", "fixed": "Fixed", "vtwogcc": "VtwoGcc", "vtwoclang": "VtwoClang", "kempf": "Kempf"}
+    for key, nm in names.items():
+        for W, w in ((8, "Wide"), (4, "Two")):
+            if (key, W) in rg:
+                g_, mx, perfect, n = rg[(key, W)]
+                B.put(f"regret{nm}{w}", fmt(pct_loss(g_), 1), f"regret CSV, column for '{key}', W={W}: (geo-mean regret - 1) in %", raw=g_)
+                B.put(f"regret{nm}{w}Worst", fmt(pct_loss(mx), 0), f"idem: worst case in %")
+                B.put(f"regret{nm}{w}Perfect", f"{perfect} of {n}", "idem: picks equal to the measured best")
+            else:
+                B.miss(f"regret{nm}{w}", f"no regret CSV for {key}")
+
+    # 7) emitted vs template kernel (audit_gen.csv vs audit.csv): clang, AVX-512, direct q4k4, p=8
+    ag = {(r["compiler"], r["target"], r["kernel"]): r for r in rows(os.path.join(res, "audit_gen.csv"))}
+    g_ = ag.get(("clang++", "skylake-avx512", "gen_d8_10x9_q4k4"))
+    t_ = au.get(("clang++", "skylake-avx512", "fx8_p8"))
+    if g_ and t_:
+        B.put("genSpills", g_["spill_st"], "audit_gen.csv: spill stores, clang, skylake-avx512, gen_d8_10x9_q4k4")
+        B.put("tplSpills", t_["spill_st"], "audit.csv: spill stores, clang, skylake-avx512, fx8_p8 (template)")
+        B.put("genMca", fmt(float(g_["mca_cycles_per_iter"]), 1), "audit_gen.csv: llvm-mca cycles/iter, same kernel")
+        B.put("tplMca", fmt(float(t_["mca_cycles_per_iter"]), 1), "audit.csv: llvm-mca cycles/iter, fx8_p8")
+    else:
+        for n in ("genSpills", "tplSpills", "genMca", "tplMca"):
+            B.miss(n, "audit rows for the emitted/template AVX-512 direct kernel missing")
+    B.put("tplUnrollSpills", "229", "README finding 14: g++ spill stores in the template AVX-512 kernel with the q-block loop unrolled (interactive audit)", static=True)
+    B.put("gccUnrollSpills", "228", "notes/trackA.md: spill count of g++ with the ignored no-unroll pragma (interactive audit)", static=True)
+    return B
+
+
+def write(B, out_dir, final):
+    os.makedirs(out_dir, exist_ok=True)
+    head = ["% GENERATED by mfgen/paper/paper_numbers.py - do not edit by hand.",
+            "\\newif\\ifdevdata", "\\devdata" + ("false" if final else "true"), ""]
+    open(os.path.join(out_dir, "numbers.tex"), "w").write("\n".join(head + B.tex) + "\n")
+    json.dump({"final": final, "numbers": B.json, "static": B.static, "missing": [m[0] for m in B.missing]},
+              open(os.path.join(out_dir, "numbers.json"), "w"), indent=1, sort_keys=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", default=os.path.join(HERE, "..", "results"))
+    ap.add_argument("--machine", default="dev_goldencove", help="machine file for the model-predicted crossover")
+    ap.add_argument("--out", default=HERE)
+    ap.add_argument("--final", action="store_true", help="numbers come from the paper machine: print them black")
+    a = ap.parse_args()
+    B = build(a.results, a.machine)
+    write(B, a.out, a.final)
+    print(f"wrote {len(B.json)} numbers to {a.out}/numbers.tex and numbers.json")
+    if B.static:
+        print("STATIC (not regenerated from a CSV):", ", ".join(B.static))
+    if B.missing:
+        print("MISSING:", "; ".join(f"{n} ({w})" for n, w in B.missing))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
