@@ -27,9 +27,10 @@ FMA_RE = re.compile(r"^v?f(n)?m(add|sub)\d*p")
 VEC = re.compile(r"\b[xyz]mm\d+\b")
 
 
-def build(cxx, out, W):
+def build(cxx, out, W, kdir=None, rx=False):
+    kdir = kdir or os.path.join(ROOT, 'mfgen', 'kernels')
     cmd = [cxx, "-O3", f"-march={MARCH[W][0]}", "-std=c++17", "-rdynamic", "-fno-pie", "-no-pie",
-           f"-I{os.path.join(ROOT, 'mfgen', 'kernels')}", os.path.join(HERE, "trace_driver.cpp"), "-o", out, "-ldl"]
+           f"-I{kdir}", os.path.join(HERE, "trace_driver.cpp"), "-o", out, "-ldl"] + (["-DMFG_AUDIT_RX"] if rx else [])
     subprocess.run(cmd, check=True)
 
 
@@ -100,17 +101,20 @@ def main():
     ap.add_argument("--compilers", default="g++,clang++")
     ap.add_argument("--keep", default=None, help="dir to save the executed block sequences")
     ap.add_argument("--width", type=int, default=8, choices=(4, 8))
+    ap.add_argument("--kinds", default="tmpl,gen", help="track M: add r,x for the Track D schedules")
+    ap.add_argument("--kernels-dir", default=None, help="track M: kernels/ dir to audit (e.g. a copy with an older gen_kernels.hpp)")
     args = ap.parse_args()
+    kinds = args.kinds.split(",")
     rows = []
     for cxx in args.compilers.split(","):
         W = args.width
         binp = os.path.join(tempfile.gettempdir(), f"trackK_trace_{cxx}_W{W}")
-        build(cxx, binp, W)
+        build(cxx, binp, W, args.kernels_dir, rx=any(k in ("r", "x") for k in kinds))
         ins, funcs = disasm(binp)
         ver = subprocess.run([cxx, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
         for QB, KB in TILES[W]:
             for nq, nd in SHAPES:
-                for kind in ("tmpl", "gen"):
+                for kind in kinds:
                     sym = f"audit_{kind}_e{W}_{nq}x{nd}_q{QB}k{KB}"
                     lo, hi = funcs[sym]
                     seqs = []
@@ -146,11 +150,12 @@ def main():
             for nq, nd in SHAPES:
                 k = f"e{args.width}_{nq}x{nd}_q{QB}k{KB}"
                 t = next(r for r in rows if r["compiler"] == cxx and r["kernel"] == k and r["kind"] == "tmpl")
-                g = next(r for r in rows if r["compiler"] == cxx and r["kernel"] == k and r["kind"] == "gen")
-                ratio = g["mca_cycles_per_block"] / t["mca_cycles_per_block"]
-                tot += 1; ok += ratio <= 1.01
-                print(f"  {cxx:8} {k:16} {ratio:5.2f}  spills gen {g['spill_st']}/{g['spill_ld']} tmpl {t['spill_st']}/{t['spill_ld']}")
-        print(f"  {cxx}: {ok}/{tot} at template level or better")
+                for kind in [x for x in kinds if x != "tmpl"]:
+                    g = next(r for r in rows if r["compiler"] == cxx and r["kernel"] == k and r["kind"] == kind)
+                    ratio = g["mca_cycles_per_block"] / t["mca_cycles_per_block"]
+                    tot += 1; ok += ratio <= 1.01
+                    print(f"  {cxx:8} {k:16} {kind:4} {ratio:5.2f}  spills {kind} {g['spill_st']}/{g['spill_ld']} tmpl {t['spill_st']}/{t['spill_ld']}")
+        print(f"  {cxx}: {ok}/{tot} at template level or better ({','.join(x for x in kinds if x != 'tmpl')})")
     print(f"wrote {args.out}")
 
 
