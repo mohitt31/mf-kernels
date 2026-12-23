@@ -6,7 +6,7 @@ those machines are measured. This folder holds everything for two such machines.
 
 | Machine | ISA | One command | Frozen predictions |
 | --- | --- | --- | --- |
-| Apple M4 P-core (Mohit's MacBook Air) | NEON, W = 2, 32 regs | `bash mfgen/heldout/run_m4.sh` | `results/frozen_pred_m4_v1.txt` |
+| Apple M4 P-core (Mohit's MacBook Air) | NEON, W = 2, 32 regs | `bash mfgen/heldout/run_m4.sh` | `results/frozen_pred_m4_v1.txt`; within/layout benches: `results/frozen_pred_m4_v1n.txt` (model v1n, commit a501161) |
 | AMD EPYC 7763 / 7R13 / 7B13 (Zen 3 Milan, cloud VM) | AVX2, W = 4, 16 regs | `bash mfgen/heldout/run_zen3.sh` | `results/frozen_pred_zen3_v1.txt` |
 
 ## Frozen before any run
@@ -67,3 +67,12 @@ offer and which VM sizes the student subscription allows. Stop or delete the VM 
 - The M4 can't be pinned, and its clock depends on power state: the machine record captures it.
 - `run_zen3.sh` has been syntax-checked and every build in it compiles with `-march=znver3` here,
   but it has not run on a real Zen 3 yet.
+
+## Model v1n for the M4 within/layout benches (track I)
+
+`within_bench_neon` and `layout_bench_neon` were added after the v1 freeze, and model v1 knows only two
+lane-broadcast forms. `model/model_v1n.py` (model v1 unchanged, plus per-form uops for `ld1r`,
+`ldr` + FMLA by element, `dup` and FMLA by lane, from `machines/apple_m4_v1n.yaml`) predicts both benches.
+`results/frozen_pred_m4_v1n.{txt,csv}` and its `.sha256` were committed alone in commit `a501161`, before
+any M4 run, with hit/miss rules W1-W3 and L1-L2 written in the file. `run_m4.sh` ends with
+`compare_m4_v1n.py`, which re-verifies the hashes and applies those rules.

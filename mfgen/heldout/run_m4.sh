@@ -80,6 +80,14 @@ done
 "$BUILD/within_bench_neon" --csv "$OUT/within_bench_neon.csv" | tee "$OUT/within_bench_neon.txt"
 "$BUILD/layout_bench_neon" --csv "$OUT/layout_bench_neon.csv" | tee "$OUT/layout_bench_neon.txt"
 
+# frozen-prediction check for the NEON within/layout benches (model v1n, results/frozen_pred_m4_v1n.*);
+# needs python3 with PyYAML, otherwise it is skipped here and run later from the zipped folder
+if python3 -c "import yaml" 2>/dev/null; then
+  python3 mfgen/heldout/compare_m4_v1n.py "$OUT" --csv "$OUT/verdict_m4_v1n.csv" | tee "$OUT/verdict_m4_v1n.txt"
+else
+  echo "PyYAML not found: frozen-prediction check skipped (run later: python3 mfgen/heldout/compare_m4_v1n.py $OUT)"
+fi
+
 echo
 echo "done. Results in $OUT"
 echo "Send that folder (zip it: cd results_m4 && zip -r m4.zip $(basename "$OUT"))."
