@@ -13,8 +13,10 @@ Base: CEED/libCEED `6be5a1737d4557ce05a0e8338d5d5895bf42a8a6` (2026-12-22).
 ```bash
 git clone https://github.com/CEED/libCEED.git && cd libCEED
 git checkout 6be5a1737d4557ce05a0e8338d5d5895bf42a8a6
-git am /path/to/mf-kernels/mfgen/integration/libceed-mfgen.patch
-make -j FC= OPT='-O3 -march=native'          # the backend is enabled when the C++ compiler targets AVX2+FMA
+git am /path/to/mf-kernels/mfgen/integration/libceed-mfgen.patch   # 2 commits: W = 4 prototype, then W = 8
+make -j FC= OPT='-O3 -march=native'          # the backend is enabled when the C++ compiler targets AVX2+FMA;
+                                              # with AVX-512 in OPT (Skylake-SP) it also builds the W = 8 kernels
+# make -j FC= OPT='-O3 -march=native' MFGEN_W=4   # AVX2 kernels only, even on an AVX-512 machine
 make info FC= | grep mfgen                    # -> /cpu/self/mfgen/blocked
 make test FC= BACKENDS=/cpu/self/mfgen/blocked search="t3 t5"
 ```
@@ -27,14 +29,17 @@ make test FC= BACKENDS=/cpu/self/mfgen/blocked search="t3 t5"
 | --- | --- |
 | `backends/mfgen/ceed-mfgen-blocked.c` | registers `/cpu/self/mfgen/blocked` (priority 90: never picked for a generic `/cpu/self` request), delegates to `/cpu/self/opt/blocked`, installs the contraction |
 | `backends/mfgen/ceed-mfgen-tensor.cpp` | the contraction (see below) |
-| `backends/mfgen/mfgen/{tiled,fixed,mfgen_auto_W4}.hpp` | vendored mf-gen headers; only change: `MFG_UNALIGNED` switches the AVX2 loads/stores to unaligned forms, because libCEED work arrays from `CeedCalloc` are only calloc-aligned |
+| `backends/mfgen/mfgen/{tiled,fixed,mfgen_auto_W4,mfgen_auto_W8}.hpp` | vendored mf-gen headers (`mfgen_auto_W8.hpp` = `mfgen.py emit --W 8 --machine skylake_gold6148`, byte-identical to a fresh run); only change: `MFG_UNALIGNED` switches the AVX2 and AVX-512 loads/stores to unaligned forms, because libCEED work arrays from `CeedCalloc` are only calloc-aligned |
 | `backends/ceed-backend-list-mfgen.h`, `backends/weak/ceed-mfgen-weak.c`, `backends/ceed-backend-list.h`, `Makefile` | registration and build (compiled with `-std=c++17 -mavx2 -mfma`; disabled if the compiler cannot) |
 
 ## How a contraction is mapped
 
 libCEED's `v[a][j][c] (+)= sum_b T[j][b] u[a][b][c]` is mf-gen's strided middle-index contraction with
-`n_out = A`, rows `= J`, contracted `= B`, and the inner index `c` split into `C/4` vectors of 4 lanes
-(in the blocked backends `C = 8 * Q^d`, a multiple of 8). Per call:
+`n_out = A`, rows `= J`, contracted `= B`, and the inner index `c` split into `C/W` vectors of `W` lanes
+(in the blocked backends `C = 8 * Q^d`, a multiple of 8). Lanes are just consecutive values of `c`, so the
+width only changes how `c` is chunked: `W = 8` (AVX-512 tables and the q4k4 direct tile) when the library was
+compiled for AVX-512 and `C % 8 == 0`, otherwise `W = 4` (AVX2, q2k4). `CEED_MFGEN_W=4` at run time or
+`MFGEN_W=4` at build time forces `W = 4`. Per call:
 
 1. `T` in transpose mode is copied to `J x B` row-major (at most 10 x 10 values).
 2. Kernel choice by shape `(J, B)` and the matrix's symmetry, checked numerically (tolerance 1e-14 relative):
@@ -47,22 +52,33 @@ libCEED's `v[a][j][c] (+)= sum_b T[j][b] u[a][b][c]` is mf-gen's strided middle-
 4. `CEED_MFGEN_STATS=1` prints at exit how many contractions took each path; `CEED_MFGEN_DIRECT_ONLY=1`
    disables the even-odd table entries.
 
-## Correctness checked (development VM; no timing)
+## Correctness checked (development VM, AVX-512 capable; no timing)
 
-* libCEED's own basis tests `t3*` (45) and operator tests `t5*` (67) on `/cpu/self/mfgen/blocked`: 112/112 pass.
+Both widths, the same checks (W = 8 is the default build here; W = 4 via `CEED_MFGEN_W=4`):
+
+* libCEED's own basis tests `t3*` (45) and operator tests `t5*` (67) on `/cpu/self/mfgen/blocked`:
+  112/112 pass with W = 8 and 112/112 with W = 4.
 * `check_basis.c` (this folder): interp and grad, forward and transpose, 3D, p = 1..8, 1 and 3 components,
-  8 elements, against `/cpu/self/ref/serial`: worst relative difference 8.6e-16. All contractions went to
-  specialised mf-gen kernels (stats: 186 value-table, 108 direct, 0 generic, 0 scalar).
-  Also with `CEED_CONTRACT_USE_EVEN_ODD=1` (libCEED's own even-odd folding, half-size matrices): worst 6.9e-16.
-* Through MFEM (`mfgen/baselines/bp_baseline.cpp`, device `ceed-cpu:/cpu/self/mfgen/blocked`), BP1 and BP3,
-  p = 1..8: x^T A x equals MFEM PA and libCEED opt/avx/xsmm to 1.8e-14 relative.
-* `examples/ceed/ex1-volume` (mass operator) and `ex2-surface` (Laplacian-based) at p = 1, 2, 4, 6, 8:
-  same volume / area as `/cpu/self/ref/serial` to about 1e-13.
+  8 elements, against `/cpu/self/ref/serial`: worst relative difference 1.2e-15 (W = 8) and 8.6e-16 (W = 4).
+  `CEED_MFGEN_STATS=1` shows which path ran: W = 8 run: 294 contractions, all W = 8 (186 value-table,
+  108 direct, 0 generic, 0 scalar); W = 4 run: the same 294, all W = 4.
+  With `CEED_CONTRACT_USE_EVEN_ODD=1` (libCEED's own even-odd folding, half-size matrices): worst 6.9e-16;
+  those half-size shapes are not in mf-gen's tables, so they run on the direct kernel (432) or the
+  runtime-shape strided kernel (48).
+* Through MFEM (`mfgen/baselines/bp_baseline.cpp`), BP1 and BP3, p = 1..8, ~30k DoFs: x^T A x on
+  `ceed-cpu:/cpu/self/mfgen/blocked` with W = 8 and with W = 4 equals MFEM PA, libCEED opt/blocked and
+  xsmm/blocked to 1.8e-14 relative (worst invariant 4.0e-13). Per width, 266,970 contractions ran on mf-gen
+  kernels (165,870 value-table, 97,080 direct, 4,020 runtime-shape strided, 0 scalar).
+* `examples/ceed/ex1-volume` and `ex2-surface` (W = 4 prototype): same volume / area as
+  `/cpu/self/ref/serial` to about 1e-13.
 
 ## Limitations and what remains
 
-* AVX2 (W = 4) kernels only; an AVX-512 (W = 8) build needs the W = 8 table and `C % 8 == 0` (always true
-  in the blocked backends) and is the obvious next step on Skylake-SP.
+* Both widths use the Skylake-SP model picks; an AVX-512 machine other than Skylake-SP should regenerate
+  `mfgen_auto_W8.hpp` from its own machine file.
+* Derivative tables are not reached: in these runs libCEED applies 3D gradients as an interpolation followed
+  by a square (Q x Q) collocated derivative (stats: `table(derivs)=0`), and square shapes use mf-gen's direct
+  kernel. An even-odd entry for the square collocated derivative is the open piece for gradients.
 * The value/derivative tables are model picks for Skylake-SP; on another machine regenerate
   `mfgen_auto_W4.hpp` with that machine's file. Square collocated-gradient shapes are not in the
   table yet (direct kernel).
