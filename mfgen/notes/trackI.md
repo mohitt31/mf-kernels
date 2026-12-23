@@ -14,8 +14,7 @@ Per-candidate dump of `cost_v2` at the missed degrees (audited body, v1 body, ma
 - **Direct, accumulator stores.** The matched direct loop contains the q-block's stores (e.g. 12 at
   p = 1, 31 + 31 at p = 6); v1 charges them again as a separate block. Removing the double count
   (`direct_fused_v1`, `FIX_DIRECT`) is correct by construction, but a regret-free check gets worse:
-  median pairwise speed-ratio error over all candidate pairs (8 p x 2 widths, `/tmp` script in this
-  note's commit message history; reproduce with the snippet below) g++ 16.2 -> 20.8%, clang 14.5 -> 17.3%.
+  median pairwise speed-ratio error over all candidate pairs (8 p x 2 widths, `gen/validate_v2_pairs.py`) g++ 16.2 -> 20.8%, clang 14.5 -> 17.3%.
   Conclusion: the extra store block stands in for a real per-tile cost (one short iteration per tile,
   fixed overhead) that the steady-state loop bound misses. Off by default; next step is to model that cost,
   not to tune.
