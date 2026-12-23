@@ -4,8 +4,9 @@ Mohit writes the text. This file says what each section must establish, which nu
 and figures carry it, and where the evidence stands. Numbers are macros from
 `paper/numbers.tex` (made by `paper_numbers.py`); never type a number by hand.
 
-Working title: "Zero-tuning, first-principles selection of sum-factorization kernels for
-high-order FEM". Venue plan: Euro-Par 2027 (14 pp, LNCS) only if Shakti
+Working title: "Selecting Sum-Factorization Kernels Without Timing Them" (draft v2; was "Zero-tuning,
+first-principles selection of sum-factorization kernels for
+high-order FEM"). Venue plan: Euro-Par 2027 (14 pp, LNCS) only if Shakti
 data is in by mid-February; otherwise HiPC 2027 (10 pp). Euro-Par forbids AI-written text:
 prose by Mohit, AI for grammar only.
 

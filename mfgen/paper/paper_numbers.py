@@ -484,6 +484,9 @@ def build(res, machine):
             if r["lodo_min"]:
                 B.put(base + "Lodo", rng(pct_loss(float(r["lodo_min"])), pct_loss(float(r["lodo_max"])), 1),
                       src + ", total regret with one degree left out: min--max over the 8 choices")
+        nr = sorted({int(r["n_runs"]) for r in pr if r["compiler"] in ("g++", "clang++")})
+        B.put("devRunsPerComp", str(nr[0]) if len(nr) == 1 else f"{nr[0]}--{nr[-1]}",
+              "percomp_regret_dev.csv: runs per compiler (n_runs) on the development machine")
     else:
         B.miss("pcVtwoOwnClangTwoTotal", "no percomp_regret_dev.csv; run mfgen/analysis/score_percomp.py")
     pdd = rows(os.path.join(res, "percomp_paired_dev.csv"))
@@ -515,6 +518,38 @@ def build(res, machine):
         if r["compiler"] in CMP:
             B.put("pcBestT" + CMP[r["compiler"]] + WN[r["W"]], r["best_t_all"],
                   f"percomp_threshold_dev.csv: best single even-odd threshold (oracle, fitted on the scored data), {r['compiler']} runs, W={r['W']}")
+    # per-compiler ablation (boot_select.py --compiler, tags dev_clang / dev_gcc): each compiler's runs alone,
+    # that compiler's own model v2. With 3 runs the bootstrap bounds are the run range, so only points are used.
+    DN2 = {"none": "None", "latency": "NoLat", "spill": "NoSpill", "tiebreak": "NoTie"}
+    for tag, cn, own in (("dev_clang", "Clang", "v2 clang"), ("dev_gcc", "Gcc", "v2 g++")):
+        for r in rows(os.path.join(res, f"boot_ablation_{tag}.csv")):
+            rn = {"v1": "Vone", own: "VtwoOwn"}.get(r["rule"])
+            if rn is None or r["drop"] not in DN2:
+                continue
+            B.put("ablPc" + rn + cn + DN2[r["drop"]] + WN[r["W"]], fmt(pct_loss(float(r["total"])), 1),
+                  f"boot_ablation_{tag}.csv: total selection regret (loss %), {r['rule']} on {cn} runs only, drop={r['drop']}, W={r['W']}")
+    # frozen Skylake-SP v1 prediction, R1 classes (compare_frozen.py: EO if r > 1.05, DIRECT if r < 0.95, else TIE)
+    if os.path.exists(fp):
+        sec1 = open(fp).read().split("2)")[0]
+        for W, nm in ((8, "Wide"), (4, "Two")):
+            line = next(l for l in sec1.splitlines() if l.strip().startswith(f"W={W} "))
+            v = [float(x) for x in line.split()[1:]]
+            cls = ["Eo" if x > 1.05 else ("Direct" if x < 0.95 else "Tie") for x in v]
+            for c in ("Eo", "Direct", "Tie"):
+                B.put(f"frozenClass{nm}{c}", str(cls.count(c)),
+                      f"frozen_pred_skylake_v1.txt section 1, W={W}: degrees of p=1..8 in R1 class {c} (EO > 1.05, DIRECT < 0.95)")
+    # size of mf-gen's candidate space on the target machine file (gen/mfgen.py candidates())
+    try:
+        sys.path.insert(0, os.path.join(HERE, "..", "gen"))
+        from model_v0 import load_machine as _lm
+        import mfgen as _mg
+        _sk = _lm("skylake_gold6148")
+        for W, nm in ((4, "Two"), (8, "Wide")):
+            cs = _mg.candidates(W, _sk)
+            B.put(f"nCand{nm}", str(len(cs)), f"gen/mfgen.py candidates(W={W}) on machines/skylake_gold6148.yaml: all tiles")
+            B.put(f"nCandEo{nm}", str(sum(c[0] == "eo" for c in cs)), f"idem: even-odd tiles")
+    except Exception as e:
+        B.miss("nCandTwo", f"mfgen.candidates not importable: {e}")
     # latency-term check (analysis/latency_overlap.py)
     lo_ = rows(os.path.join(res, "latency_overlap_mca.csv"))
     if lo_:
