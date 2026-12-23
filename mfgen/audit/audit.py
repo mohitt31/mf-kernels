@@ -40,10 +40,10 @@ SHUF_PFX = ("vperm", "vshuf", "vunpck", "vinsertf", "vinserti", "vextractf", "ve
 VEC_REG  = re.compile(r"\b[xyz]mm\d+\b")
 
 
-def compile_asm(cxx, march, out_s):
+def compile_asm(cxx, march, out_s, tu=None):
     cmd = [cxx, "-O3", f"-march={march}", "-std=c++17", "-S", "-masm=intel",
            "-fno-asynchronous-unwind-tables", "-fno-exceptions", "-DNDEBUG",
-           "-o", out_s, TU] + [f"-I{p}" for p in INCLUDES]
+           "-o", out_s, tu or TU] + [f"-I{p}" for p in INCLUDES]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
         raise RuntimeError(f"{cxx} {march} failed:\n{r.stderr[:2000]}")
@@ -210,15 +210,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "mfgen", "results", "audit.csv"))
     ap.add_argument("--keep-asm", default=os.path.join(ROOT, "mfgen", "results", "asm"))
+    # optional (defaults keep the original behaviour): another translation unit, a subset of
+    # targets, and no aarch64 pass -- used by the emitted-kernel audit (gen_tu.cpp)
+    ap.add_argument("--tu", default=None)
+    ap.add_argument("--targets", default=None, help="comma-separated labels from TARGETS")
+    ap.add_argument("--no-neon", action="store_true")
     args = ap.parse_args()
+    targets = [t for t in TARGETS if not args.targets or t[0] in args.targets.split(",")]
+    tag = "" if not args.tu else os.path.splitext(os.path.basename(args.tu))[0] + "_"
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     os.makedirs(args.keep_asm, exist_ok=True)
     rows = []
     for cxx in COMPILERS:
         ver = subprocess.run([cxx, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
-        for label, march, mcpu in TARGETS:
-            s_path = os.path.join(args.keep_asm, f"{os.path.basename(cxx)}_{label}.s")
-            compile_asm(cxx, march, s_path)
+        for label, march, mcpu in targets:
+            s_path = os.path.join(args.keep_asm, f"{tag}{os.path.basename(cxx)}_{label}.s")
+            compile_asm(cxx, march, s_path, args.tu)
             lines = open(s_path).read().splitlines()
             for fname, body in sorted(split_functions(lines).items()):
                 loops = find_loops(body)
@@ -252,7 +259,8 @@ def main():
                 row["fma_per_cycle_mca"] = (round(c["N_FMA"] / cyc, 3) if cyc else None)
                 row["latency_bound"] = (cyc is not None and rt is not None and cyc > 1.2 * rt)
                 rows.append(row)
-    audit_aarch64(rows, args.keep_asm)
+    if not args.no_neon:
+        audit_aarch64(rows, args.keep_asm)
     keys = ["compiler", "compiler_version", "target", "kernel", "N_INST", "N_FMA", "N_LD", "N_ST",
             "N_ST_IDX", "N_SH", "N_BLEND", "N_ADD", "N_SCALAR", "N_OTHER", "A_chains",
             "spill_st", "spill_ld", "n_fma_loops", "mca_rthroughput", "mca_cycles_per_iter",
