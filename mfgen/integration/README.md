@@ -54,6 +54,8 @@ libCEED's `v[a][j][c] (+)= sum_b T[j][b] u[a][b][c]` is mf-gen's strided middle-
   8 elements, against `/cpu/self/ref/serial`: worst relative difference 8.6e-16. All contractions went to
   specialised mf-gen kernels (stats: 186 value-table, 108 direct, 0 generic, 0 scalar).
   Also with `CEED_CONTRACT_USE_EVEN_ODD=1` (libCEED's own even-odd folding, half-size matrices): worst 6.9e-16.
+* Through MFEM (`mfgen/baselines/bp_baseline.cpp`, device `ceed-cpu:/cpu/self/mfgen/blocked`), BP1 and BP3,
+  p = 1..8: x^T A x equals MFEM PA and libCEED opt/avx/xsmm to 1.8e-14 relative.
 * `examples/ceed/ex1-volume` (mass operator) and `ex2-surface` (Laplacian-based) at p = 1, 2, 4, 6, 8:
   same volume / area as `/cpu/self/ref/serial` to about 1e-13.
 

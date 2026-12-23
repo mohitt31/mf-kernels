@@ -126,8 +126,9 @@ int main(int argc, char** argv) {
       const double fl = (bp1 ? bp1_flops_per_cell(nq, nd) : bp3_flops_per_cell(nq, nd)) * fes.GetNE();
       std::vector<double> s = ts;
       std::sort(s.begin(), s.end());
-      printf("%s p=%-2d %-36s NE=%-8d uDOF=%-9ld med=%.3es GDOF/s=%.3f invariant=%.1e%s\n", bp1 ? "BP1" : "BP3", p, variant.c_str(),
-             fes.GetNE(), udof, s[s.size() / 2], udof / s[s.size() / 2] * 1e-9, inv, inv > 1e-10 ? " CHECK" : "");
+      // x^T A x with the same deterministic x on every device: compare across devices
+      printf("%s p=%-2d %-36s NE=%-8d uDOF=%-9ld med=%.3es GDOF/s=%.3f invariant=%.1e xAx=%.15e%s\n", bp1 ? "BP1" : "BP3", p,
+             variant.c_str(), fes.GetNE(), udof, s[s.size() / 2], udof / s[s.size() / 2] * 1e-9, inv, x * y, inv > 1e-10 ? " CHECK" : "");
       if (f)
         for (int r = 0; r < reps; ++r)
           fprintf(f, "%ld,%s,%s,%s,%s,%s,%s,%s,\"%s\",%s,%s,%s,%s,%d,%d,%s,affine,%d,%ld,%s,1,%s,%d,%.6e,%.6e,%.4f,%.3e\n", tstamp,

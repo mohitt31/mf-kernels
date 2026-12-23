@@ -16,7 +16,7 @@ JOBS="${JOBS:-8}"   # be polite on a login node
 
 LIBCEED_COMMIT="6be5a1737d4557ce05a0e8338d5d5895bf42a8a6"   # CEED/libCEED main, 2026-12-22
 MFEM_COMMIT="a0b02000930f3567c87d584d8fd1ea3a3b20f21a"      # mfem/mfem master, 2026-12-21
-LIBXSMM_COMMIT="${LIBXSMM_COMMIT:-main}"                    # pin after the first build (printed below)
+LIBXSMM_COMMIT="${LIBXSMM_COMMIT:-4b2b2de0a88bdafeeafeda55ad08e7fb76ff9064}"  # libxsmm main, 2026-12-22
 
 module purge 2>/dev/null || true
 if [ "$MFG_CC" = "icx" ]; then module load $SHAKTI_MODULES_ICX; CC=icx; CXX=icpx; else module load $SHAKTI_MODULES_GCC; CC=gcc; CXX=g++; fi
@@ -58,7 +58,7 @@ fi
 
 # ---- bp_baseline driver
 $CXX -std=c++17 $OPT "$REPO/mfgen/baselines/bp_baseline.cpp" -o "$EXT/bp_baseline" \
-  -I"$EXT/mfem" -L"$EXT/mfem" -lmfem -L"$EXT/libCEED/lib" -lceed -Wl,-rpath,"$EXT/libCEED/lib" \
+  -I"$EXT/mfem" -I"$EXT/libCEED/include" -L"$EXT/mfem" -lmfem -L"$EXT/libCEED/lib" -lceed -Wl,-rpath,"$EXT/libCEED/lib" \
   -L"$EXT/libxsmm/lib" -Wl,-rpath,"$EXT/libxsmm/lib"
 echo "built $EXT/bp_baseline"
 "$EXT/bp_baseline" --device cpu --op bp1 --pmin 2 --pmax 2 --target 20000 --reps 2 | tail -1
