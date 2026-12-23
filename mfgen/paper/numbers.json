@@ -40,6 +40,146 @@
    "static": false,
    "value": "2.6--18.4"
   },
+  "ablPcVoneClangNoLatTwo": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v1 on Clang runs only, drop=latency, W=4",
+   "static": false,
+   "value": "1.8"
+  },
+  "ablPcVoneClangNoLatWide": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v1 on Clang runs only, drop=latency, W=8",
+   "static": false,
+   "value": "14.1"
+  },
+  "ablPcVoneClangNoSpillTwo": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v1 on Clang runs only, drop=spill, W=4",
+   "static": false,
+   "value": "41.0"
+  },
+  "ablPcVoneClangNoSpillWide": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v1 on Clang runs only, drop=spill, W=8",
+   "static": false,
+   "value": "10.7"
+  },
+  "ablPcVoneClangNoneTwo": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v1 on Clang runs only, drop=none, W=4",
+   "static": false,
+   "value": "16.7"
+  },
+  "ablPcVoneClangNoneWide": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v1 on Clang runs only, drop=none, W=8",
+   "static": false,
+   "value": "6.4"
+  },
+  "ablPcVoneGccNoLatTwo": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v1 on Gcc runs only, drop=latency, W=4",
+   "static": false,
+   "value": "56.7"
+  },
+  "ablPcVoneGccNoLatWide": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v1 on Gcc runs only, drop=latency, W=8",
+   "static": false,
+   "value": "9.8"
+  },
+  "ablPcVoneGccNoSpillTwo": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v1 on Gcc runs only, drop=spill, W=4",
+   "static": false,
+   "value": "17.2"
+  },
+  "ablPcVoneGccNoSpillWide": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v1 on Gcc runs only, drop=spill, W=8",
+   "static": false,
+   "value": "11.1"
+  },
+  "ablPcVoneGccNoneTwo": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v1 on Gcc runs only, drop=none, W=4",
+   "static": false,
+   "value": "36.9"
+  },
+  "ablPcVoneGccNoneWide": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v1 on Gcc runs only, drop=none, W=8",
+   "static": false,
+   "value": "4.9"
+  },
+  "ablPcVtwoOwnClangNoLatTwo": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v2 clang on Clang runs only, drop=latency, W=4",
+   "static": false,
+   "value": "22.8"
+  },
+  "ablPcVtwoOwnClangNoLatWide": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v2 clang on Clang runs only, drop=latency, W=8",
+   "static": false,
+   "value": "8.1"
+  },
+  "ablPcVtwoOwnClangNoSpillTwo": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v2 clang on Clang runs only, drop=spill, W=4",
+   "static": false,
+   "value": "22.8"
+  },
+  "ablPcVtwoOwnClangNoSpillWide": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v2 clang on Clang runs only, drop=spill, W=8",
+   "static": false,
+   "value": "8.1"
+  },
+  "ablPcVtwoOwnClangNoTieTwo": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v2 clang on Clang runs only, drop=tiebreak, W=4",
+   "static": false,
+   "value": "20.5"
+  },
+  "ablPcVtwoOwnClangNoTieWide": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v2 clang on Clang runs only, drop=tiebreak, W=8",
+   "static": false,
+   "value": "8.1"
+  },
+  "ablPcVtwoOwnClangNoneTwo": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v2 clang on Clang runs only, drop=none, W=4",
+   "static": false,
+   "value": "22.8"
+  },
+  "ablPcVtwoOwnClangNoneWide": {
+   "source": "boot_ablation_dev_clang.csv: total selection regret (loss %), v2 clang on Clang runs only, drop=none, W=8",
+   "static": false,
+   "value": "8.1"
+  },
+  "ablPcVtwoOwnGccNoLatTwo": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v2 g++ on Gcc runs only, drop=latency, W=4",
+   "static": false,
+   "value": "27.6"
+  },
+  "ablPcVtwoOwnGccNoLatWide": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v2 g++ on Gcc runs only, drop=latency, W=8",
+   "static": false,
+   "value": "3.7"
+  },
+  "ablPcVtwoOwnGccNoSpillTwo": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v2 g++ on Gcc runs only, drop=spill, W=4",
+   "static": false,
+   "value": "26.2"
+  },
+  "ablPcVtwoOwnGccNoSpillWide": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v2 g++ on Gcc runs only, drop=spill, W=8",
+   "static": false,
+   "value": "11.9"
+  },
+  "ablPcVtwoOwnGccNoTieTwo": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v2 g++ on Gcc runs only, drop=tiebreak, W=4",
+   "static": false,
+   "value": "24.4"
+  },
+  "ablPcVtwoOwnGccNoTieWide": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v2 g++ on Gcc runs only, drop=tiebreak, W=8",
+   "static": false,
+   "value": "17.3"
+  },
+  "ablPcVtwoOwnGccNoneTwo": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v2 g++ on Gcc runs only, drop=none, W=4",
+   "static": false,
+   "value": "26.2"
+  },
+  "ablPcVtwoOwnGccNoneWide": {
+   "source": "boot_ablation_dev_gcc.csv: total selection regret (loss %), v2 g++ on Gcc runs only, drop=none, W=8",
+   "static": false,
+   "value": "11.9"
+  },
   "ablVoneNoLatTwo": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v1, drop=latency, W=4",
    "static": false,
@@ -495,6 +635,11 @@
    "static": false,
    "value": "%\n\\begin{tabular}{rcccc}\\toprule\n & \\multicolumn{2}{c}{AVX2 ($W=4$)} & \\multicolumn{2}{c}{AVX-512 ($W=8$)}\\\\\n$p$ & even-odd/direct [95\\% CI] & $P$(eo faster) & even-odd/direct [95\\% CI] & $P$(eo faster)\\\\\\midrule\n1 & \\prelim{0.77 [0.52, 0.97]} & \\prelim{0.01} & \\prelim{0.84 [0.52, 1.05]} & \\prelim{0.23}\\\\\n2 & \\prelim{0.82 [0.67, 0.86]} & \\prelim{0.00} & \\prelim{0.90 [0.60, 1.13]} & \\prelim{0.23}\\\\\n3 & \\prelim{1.02 [0.75, 1.35]} & \\prelim{0.56} & \\prelim{1.09 [0.90, 1.62]} & \\prelim{0.66}\\\\\n4 & \\prelim{1.08 [0.88, 1.25]} & \\prelim{0.77} & \\prelim{1.07 [0.93, 1.38]} & \\prelim{0.88}\\\\\n5 & \\prelim{1.14 [1.03, 1.24]} & \\prelim{0.99} & \\prelim{1.09 [0.91, 1.69]} & \\prelim{0.78}\\\\\n6 & \\prelim{1.15 [0.93, 1.74]} & \\prelim{0.91} & \\prelim{1.06 [0.84, 1.25]} & \\prelim{0.60}\\\\\n7 & \\prelim{1.34 [1.06, 1.68]} & \\prelim{0.99} & \\prelim{1.44 [1.31, 2.50]} & \\prelim{1.00}\\\\\n8 & \\prelim{1.32 [1.06, 1.49]} & \\prelim{1.00} & \\prelim{1.18 [1.07, 1.30]} & \\prelim{1.00}\\\\\n\\bottomrule\\end{tabular}%\n"
   },
+  "devRunsPerComp": {
+   "source": "percomp_regret_dev.csv: runs per compiler (n_runs) on the development machine",
+   "static": false,
+   "value": "3"
+  },
   "effGhzAvxFiveTwelve": {
    "source": "no avx512 rows in trackj/clock/clock_*.csv (Shakti tj_clock)",
    "value": null
@@ -612,6 +757,36 @@
    "source": "fair_*_r*.csv: number of runs per (W,p)",
    "static": false,
    "value": "6"
+  },
+  "frozenClassTwoDirect": {
+   "source": "frozen_pred_skylake_v1.txt section 1, W=4: degrees of p=1..8 in R1 class Direct (EO > 1.05, DIRECT < 0.95)",
+   "static": false,
+   "value": "5"
+  },
+  "frozenClassTwoEo": {
+   "source": "frozen_pred_skylake_v1.txt section 1, W=4: degrees of p=1..8 in R1 class Eo (EO > 1.05, DIRECT < 0.95)",
+   "static": false,
+   "value": "0"
+  },
+  "frozenClassTwoTie": {
+   "source": "frozen_pred_skylake_v1.txt section 1, W=4: degrees of p=1..8 in R1 class Tie (EO > 1.05, DIRECT < 0.95)",
+   "static": false,
+   "value": "3"
+  },
+  "frozenClassWideDirect": {
+   "source": "frozen_pred_skylake_v1.txt section 1, W=8: degrees of p=1..8 in R1 class Direct (EO > 1.05, DIRECT < 0.95)",
+   "static": false,
+   "value": "0"
+  },
+  "frozenClassWideEo": {
+   "source": "frozen_pred_skylake_v1.txt section 1, W=8: degrees of p=1..8 in R1 class Eo (EO > 1.05, DIRECT < 0.95)",
+   "static": false,
+   "value": "8"
+  },
+  "frozenClassWideTie": {
+   "source": "frozen_pred_skylake_v1.txt section 1, W=8: degrees of p=1..8 in R1 class Tie (EO > 1.05, DIRECT < 0.95)",
+   "static": false,
+   "value": "0"
   },
   "frozenEoTwoRange": {
    "source": "frozen_pred_skylake_v1.txt section 1: min--max over p of predicted even-odd/direct, W=4",
@@ -746,6 +921,26 @@
    "source": "model_vs_mca.csv: median |err_pct| of model v0 vs llvm-mca over all audited loops",
    "static": false,
    "value": "1.4"
+  },
+  "nCandEoTwo": {
+   "source": "idem: even-odd tiles",
+   "static": false,
+   "value": "10"
+  },
+  "nCandEoWide": {
+   "source": "idem: even-odd tiles",
+   "static": false,
+   "value": "15"
+  },
+  "nCandTwo": {
+   "source": "gen/mfgen.py candidates(W=4) on machines/skylake_gold6148.yaml: all tiles",
+   "static": false,
+   "value": "25"
+  },
+  "nCandWide": {
+   "source": "gen/mfgen.py candidates(W=8) on machines/skylake_gold6148.yaml: all tiles",
+   "static": false,
+   "value": "37"
   },
   "oldEoBlockedRange": {
    "source": "fair_eo_vs_direct_summary.csv: min--max over p of the median 'old eo/blocked' speed ratio",
@@ -6889,12 +7084,12 @@
   "tuneModelVtwoClangClangTwo": {
    "source": "boot_autotune_dev_clang.csv: held-out loss % within Clang runs (tuned on one run, scored on the others), model v2 clang (no timing), W=4, 0 kernel timings",
    "static": false,
-   "value": "7.7"
+   "value": "16.7"
   },
   "tuneModelVtwoClangClangWide": {
    "source": "boot_autotune_dev_clang.csv: held-out loss % within Clang runs (tuned on one run, scored on the others), model v2 clang (no timing), W=8, 0 kernel timings",
    "static": false,
-   "value": "9.3"
+   "value": "5.6"
   },
   "tuneModelVtwoClangTwo": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v2 clang (no timing), W=4, 0 kernel timings",
@@ -6909,12 +7104,12 @@
   "tuneModelVtwoGccGccTwo": {
    "source": "boot_autotune_dev_gcc.csv: held-out loss % within Gcc runs (tuned on one run, scored on the others), model v2 g++ (no timing), W=4, 0 kernel timings",
    "static": false,
-   "value": "3.1"
+   "value": "25.1"
   },
   "tuneModelVtwoGccGccWide": {
    "source": "boot_autotune_dev_gcc.csv: held-out loss % within Gcc runs (tuned on one run, scored on the others), model v2 g++ (no timing), W=8, 0 kernel timings",
    "static": false,
-   "value": "0.4"
+   "value": "10.9"
   },
   "tuneModelVtwoGccTwo": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v2 g++ (no timing), W=4, 0 kernel timings",
@@ -6989,7 +7184,7 @@
   "tuneVtwoClangTopThreeClangTwo": {
    "source": "boot_autotune_dev_clang.csv: held-out loss % within Clang runs (tuned on one run, scored on the others), v2 clang top-3 timed, W=4, 24 kernel timings",
    "static": false,
-   "value": "9.3"
+   "value": "8.0"
   },
   "tuneVtwoClangTopThreeClangWide": {
    "source": "boot_autotune_dev_clang.csv: held-out loss % within Clang runs (tuned on one run, scored on the others), v2 clang top-3 timed, W=8, 24 kernel timings",
@@ -7009,12 +7204,12 @@
   "tuneVtwoClangTopTwoClangTwo": {
    "source": "boot_autotune_dev_clang.csv: held-out loss % within Clang runs (tuned on one run, scored on the others), v2 clang top-2 timed, W=4, 16 kernel timings",
    "static": false,
-   "value": "8.5"
+   "value": "13.0"
   },
   "tuneVtwoClangTopTwoClangWide": {
    "source": "boot_autotune_dev_clang.csv: held-out loss % within Clang runs (tuned on one run, scored on the others), v2 clang top-2 timed, W=8, 16 kernel timings",
    "static": false,
-   "value": "5.8"
+   "value": "4.3"
   },
   "tuneVtwoClangTopTwoTwo": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 clang top-2 timed, W=4, 16 kernel timings",
@@ -7029,7 +7224,7 @@
   "tuneVtwoGccTopThreeGccTwo": {
    "source": "boot_autotune_dev_gcc.csv: held-out loss % within Gcc runs (tuned on one run, scored on the others), v2 g++ top-3 timed, W=4, 24 kernel timings",
    "static": false,
-   "value": "11.2"
+   "value": "11.6"
   },
   "tuneVtwoGccTopThreeGccWide": {
    "source": "boot_autotune_dev_gcc.csv: held-out loss % within Gcc runs (tuned on one run, scored on the others), v2 g++ top-3 timed, W=8, 24 kernel timings",
@@ -7049,12 +7244,12 @@
   "tuneVtwoGccTopTwoGccTwo": {
    "source": "boot_autotune_dev_gcc.csv: held-out loss % within Gcc runs (tuned on one run, scored on the others), v2 g++ top-2 timed, W=4, 16 kernel timings",
    "static": false,
-   "value": "6.5"
+   "value": "13.5"
   },
   "tuneVtwoGccTopTwoGccWide": {
    "source": "boot_autotune_dev_gcc.csv: held-out loss % within Gcc runs (tuned on one run, scored on the others), v2 g++ top-2 timed, W=8, 16 kernel timings",
    "static": false,
-   "value": "3.5"
+   "value": "5.8"
   },
   "tuneVtwoGccTopTwoTwo": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 g++ top-2 timed, W=4, 16 kernel timings",

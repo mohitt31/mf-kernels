@@ -1,17 +1,17 @@
 W,tuner,kernel_timings_for_8_degrees,regret_geomean_over_tuning_runs,min_over_runs,max_over_runs
 4,model v1 (no timing),0,1.3683,1.2643,1.5200
-4,model v2 g++ (no timing),0,1.0312,1.0067,1.0457
+4,model v2 g++ (no timing),0,1.2514,1.1485,1.3704
 4,FLOP + register-fit (no timing),0,1.4576,1.2607,1.7513
 4,v1 top-2 timed,16,1.1896,1.0916,1.3396
 4,v1 top-3 timed,24,1.1225,1.0452,1.2476
-4,v2 g++ top-2 timed,16,1.0654,1.0179,1.1472
-4,v2 g++ top-3 timed,24,1.1118,1.0356,1.2434
+4,v2 g++ top-2 timed,16,1.1347,1.0381,1.2978
+4,v2 g++ top-3 timed,24,1.1163,1.0552,1.2434
 4,time all (autotuner),32,1.1373,1.0524,1.3098
 8,model v1 (no timing),0,1.0441,1.0297,1.0538
-8,model v2 g++ (no timing),0,1.0040,1.0000,1.0121
+8,model v2 g++ (no timing),0,1.1093,1.0885,1.1515
 8,FLOP + register-fit (no timing),0,1.0906,1.0717,1.1288
 8,v1 top-2 timed,16,1.0302,1.0213,1.0373
 8,v1 top-3 timed,24,1.0523,1.0121,1.0958
-8,v2 g++ top-2 timed,16,1.0351,1.0000,1.0958
+8,v2 g++ top-2 timed,16,1.0584,1.0235,1.1263
 8,v2 g++ top-3 timed,24,1.0523,1.0121,1.0958
 8,time all (autotuner),24,1.0523,1.0121,1.0958

@@ -113,38 +113,74 @@ def ref_line(ax, y=1.0):
     ax.axhline(y, color=GREY, lw=0.8, ls=(0, (4, 3)), zorder=0)
 
 
+def load_fair_by_compiler(res):
+    """{compiler: {(W, p): [best-EO / best-direct per run]}}, compiler taken from fair_<compiler>_r<k>.csv."""
+    out = defaultdict(lambda: defaultdict(list))
+    for path in glob.glob(os.path.join(res, "fair_*_r*.csv")):
+        comp = os.path.basename(path)[len("fair_"):].rsplit("_r", 1)[0]
+        for k, v in load_fair_one(path).items():
+            out[comp][k] += v
+    return out
+
+
+def load_fair_one(path):
+    out = defaultdict(list)
+    g = defaultdict(dict)
+    for r in csv.DictReader(open(path)):
+        g[int(r["p"])][r["kernel"]] = float(r["gflops"])
+    for p, k in g.items():
+        for W, d, e in ((4, ["fx4_q2k4", "fx4_q4k2"], ["eofx4_q1k4", "eofx4_q2k2"]),
+                        (8, ["fx8_q4k4"], ["eofx8_q2k4", "eofx8_q4k2"])):
+            if all(x in k for x in d + e):
+                out[(W, p)].append(max(k[x] for x in e) / max(k[x] for x in d))
+    return out
+
+
+COMP_LABEL = {"g++": "GCC", "clang++": "Clang", "icpx": "Intel icx"}
+
+
 def fig_crossover(res, machine, size, tag):
-    fair = load_fair(res)
+    """One panel per compiler (each compiler's runs are a separate data set); per run the paired
+    even-odd/direct ratio of the best tile of each algorithm; line = median over runs, band = min-max
+    over runs (the only interval type: with fewer than 10 runs a bootstrap interval is the run range)."""
+    byc = load_fair_by_compiler(res)
+    comps = [c for c in ("g++", "clang++", "icpx") if c in byc] + sorted(c for c in byc if c not in COMP_LABEL)
+    if not comps:
+        print("fig_crossover skipped: no fair_*_r*.csv"); return None
     try:
         from model_v0 import load_machine
         from model_v1 import eo_vs_direct
         mach = load_machine(machine)
     except Exception as e:  # model unavailable: measured only
         print("model not drawn:", e); mach = None
-    fig, ax = plt.subplots(figsize=size, layout="constrained")
+    fig, axes = plt.subplots(1, len(comps), figsize=(size[0] * 0.62 * len(comps), size[1]),
+                             layout="constrained", sharey=True, squeeze=False)
     n_runs = 0
-    for W, c, lab, mk in ((4, C_AVX2, "AVX2", "o"), (8, C_AVX512, "AVX-512", "s")):
-        ps = [p for p in range(1, 9) if fair.get((W, p))]
-        if not ps:
-            continue
-        m = [med_rng(fair[(W, p)]) for p in ps]
-        n_runs = max(n_runs, max(len(fair[(W, p)]) for p in ps))
-        ax.fill_between(ps, [x[1] for x in m], [x[2] for x in m], color=c, alpha=0.18, lw=0)
-        ax.plot(ps, [x[0] for x in m], marker=mk, color=c, label=(lab if POSTER else f"{lab} measured"))
-        if mach:
-            ax.plot(ps, [eo_vs_direct(W, p, mach) for p in ps], ls=(0, (2, 2)), marker=mk,
-                    mfc="white", color=c, label=f"{lab} model")
-    ref_line(ax)
-    ax.set_xlabel("Polynomial degree p")
-    ax.set_ylabel("Even-odd / direct speed")
-    ax.set_xticks(range(1, 9))
-    ax.text(0.99, 0.02, "above 1: even-odd faster", transform=ax.transAxes, ha="right", va="bottom",
-            color=GREY, fontsize=plt.rcParams["legend.fontsize"])
-    ax.margins(x=0.04)
-    fig.legend(loc="outside lower center", ncols=2, columnspacing=0.8, handlelength=1.6, handletextpad=0.4)
-    caption = (f"One 1D pass with contiguous contracted index (x pass, n_out = n_q n_d, n_in = 1), best tile per algorithm, both compile-time specialised. "
-               f"Line: median, band: min-max over {n_runs} runs ({tag}). Open markers: model v1 "
-               f"({machine}), parameters from the machine file only.")
+    for ax, comp in zip(axes[0], comps):
+        fair = byc[comp]
+        for W, c, lab, mk in ((4, C_AVX2, "AVX2", "o"), (8, C_AVX512, "AVX-512", "s")):
+            ps = [p for p in range(1, 9) if fair.get((W, p))]
+            if not ps:
+                continue
+            m = [med_rng(fair[(W, p)]) for p in ps]
+            n_runs = max(n_runs, max(len(fair[(W, p)]) for p in ps))
+            ax.fill_between(ps, [x[1] for x in m], [x[2] for x in m], color=c, alpha=0.18, lw=0)
+            ax.plot(ps, [x[0] for x in m], marker=mk, color=c,
+                    label=(f"{lab} measured" if ax is axes[0][0] else None))
+            if mach:
+                ax.plot(ps, [eo_vs_direct(W, p, mach) for p in ps], ls=(0, (2, 2)), marker=mk,
+                        mfc="white", color=c, label=(f"{lab} model v1" if ax is axes[0][0] else None))
+        ref_line(ax)
+        ax.set_title(COMP_LABEL.get(comp, comp))
+        ax.set_xlabel("Polynomial degree p")
+        ax.set_xticks(range(1, 9))
+        ax.margins(x=0.04)
+    axes[0][0].set_ylabel("Even-odd / direct speed")
+    fig.legend(loc="outside lower center", ncols=4 if not POSTER else 2, columnspacing=0.8,
+               handlelength=1.6, handletextpad=0.4)
+    caption = (f"One 1D pass with contiguous contracted index (x pass, n_out = n_q n_d, n_in = 1, in cache), best tile "
+               f"per algorithm, one panel per compiler. Line: median, band: min-max over the compiler's {n_runs} runs "
+               f"({tag}); above 1 even-odd is faster. Open markers: model v1 ({machine}), machine file only.")
     return fig, caption
 
 
