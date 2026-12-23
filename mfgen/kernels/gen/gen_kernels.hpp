@@ -7663,14 +7663,14 @@ MFG_INLINE void gen_e4_3x2_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua0_1 = V::load(up1 + 0 * is), uc0_1 = V::load(up1 + 1 * is);
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
       if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
@@ -7711,14 +7711,14 @@ MFG_INLINE void gen_e4_3x2_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua0_1 = V::load(up1 + 0 * is), uc0_1 = V::load(up1 + 1 * is);
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
       if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
@@ -7760,39 +7760,37 @@ MFG_INLINE void gen_e4_4x3_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua0_1 = V::load(up1 + 0 * is), uc0_1 = V::load(up1 + 2 * is);
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     const T E1_1 = V::load(up1 + 1 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
     }
   }
 }
@@ -7827,39 +7825,37 @@ MFG_INLINE void gen_e4_4x3_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua0_1 = V::load(up1 + 0 * is), uc0_1 = V::load(up1 + 2 * is);
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     const T E1_1 = V::load(up1 + 1 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
     }
   }
 }
@@ -7896,47 +7892,45 @@ MFG_INLINE void gen_e4_5x4_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     const T ua1_1 = V::load(up1 + 1 * is), uc1_1 = V::load(up1 + 2 * is);
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 8), E0_0, m); m = V::fma(V::bcast(S + 9), E1_0, m); V::store(vp0 + (size_t)2 * is, m); }
@@ -7977,47 +7971,45 @@ MFG_INLINE void gen_e4_5x4_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     const T ua1_1 = V::load(up1 + 1 * is), uc1_1 = V::load(up1 + 2 * is);
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 8), O0_0, m); m = V::fma(V::bcast(S + 9), O1_0, m); V::store(vp0 + (size_t)2 * is, m); }
@@ -8060,65 +8052,63 @@ MFG_INLINE void gen_e4_6x5_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua1_1 = V::load(up1 + 1 * is), uc1_1 = V::load(up1 + 3 * is);
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     const T E2_1 = V::load(up1 + 2 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -8172,65 +8162,63 @@ MFG_INLINE void gen_e4_6x5_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua1_1 = V::load(up1 + 1 * is), uc1_1 = V::load(up1 + 3 * is);
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     const T E2_1 = V::load(up1 + 2 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -8286,73 +8274,71 @@ MFG_INLINE void gen_e4_7x6_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 3 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -8416,73 +8402,71 @@ MFG_INLINE void gen_e4_7x6_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 3 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -8548,71 +8532,133 @@ MFG_INLINE void gen_e4_8x7_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 4 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T E3_1 = V::load(up1 + 3 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, E1_0, X1_0);
+        X1_1 = V::fma(cx, E1_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, O1_0, Y1_0);
+        Y1_1 = V::fma(cy, O1_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, E2_0, X1_0);
+        X1_1 = V::fma(cx, E2_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, O2_0, Y1_0);
+        Y1_1 = V::fma(cy, O2_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, E3_0, X1_0);
+        X1_1 = V::fma(cx, E3_1, X1_1);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
     }
   }
 }
@@ -8655,71 +8701,133 @@ MFG_INLINE void gen_e4_8x7_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 4 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T E3_1 = V::load(up1 + 3 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, O1_0, X1_0);
+        X1_1 = V::fma(cx, O1_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, E1_0, Y1_0);
+        Y1_1 = V::fma(cy, E1_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, O2_0, X1_0);
+        X1_1 = V::fma(cx, O2_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, E2_0, Y1_0);
+        Y1_1 = V::fma(cy, E2_1, Y1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, E3_0, Y1_0);
+        Y1_1 = V::fma(cy, E3_1, Y1_1);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
     }
   }
 }
@@ -8764,79 +8872,149 @@ MFG_INLINE void gen_e4_9x8_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 4 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, E1_0, X1_0);
+        X1_1 = V::fma(cx, E1_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, O1_0, Y1_0);
+        Y1_1 = V::fma(cy, O1_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, E2_0, X1_0);
+        X1_1 = V::fma(cx, E2_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, O2_0, Y1_0);
+        Y1_1 = V::fma(cy, O2_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, E3_0, X1_0);
+        X1_1 = V::fma(cx, E3_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, O3_0, Y1_0);
+        Y1_1 = V::fma(cy, O3_1, Y1_1);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 32), E0_0, m); m = V::fma(V::bcast(S + 33), E1_0, m); m = V::fma(V::bcast(S + 34), E2_0, m); m = V::fma(V::bcast(S + 35), E3_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -8885,79 +9063,149 @@ MFG_INLINE void gen_e4_9x8_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 4 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, O1_0, X1_0);
+        X1_1 = V::fma(cx, O1_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, E1_0, Y1_0);
+        Y1_1 = V::fma(cy, E1_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, O2_0, X1_0);
+        X1_1 = V::fma(cx, O2_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, E2_0, Y1_0);
+        Y1_1 = V::fma(cy, E2_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, O3_0, X1_0);
+        X1_1 = V::fma(cx, O3_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, E3_0, Y1_0);
+        Y1_1 = V::fma(cy, E3_1, Y1_1);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 32), O0_0, m); m = V::fma(V::bcast(S + 33), O1_0, m); m = V::fma(V::bcast(S + 34), O2_0, m); m = V::fma(V::bcast(S + 35), O3_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -9008,97 +9256,175 @@ MFG_INLINE void gen_e4_10x9_q2k2_v(const double* MFG_RESTRICT S, const double* M
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 5 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     const T E4_1 = V::load(up1 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, E4_0, X0_0);
         X0_1 = V::fma(cx, E4_1, X0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][4]);
+      { const T cx = V::bcast(&CX[0 + 1][4]);
         X1_0 = V::fma(cx, E4_0, X1_0);
         X1_1 = V::fma(cx, E4_1, X1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, E1_0, X1_0);
+        X1_1 = V::fma(cx, E1_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, O1_0, Y1_0);
+        Y1_1 = V::fma(cy, O1_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, E2_0, X1_0);
+        X1_1 = V::fma(cx, E2_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, O2_0, Y1_0);
+        Y1_1 = V::fma(cy, O2_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, E3_0, X1_0);
+        X1_1 = V::fma(cx, E3_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, O3_0, Y1_0);
+        Y1_1 = V::fma(cy, O3_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][4]);
+        X0_0 = V::fma(cx, E4_0, X0_0);
+        X0_1 = V::fma(cx, E4_1, X0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][4]);
+        X1_0 = V::fma(cx, E4_0, X1_0);
+        X1_1 = V::fma(cx, E4_1, X1_1);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[4 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[4 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[4 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -9176,97 +9502,175 @@ MFG_INLINE void gen_e4_10x9_q2k2_d(const double* MFG_RESTRICT S, const double* M
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 5 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     const T E4_1 = V::load(up1 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, E4_0, Y0_0);
         Y0_1 = V::fma(cy, E4_1, Y0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][4]);
+      { const T cy = V::bcast(&CY[0 + 1][4]);
         Y1_0 = V::fma(cy, E4_0, Y1_0);
         Y1_1 = V::fma(cy, E4_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, O1_0, X1_0);
+        X1_1 = V::fma(cx, O1_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, E1_0, Y1_0);
+        Y1_1 = V::fma(cy, E1_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, O2_0, X1_0);
+        X1_1 = V::fma(cx, O2_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, E2_0, Y1_0);
+        Y1_1 = V::fma(cy, E2_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, O3_0, X1_0);
+        X1_1 = V::fma(cx, O3_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, E3_0, Y1_0);
+        Y1_1 = V::fma(cy, E3_1, Y1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][4]);
+        Y0_0 = V::fma(cy, E4_0, Y0_0);
+        Y0_1 = V::fma(cy, E4_1, Y0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][4]);
+        Y1_0 = V::fma(cy, E4_0, Y1_0);
+        Y1_1 = V::fma(cy, E4_1, Y1_1);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[4 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[4 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[4 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -9333,14 +9737,14 @@ MFG_INLINE void gen_e4_2x3_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     const T E1_1 = V::load(up1 + 1 * is);
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -9383,14 +9787,14 @@ MFG_INLINE void gen_e4_2x3_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     const T E1_1 = V::load(up1 + 1 * is);
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
@@ -9435,14 +9839,14 @@ MFG_INLINE void gen_e4_3x4_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua1_1 = V::load(up1 + 1 * is), uc1_1 = V::load(up1 + 2 * is);
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -9495,14 +9899,14 @@ MFG_INLINE void gen_e4_3x4_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua1_1 = V::load(up1 + 1 * is), uc1_1 = V::load(up1 + 2 * is);
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -9556,55 +9960,53 @@ MFG_INLINE void gen_e4_4x5_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua1_1 = V::load(up1 + 1 * is), uc1_1 = V::load(up1 + 3 * is);
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     const T E2_1 = V::load(up1 + 2 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
     }
   }
 }
@@ -9643,55 +10045,53 @@ MFG_INLINE void gen_e4_4x5_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua1_1 = V::load(up1 + 1 * is), uc1_1 = V::load(up1 + 3 * is);
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     const T E2_1 = V::load(up1 + 2 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
     }
   }
 }
@@ -9732,63 +10132,61 @@ MFG_INLINE void gen_e4_5x6_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 3 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 12), E0_0, m); m = V::fma(V::bcast(S + 13), E1_0, m); m = V::fma(V::bcast(S + 14), E2_0, m); V::store(vp0 + (size_t)2 * is, m); }
@@ -9833,63 +10231,61 @@ MFG_INLINE void gen_e4_5x6_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 3 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 12), O0_0, m); m = V::fma(V::bcast(S + 13), O1_0, m); m = V::fma(V::bcast(S + 14), O2_0, m); V::store(vp0 + (size_t)2 * is, m); }
@@ -9936,81 +10332,79 @@ MFG_INLINE void gen_e4_6x7_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 4 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T E3_1 = V::load(up1 + 3 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -10076,81 +10470,79 @@ MFG_INLINE void gen_e4_6x7_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 4 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T E3_1 = V::load(up1 + 3 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -10218,89 +10610,87 @@ MFG_INLINE void gen_e4_7x8_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 4 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -10376,89 +10766,87 @@ MFG_INLINE void gen_e4_7x8_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 4 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -10536,87 +10924,165 @@ MFG_INLINE void gen_e4_8x9_q2k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 5 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     const T E4_1 = V::load(up1 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, E4_0, X0_0);
         X0_1 = V::fma(cx, E4_1, X0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][4]);
+      { const T cx = V::bcast(&CX[0 + 1][4]);
         X1_0 = V::fma(cx, E4_0, X1_0);
         X1_1 = V::fma(cx, E4_1, X1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, E1_0, X1_0);
+        X1_1 = V::fma(cx, E1_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, O1_0, Y1_0);
+        Y1_1 = V::fma(cy, O1_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, E2_0, X1_0);
+        X1_1 = V::fma(cx, E2_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, O2_0, Y1_0);
+        Y1_1 = V::fma(cy, O2_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, E3_0, X1_0);
+        X1_1 = V::fma(cx, E3_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, O3_0, Y1_0);
+        Y1_1 = V::fma(cy, O3_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][4]);
+        X0_0 = V::fma(cx, E4_0, X0_0);
+        X0_1 = V::fma(cx, E4_1, X0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][4]);
+        X1_0 = V::fma(cx, E4_0, X1_0);
+        X1_1 = V::fma(cx, E4_1, X1_1);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
     }
   }
 }
@@ -10663,87 +11129,165 @@ MFG_INLINE void gen_e4_8x9_q2k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 5 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     const T E4_1 = V::load(up1 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, E4_0, Y0_0);
         Y0_1 = V::fma(cy, E4_1, Y0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][4]);
+      { const T cy = V::bcast(&CY[0 + 1][4]);
         Y1_0 = V::fma(cy, E4_0, Y1_0);
         Y1_1 = V::fma(cy, E4_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, O1_0, X1_0);
+        X1_1 = V::fma(cx, O1_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, E1_0, Y1_0);
+        Y1_1 = V::fma(cy, E1_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, O2_0, X1_0);
+        X1_1 = V::fma(cx, O2_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, E2_0, Y1_0);
+        Y1_1 = V::fma(cy, E2_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, O3_0, X1_0);
+        X1_1 = V::fma(cx, O3_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, E3_0, Y1_0);
+        Y1_1 = V::fma(cy, E3_1, Y1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][4]);
+        Y0_0 = V::fma(cy, E4_0, Y0_0);
+        Y0_1 = V::fma(cy, E4_1, Y0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][4]);
+        Y1_0 = V::fma(cy, E4_0, Y1_0);
+        Y1_1 = V::fma(cy, E4_1, Y1_1);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
     }
   }
 }
@@ -10792,95 +11336,181 @@ MFG_INLINE void gen_e4_9x10_q2k2_v(const double* MFG_RESTRICT S, const double* M
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     const T ua4_1 = V::load(up1 + 4 * is), uc4_1 = V::load(up1 + 5 * is);
     const T E4_1 = ua4_1 + uc4_1, O4_1 = ua4_1 - uc4_1;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, E4_0, X0_0);
         X0_1 = V::fma(cx, E4_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, O4_0, Y0_0);
         Y0_1 = V::fma(cy, O4_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][4]);
+      { const T cx = V::bcast(&CX[0 + 1][4]);
         X1_0 = V::fma(cx, E4_0, X1_0);
         X1_1 = V::fma(cx, E4_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][4]);
+      { const T cy = V::bcast(&CY[0 + 1][4]);
         Y1_0 = V::fma(cy, O4_0, Y1_0);
         Y1_1 = V::fma(cy, O4_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, E1_0, X1_0);
+        X1_1 = V::fma(cx, E1_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, O1_0, Y1_0);
+        Y1_1 = V::fma(cy, O1_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, E2_0, X1_0);
+        X1_1 = V::fma(cx, E2_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, O2_0, Y1_0);
+        Y1_1 = V::fma(cy, O2_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, E3_0, X1_0);
+        X1_1 = V::fma(cx, E3_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, O3_0, Y1_0);
+        Y1_1 = V::fma(cy, O3_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][4]);
+        X0_0 = V::fma(cx, E4_0, X0_0);
+        X0_1 = V::fma(cx, E4_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][4]);
+        Y0_0 = V::fma(cy, O4_0, Y0_0);
+        Y0_1 = V::fma(cy, O4_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][4]);
+        X1_0 = V::fma(cx, E4_0, X1_0);
+        X1_1 = V::fma(cx, E4_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][4]);
+        Y1_0 = V::fma(cy, O4_0, Y1_0);
+        Y1_1 = V::fma(cy, O4_1, Y1_1);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 40), E0_0, m); m = V::fma(V::bcast(S + 41), E1_0, m); m = V::fma(V::bcast(S + 42), E2_0, m); m = V::fma(V::bcast(S + 43), E3_0, m); m = V::fma(V::bcast(S + 44), E4_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -10933,95 +11563,181 @@ MFG_INLINE void gen_e4_9x10_q2k2_d(const double* MFG_RESTRICT S, const double* M
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     const T ua4_1 = V::load(up1 + 4 * is), uc4_1 = V::load(up1 + 5 * is);
     const T E4_1 = ua4_1 + uc4_1, O4_1 = ua4_1 - uc4_1;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, O4_0, X0_0);
         X0_1 = V::fma(cx, O4_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, E4_0, Y0_0);
         Y0_1 = V::fma(cy, E4_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][4]);
+      { const T cx = V::bcast(&CX[0 + 1][4]);
         X1_0 = V::fma(cx, O4_0, X1_0);
         X1_1 = V::fma(cx, O4_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][4]);
+      { const T cy = V::bcast(&CY[0 + 1][4]);
         Y1_0 = V::fma(cy, E4_0, Y1_0);
         Y1_1 = V::fma(cy, E4_1, Y1_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, O1_0, X1_0);
+        X1_1 = V::fma(cx, O1_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, E1_0, Y1_0);
+        Y1_1 = V::fma(cy, E1_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, O2_0, X1_0);
+        X1_1 = V::fma(cx, O2_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, E2_0, Y1_0);
+        Y1_1 = V::fma(cy, E2_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, O3_0, X1_0);
+        X1_1 = V::fma(cx, O3_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, E3_0, Y1_0);
+        Y1_1 = V::fma(cy, E3_1, Y1_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][4]);
+        X0_0 = V::fma(cx, O4_0, X0_0);
+        X0_1 = V::fma(cx, O4_1, X0_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][4]);
+        Y0_0 = V::fma(cy, E4_0, Y0_0);
+        Y0_1 = V::fma(cy, E4_1, Y0_1);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][4]);
+        X1_0 = V::fma(cx, O4_0, X1_0);
+        X1_1 = V::fma(cx, O4_1, X1_1);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][4]);
+        Y1_0 = V::fma(cy, E4_0, Y1_0);
+        Y1_1 = V::fma(cy, E4_1, Y1_1);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 40), O0_0, m); m = V::fma(V::bcast(S + 41), O1_0, m); m = V::fma(V::bcast(S + 42), O2_0, m); m = V::fma(V::bcast(S + 43), O3_0, m); m = V::fma(V::bcast(S + 44), O4_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -11066,26 +11782,24 @@ MFG_INLINE void gen_e4_3x2_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T E0_2 = ua0_2 + uc0_2, O0_2 = ua0_2 - uc0_2;
     const T ua0_3 = V::load(up3 + 0 * is), uc0_3 = V::load(up3 + 1 * is);
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
-    int hfull = 1; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(2 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(2 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(2 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(2 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 2), E0_0, m); V::store(vp0 + (size_t)1 * is, m); }
@@ -11132,26 +11846,24 @@ MFG_INLINE void gen_e4_3x2_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T E0_2 = ua0_2 + uc0_2, O0_2 = ua0_2 - uc0_2;
     const T ua0_3 = V::load(up3 + 0 * is), uc0_3 = V::load(up3 + 1 * is);
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
-    int hfull = 1; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(2 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(2 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(2 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(2 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 2), O0_0, m); V::store(vp0 + (size_t)1 * is, m); }
@@ -11202,32 +11914,55 @@ MFG_INLINE void gen_e4_4x3_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua0_3 = V::load(up3 + 0 * is), uc0_3 = V::load(up3 + 2 * is);
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T E1_3 = V::load(up3 + 1 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -11272,32 +12007,55 @@ MFG_INLINE void gen_e4_4x3_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua0_3 = V::load(up3 + 0 * is), uc0_3 = V::load(up3 + 2 * is);
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T E1_3 = V::load(up3 + 1 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -11346,38 +12104,67 @@ MFG_INLINE void gen_e4_5x4_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 2 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 8), E0_0, m); m = V::fma(V::bcast(S + 9), E1_0, m); V::store(vp0 + (size_t)2 * is, m); }
@@ -11432,38 +12219,67 @@ MFG_INLINE void gen_e4_5x4_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 2 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 8), O0_0, m); m = V::fma(V::bcast(S + 9), O1_0, m); V::store(vp0 + (size_t)2 * is, m); }
@@ -11522,44 +12338,116 @@ MFG_INLINE void gen_e4_6x5_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 3 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T E2_3 = V::load(up3 + 2 * is);
-    int hfull = 3; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -11612,44 +12500,116 @@ MFG_INLINE void gen_e4_6x5_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 3 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T E2_3 = V::load(up3 + 2 * is);
-    int hfull = 3; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -11706,50 +12666,134 @@ MFG_INLINE void gen_e4_7x6_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 3 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
-    int hfull = 3; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 18), E0_0, m); m = V::fma(V::bcast(S + 19), E1_0, m); m = V::fma(V::bcast(S + 20), E2_0, m); V::store(vp0 + (size_t)3 * is, m); }
@@ -11812,50 +12856,134 @@ MFG_INLINE void gen_e4_7x6_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 3 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
-    int hfull = 3; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 18), O0_0, m); m = V::fma(V::bcast(S + 19), O1_0, m); m = V::fma(V::bcast(S + 20), O2_0, m); V::store(vp0 + (size_t)3 * is, m); }
@@ -11922,56 +13050,201 @@ MFG_INLINE void gen_e4_8x7_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 4 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T E3_3 = V::load(up3 + 3 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
         X0_2 = V::fma(cx, E3_2, X0_2);
         X0_3 = V::fma(cx, E3_3, X0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 3..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[3 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[3 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[3 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const int q = 3 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 3 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 3 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 3 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -12032,56 +13305,201 @@ MFG_INLINE void gen_e4_8x7_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 4 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T E3_3 = V::load(up3 + 3 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
         Y0_2 = V::fma(cy, E3_2, Y0_2);
         Y0_3 = V::fma(cy, E3_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 3..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[3 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[3 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[3 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const int q = 3 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 3 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 3 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 3 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -12146,62 +13564,225 @@ MFG_INLINE void gen_e4_9x8_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 4 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
         X0_2 = V::fma(cx, E3_2, X0_2);
         X0_3 = V::fma(cx, E3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
         Y0_2 = V::fma(cy, O3_2, Y0_2);
         Y0_3 = V::fma(cy, O3_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 3..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[3 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[3 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[3 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const int q = 3 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 3 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 3 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 3 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 32), E0_0, m); m = V::fma(V::bcast(S + 33), E1_0, m); m = V::fma(V::bcast(S + 34), E2_0, m); m = V::fma(V::bcast(S + 35), E3_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -12272,62 +13853,225 @@ MFG_INLINE void gen_e4_9x8_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 4 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
         X0_2 = V::fma(cx, O3_2, X0_2);
         X0_3 = V::fma(cx, O3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
         Y0_2 = V::fma(cy, E3_2, Y0_2);
         Y0_3 = V::fma(cy, E3_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 3..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[3 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[3 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[3 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const int q = 3 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 3 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 3 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 3 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 32), O0_0, m); m = V::fma(V::bcast(S + 33), O1_0, m); m = V::fma(V::bcast(S + 34), O2_0, m); m = V::fma(V::bcast(S + 35), O3_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -12405,18 +14149,18 @@ MFG_INLINE void gen_e4_10x9_q1k4_v(const double* MFG_RESTRICT S, const double* M
     int hfull = 5; MFG_OPAQUE(hfull);
 #pragma GCC unroll 1
     for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
       { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
       { const T cx = V::bcast(&CX[q0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -12535,18 +14279,18 @@ MFG_INLINE void gen_e4_10x9_q1k4_d(const double* MFG_RESTRICT S, const double* M
     int hfull = 5; MFG_OPAQUE(hfull);
 #pragma GCC unroll 1
     for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
       { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
       { const T cx = V::bcast(&CX[q0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -12638,32 +14382,30 @@ MFG_INLINE void gen_e4_2x3_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua0_3 = V::load(up3 + 0 * is), uc0_3 = V::load(up3 + 2 * is);
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T E1_3 = V::load(up3 + 1 * is);
-    int hfull = 1; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(1 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(1 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(1 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(1 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(1 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(1 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(1 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(1 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -12708,32 +14450,30 @@ MFG_INLINE void gen_e4_2x3_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua0_3 = V::load(up3 + 0 * is), uc0_3 = V::load(up3 + 2 * is);
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T E1_3 = V::load(up3 + 1 * is);
-    int hfull = 1; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(1 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(1 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(1 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(1 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(1 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(1 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(1 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(1 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -12782,38 +14522,36 @@ MFG_INLINE void gen_e4_3x4_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 2 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
-    int hfull = 1; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(2 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(2 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(2 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(2 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 4), E0_0, m); m = V::fma(V::bcast(S + 5), E1_0, m); V::store(vp0 + (size_t)1 * is, m); }
@@ -12868,38 +14606,36 @@ MFG_INLINE void gen_e4_3x4_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 2 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
-    int hfull = 1; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(2 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(2 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(2 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(2 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 4), O0_0, m); m = V::fma(V::bcast(S + 5), O1_0, m); V::store(vp0 + (size_t)1 * is, m); }
@@ -12958,44 +14694,79 @@ MFG_INLINE void gen_e4_4x5_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 3 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T E2_3 = V::load(up3 + 2 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -13048,44 +14819,79 @@ MFG_INLINE void gen_e4_4x5_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 3 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T E2_3 = V::load(up3 + 2 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -13142,50 +14948,91 @@ MFG_INLINE void gen_e4_5x6_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 3 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 12), E0_0, m); m = V::fma(V::bcast(S + 13), E1_0, m); m = V::fma(V::bcast(S + 14), E2_0, m); V::store(vp0 + (size_t)2 * is, m); }
@@ -13248,50 +15095,91 @@ MFG_INLINE void gen_e4_5x6_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 3 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 12), O0_0, m); m = V::fma(V::bcast(S + 13), O1_0, m); m = V::fma(V::bcast(S + 14), O2_0, m); V::store(vp0 + (size_t)2 * is, m); }
@@ -13358,56 +15246,152 @@ MFG_INLINE void gen_e4_6x7_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 4 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T E3_3 = V::load(up3 + 3 * is);
-    int hfull = 3; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
         X0_2 = V::fma(cx, E3_2, X0_2);
         X0_3 = V::fma(cx, E3_3, X0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -13468,56 +15452,152 @@ MFG_INLINE void gen_e4_6x7_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 4 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T E3_3 = V::load(up3 + 3 * is);
-    int hfull = 3; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
         Y0_2 = V::fma(cy, E3_2, Y0_2);
         Y0_3 = V::fma(cy, E3_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -13582,62 +15662,170 @@ MFG_INLINE void gen_e4_7x8_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 4 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
-    int hfull = 3; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
         X0_2 = V::fma(cx, E3_2, X0_2);
         X0_3 = V::fma(cx, E3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
         Y0_2 = V::fma(cy, O3_2, Y0_2);
         Y0_3 = V::fma(cy, O3_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 24), E0_0, m); m = V::fma(V::bcast(S + 25), E1_0, m); m = V::fma(V::bcast(S + 26), E2_0, m); m = V::fma(V::bcast(S + 27), E3_0, m); V::store(vp0 + (size_t)3 * is, m); }
@@ -13708,62 +15896,170 @@ MFG_INLINE void gen_e4_7x8_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 4 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
-    int hfull = 3; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
         X0_2 = V::fma(cx, O3_2, X0_2);
         X0_3 = V::fma(cx, O3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
         Y0_2 = V::fma(cy, E3_2, Y0_2);
         Y0_3 = V::fma(cy, E3_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 24), O0_0, m); m = V::fma(V::bcast(S + 25), O1_0, m); m = V::fma(V::bcast(S + 26), O2_0, m); m = V::fma(V::bcast(S + 27), O3_0, m); V::store(vp0 + (size_t)3 * is, m); }
@@ -13838,68 +16134,249 @@ MFG_INLINE void gen_e4_8x9_q1k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 5 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
     const T E4_3 = V::load(up3 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
         X0_2 = V::fma(cx, E3_2, X0_2);
         X0_3 = V::fma(cx, E3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
         Y0_2 = V::fma(cy, O3_2, Y0_2);
         Y0_3 = V::fma(cy, O3_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, E4_0, X0_0);
         X0_1 = V::fma(cx, E4_1, X0_1);
         X0_2 = V::fma(cx, E4_2, X0_2);
         X0_3 = V::fma(cx, E4_3, X0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][4]);
+        X0_0 = V::fma(cx, E4_0, X0_0);
+        X0_1 = V::fma(cx, E4_1, X0_1);
+        X0_2 = V::fma(cx, E4_2, X0_2);
+        X0_3 = V::fma(cx, E4_3, X0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][4]);
+        X0_0 = V::fma(cx, E4_0, X0_0);
+        X0_1 = V::fma(cx, E4_1, X0_1);
+        X0_2 = V::fma(cx, E4_2, X0_2);
+        X0_3 = V::fma(cx, E4_3, X0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 3..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[3 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[3 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[3 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][4]);
+        X0_0 = V::fma(cx, E4_0, X0_0);
+        X0_1 = V::fma(cx, E4_1, X0_1);
+        X0_2 = V::fma(cx, E4_2, X0_2);
+        X0_3 = V::fma(cx, E4_3, X0_3);
+      }
+      { const int q = 3 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 3 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 3 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 3 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -13968,68 +16445,249 @@ MFG_INLINE void gen_e4_8x9_q1k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 5 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
     const T E4_3 = V::load(up3 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
         X0_2 = V::fma(cx, O3_2, X0_2);
         X0_3 = V::fma(cx, O3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
         Y0_2 = V::fma(cy, E3_2, Y0_2);
         Y0_3 = V::fma(cy, E3_3, Y0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, E4_0, Y0_0);
         Y0_1 = V::fma(cy, E4_1, Y0_1);
         Y0_2 = V::fma(cy, E4_2, Y0_2);
         Y0_3 = V::fma(cy, E4_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][4]);
+        Y0_0 = V::fma(cy, E4_0, Y0_0);
+        Y0_1 = V::fma(cy, E4_1, Y0_1);
+        Y0_2 = V::fma(cy, E4_2, Y0_2);
+        Y0_3 = V::fma(cy, E4_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][4]);
+        Y0_0 = V::fma(cy, E4_0, Y0_0);
+        Y0_1 = V::fma(cy, E4_1, Y0_1);
+        Y0_2 = V::fma(cy, E4_2, Y0_2);
+        Y0_3 = V::fma(cy, E4_3, Y0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 3..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[3 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[3 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[3 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][4]);
+        Y0_0 = V::fma(cy, E4_0, Y0_0);
+        Y0_1 = V::fma(cy, E4_1, Y0_1);
+        Y0_2 = V::fma(cy, E4_2, Y0_2);
+        Y0_3 = V::fma(cy, E4_3, Y0_3);
+      }
+      { const int q = 3 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 3 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 3 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 3 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
     }
   }
 }
@@ -14102,74 +16760,273 @@ MFG_INLINE void gen_e4_9x10_q1k4_v(const double* MFG_RESTRICT S, const double* M
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
     const T ua4_3 = V::load(up3 + 4 * is), uc4_3 = V::load(up3 + 5 * is);
     const T E4_3 = ua4_3 + uc4_3, O4_3 = ua4_3 - uc4_3;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
         X0_2 = V::fma(cx, E3_2, X0_2);
         X0_3 = V::fma(cx, E3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
         Y0_2 = V::fma(cy, O3_2, Y0_2);
         Y0_3 = V::fma(cy, O3_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, E4_0, X0_0);
         X0_1 = V::fma(cx, E4_1, X0_1);
         X0_2 = V::fma(cx, E4_2, X0_2);
         X0_3 = V::fma(cx, E4_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, O4_0, Y0_0);
         Y0_1 = V::fma(cy, O4_1, Y0_1);
         Y0_2 = V::fma(cy, O4_2, Y0_2);
         Y0_3 = V::fma(cy, O4_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][4]);
+        X0_0 = V::fma(cx, E4_0, X0_0);
+        X0_1 = V::fma(cx, E4_1, X0_1);
+        X0_2 = V::fma(cx, E4_2, X0_2);
+        X0_3 = V::fma(cx, E4_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][4]);
+        Y0_0 = V::fma(cy, O4_0, Y0_0);
+        Y0_1 = V::fma(cy, O4_1, Y0_1);
+        Y0_2 = V::fma(cy, O4_2, Y0_2);
+        Y0_3 = V::fma(cy, O4_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][4]);
+        X0_0 = V::fma(cx, E4_0, X0_0);
+        X0_1 = V::fma(cx, E4_1, X0_1);
+        X0_2 = V::fma(cx, E4_2, X0_2);
+        X0_3 = V::fma(cx, E4_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][4]);
+        Y0_0 = V::fma(cy, O4_0, Y0_0);
+        Y0_1 = V::fma(cy, O4_1, Y0_1);
+        Y0_2 = V::fma(cy, O4_2, Y0_2);
+        Y0_3 = V::fma(cy, O4_3, Y0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 3..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[3 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[3 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[3 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][4]);
+        X0_0 = V::fma(cx, E4_0, X0_0);
+        X0_1 = V::fma(cx, E4_1, X0_1);
+        X0_2 = V::fma(cx, E4_2, X0_2);
+        X0_3 = V::fma(cx, E4_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][4]);
+        Y0_0 = V::fma(cy, O4_0, Y0_0);
+        Y0_1 = V::fma(cy, O4_1, Y0_1);
+        Y0_2 = V::fma(cy, O4_2, Y0_2);
+        Y0_3 = V::fma(cy, O4_3, Y0_3);
+      }
+      { const int q = 3 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 3 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 3 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 3 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 40), E0_0, m); m = V::fma(V::bcast(S + 41), E1_0, m); m = V::fma(V::bcast(S + 42), E2_0, m); m = V::fma(V::bcast(S + 43), E3_0, m); m = V::fma(V::bcast(S + 44), E4_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -14248,74 +17105,273 @@ MFG_INLINE void gen_e4_9x10_q1k4_d(const double* MFG_RESTRICT S, const double* M
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
     const T ua4_3 = V::load(up3 + 4 * is), uc4_3 = V::load(up3 + 5 * is);
     const T E4_3 = ua4_3 + uc4_3, O4_3 = ua4_3 - uc4_3;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 1) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..0 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
         X0_2 = V::fma(cx, O3_2, X0_2);
         X0_3 = V::fma(cx, O3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
         Y0_2 = V::fma(cy, E3_2, Y0_2);
         Y0_3 = V::fma(cy, E3_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, O4_0, X0_0);
         X0_1 = V::fma(cx, O4_1, X0_1);
         X0_2 = V::fma(cx, O4_2, X0_2);
         X0_3 = V::fma(cx, O4_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, E4_0, Y0_0);
         Y0_1 = V::fma(cy, E4_1, Y0_1);
         Y0_2 = V::fma(cy, E4_2, Y0_2);
         Y0_3 = V::fma(cy, E4_3, Y0_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 1..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[1 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[1 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[1 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[1 + 0][4]);
+        X0_0 = V::fma(cx, O4_0, X0_0);
+        X0_1 = V::fma(cx, O4_1, X0_1);
+        X0_2 = V::fma(cx, O4_2, X0_2);
+        X0_3 = V::fma(cx, O4_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[1 + 0][4]);
+        Y0_0 = V::fma(cy, E4_0, Y0_0);
+        Y0_1 = V::fma(cy, E4_1, Y0_1);
+        Y0_2 = V::fma(cy, E4_2, Y0_2);
+        Y0_3 = V::fma(cy, E4_3, Y0_3);
+      }
+      { const int q = 1 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 1 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 1 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 1 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 2..2 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][4]);
+        X0_0 = V::fma(cx, O4_0, X0_0);
+        X0_1 = V::fma(cx, O4_1, X0_1);
+        X0_2 = V::fma(cx, O4_2, X0_2);
+        X0_3 = V::fma(cx, O4_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][4]);
+        Y0_0 = V::fma(cy, E4_0, Y0_0);
+        Y0_1 = V::fma(cy, E4_1, Y0_1);
+        Y0_2 = V::fma(cy, E4_2, Y0_2);
+        Y0_3 = V::fma(cy, E4_3, Y0_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+    }
+    {   // q-block rows 3..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      { const T cx = V::bcast(&CX[3 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[3 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[3 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[3 + 0][4]);
+        X0_0 = V::fma(cx, O4_0, X0_0);
+        X0_1 = V::fma(cx, O4_1, X0_1);
+        X0_2 = V::fma(cx, O4_2, X0_2);
+        X0_3 = V::fma(cx, O4_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[3 + 0][4]);
+        Y0_0 = V::fma(cy, E4_0, Y0_0);
+        Y0_1 = V::fma(cy, E4_1, Y0_1);
+        Y0_2 = V::fma(cy, E4_2, Y0_2);
+        Y0_3 = V::fma(cy, E4_3, Y0_3);
+      }
+      { const int q = 3 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 3 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 3 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 3 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 40), O0_0, m); m = V::fma(V::bcast(S + 41), O1_0, m); m = V::fma(V::bcast(S + 42), O2_0, m); m = V::fma(V::bcast(S + 43), O3_0, m); m = V::fma(V::bcast(S + 44), O4_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -72717,18 +75773,18 @@ MFG_INLINE void gen_e8_3x2_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua0_3 = V::load(up3 + 0 * is), uc0_3 = V::load(up3 + 1 * is);
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
       { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
       if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
@@ -72781,18 +75837,18 @@ MFG_INLINE void gen_e8_3x2_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua0_3 = V::load(up3 + 0 * is), uc0_3 = V::load(up3 + 1 * is);
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
       { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
       if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
@@ -72848,55 +75904,53 @@ MFG_INLINE void gen_e8_4x3_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua0_3 = V::load(up3 + 0 * is), uc0_3 = V::load(up3 + 2 * is);
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T E1_3 = V::load(up3 + 1 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
-        X1_2 = V::fma(cx, E0_2, X1_2);
-        X1_3 = V::fma(cx, E0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
-        Y1_2 = V::fma(cy, O0_2, Y1_2);
-        Y1_3 = V::fma(cy, O0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
         X1_2 = V::fma(cx, E1_2, X1_2);
         X1_3 = V::fma(cx, E1_3, X1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X1_3 - Y1_3) * half); }
     }
   }
 }
@@ -72941,55 +75995,53 @@ MFG_INLINE void gen_e8_4x3_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua0_3 = V::load(up3 + 0 * is), uc0_3 = V::load(up3 + 2 * is);
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T E1_3 = V::load(up3 + 1 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
-        X1_2 = V::fma(cx, O0_2, X1_2);
-        X1_3 = V::fma(cx, O0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
-        Y1_2 = V::fma(cy, E0_2, Y1_2);
-        Y1_3 = V::fma(cy, E0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
         Y1_2 = V::fma(cy, E1_2, Y1_2);
         Y1_3 = V::fma(cy, E1_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X1_3 - Y1_3) * half); }
     }
   }
 }
@@ -73038,67 +76090,65 @@ MFG_INLINE void gen_e8_5x4_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 2 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
-        X1_2 = V::fma(cx, E0_2, X1_2);
-        X1_3 = V::fma(cx, E0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
-        Y1_2 = V::fma(cy, O0_2, Y1_2);
-        Y1_3 = V::fma(cy, O0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
         X1_2 = V::fma(cx, E1_2, X1_2);
         X1_3 = V::fma(cx, E1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
         Y1_2 = V::fma(cy, O1_2, Y1_2);
         Y1_3 = V::fma(cy, O1_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 8), E0_0, m); m = V::fma(V::bcast(S + 9), E1_0, m); V::store(vp0 + (size_t)2 * is, m); }
@@ -73153,67 +76203,65 @@ MFG_INLINE void gen_e8_5x4_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 2 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
-        X1_2 = V::fma(cx, O0_2, X1_2);
-        X1_3 = V::fma(cx, O0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
-        Y1_2 = V::fma(cy, E0_2, Y1_2);
-        Y1_3 = V::fma(cy, E0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
         X1_2 = V::fma(cx, O1_2, X1_2);
         X1_3 = V::fma(cx, O1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
         Y1_2 = V::fma(cy, E1_2, Y1_2);
         Y1_3 = V::fma(cy, E1_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 8), O0_0, m); m = V::fma(V::bcast(S + 9), O1_0, m); V::store(vp0 + (size_t)2 * is, m); }
@@ -73272,93 +76320,91 @@ MFG_INLINE void gen_e8_6x5_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 3 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T E2_3 = V::load(up3 + 2 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
-        X1_2 = V::fma(cx, E0_2, X1_2);
-        X1_3 = V::fma(cx, E0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
-        Y1_2 = V::fma(cy, O0_2, Y1_2);
-        Y1_3 = V::fma(cy, O0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
         X1_2 = V::fma(cx, E1_2, X1_2);
         X1_3 = V::fma(cx, E1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
         Y1_2 = V::fma(cy, O1_2, Y1_2);
         Y1_3 = V::fma(cy, O1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
         X1_2 = V::fma(cx, E2_2, X1_2);
         X1_3 = V::fma(cx, E2_3, X1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -73434,93 +76480,91 @@ MFG_INLINE void gen_e8_6x5_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 3 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T E2_3 = V::load(up3 + 2 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
-        X1_2 = V::fma(cx, O0_2, X1_2);
-        X1_3 = V::fma(cx, O0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
-        Y1_2 = V::fma(cy, E0_2, Y1_2);
-        Y1_3 = V::fma(cy, E0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
         X1_2 = V::fma(cx, O1_2, X1_2);
         X1_3 = V::fma(cx, O1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
         Y1_2 = V::fma(cy, E1_2, Y1_2);
         Y1_3 = V::fma(cy, E1_3, Y1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
         Y1_2 = V::fma(cy, E2_2, Y1_2);
         Y1_3 = V::fma(cy, E2_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -73600,105 +76644,103 @@ MFG_INLINE void gen_e8_7x6_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 3 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
-        X1_2 = V::fma(cx, E0_2, X1_2);
-        X1_3 = V::fma(cx, E0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
-        Y1_2 = V::fma(cy, O0_2, Y1_2);
-        Y1_3 = V::fma(cy, O0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
         X1_2 = V::fma(cx, E1_2, X1_2);
         X1_3 = V::fma(cx, E1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
         Y1_2 = V::fma(cy, O1_2, Y1_2);
         Y1_3 = V::fma(cy, O1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
         X1_2 = V::fma(cx, E2_2, X1_2);
         X1_3 = V::fma(cx, E2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
         Y1_2 = V::fma(cy, O2_2, Y1_2);
         Y1_3 = V::fma(cy, O2_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -73790,105 +76832,103 @@ MFG_INLINE void gen_e8_7x6_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 3 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
-        X1_2 = V::fma(cx, O0_2, X1_2);
-        X1_3 = V::fma(cx, O0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
-        Y1_2 = V::fma(cy, E0_2, Y1_2);
-        Y1_3 = V::fma(cy, E0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
         X1_2 = V::fma(cx, O1_2, X1_2);
         X1_3 = V::fma(cx, O1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
         Y1_2 = V::fma(cy, E1_2, Y1_2);
         Y1_3 = V::fma(cy, E1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
         X1_2 = V::fma(cx, O2_2, X1_2);
         X1_3 = V::fma(cx, O2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
         Y1_2 = V::fma(cy, E2_2, Y1_2);
         Y1_3 = V::fma(cy, E2_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -73984,103 +77024,197 @@ MFG_INLINE void gen_e8_8x7_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 4 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T E3_3 = V::load(up3 + 3 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
-        X1_2 = V::fma(cx, E0_2, X1_2);
-        X1_3 = V::fma(cx, E0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
-        Y1_2 = V::fma(cy, O0_2, Y1_2);
-        Y1_3 = V::fma(cy, O0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
         X1_2 = V::fma(cx, E1_2, X1_2);
         X1_3 = V::fma(cx, E1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
         Y1_2 = V::fma(cy, O1_2, Y1_2);
         Y1_3 = V::fma(cy, O1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
         X1_2 = V::fma(cx, E2_2, X1_2);
         X1_3 = V::fma(cx, E2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
         Y1_2 = V::fma(cy, O2_2, Y1_2);
         Y1_3 = V::fma(cy, O2_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
         X0_2 = V::fma(cx, E3_2, X0_2);
         X0_3 = V::fma(cx, E3_3, X0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
         X1_2 = V::fma(cx, E3_2, X1_2);
         X1_3 = V::fma(cx, E3_3, X1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X1_3 - Y1_3) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, E1_0, X1_0);
+        X1_1 = V::fma(cx, E1_1, X1_1);
+        X1_2 = V::fma(cx, E1_2, X1_2);
+        X1_3 = V::fma(cx, E1_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, O1_0, Y1_0);
+        Y1_1 = V::fma(cy, O1_1, Y1_1);
+        Y1_2 = V::fma(cy, O1_2, Y1_2);
+        Y1_3 = V::fma(cy, O1_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, E2_0, X1_0);
+        X1_1 = V::fma(cx, E2_1, X1_1);
+        X1_2 = V::fma(cx, E2_2, X1_2);
+        X1_3 = V::fma(cx, E2_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, O2_0, Y1_0);
+        Y1_1 = V::fma(cy, O2_1, Y1_1);
+        Y1_2 = V::fma(cy, O2_2, Y1_2);
+        Y1_3 = V::fma(cy, O2_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, E3_0, X1_0);
+        X1_1 = V::fma(cx, E3_1, X1_1);
+        X1_2 = V::fma(cx, E3_2, X1_2);
+        X1_3 = V::fma(cx, E3_3, X1_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 2 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 2 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X1_3 - Y1_3) * half); }
     }
   }
 }
@@ -74141,103 +77275,197 @@ MFG_INLINE void gen_e8_8x7_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 4 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T E3_3 = V::load(up3 + 3 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
-        X1_2 = V::fma(cx, O0_2, X1_2);
-        X1_3 = V::fma(cx, O0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
-        Y1_2 = V::fma(cy, E0_2, Y1_2);
-        Y1_3 = V::fma(cy, E0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
         X1_2 = V::fma(cx, O1_2, X1_2);
         X1_3 = V::fma(cx, O1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
         Y1_2 = V::fma(cy, E1_2, Y1_2);
         Y1_3 = V::fma(cy, E1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
         X1_2 = V::fma(cx, O2_2, X1_2);
         X1_3 = V::fma(cx, O2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
         Y1_2 = V::fma(cy, E2_2, Y1_2);
         Y1_3 = V::fma(cy, E2_3, Y1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
         Y0_2 = V::fma(cy, E3_2, Y0_2);
         Y0_3 = V::fma(cy, E3_3, Y0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
         Y1_2 = V::fma(cy, E3_2, Y1_2);
         Y1_3 = V::fma(cy, E3_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X1_3 - Y1_3) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, O1_0, X1_0);
+        X1_1 = V::fma(cx, O1_1, X1_1);
+        X1_2 = V::fma(cx, O1_2, X1_2);
+        X1_3 = V::fma(cx, O1_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, E1_0, Y1_0);
+        Y1_1 = V::fma(cy, E1_1, Y1_1);
+        Y1_2 = V::fma(cy, E1_2, Y1_2);
+        Y1_3 = V::fma(cy, E1_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, O2_0, X1_0);
+        X1_1 = V::fma(cx, O2_1, X1_1);
+        X1_2 = V::fma(cx, O2_2, X1_2);
+        X1_3 = V::fma(cx, O2_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, E2_0, Y1_0);
+        Y1_1 = V::fma(cy, E2_1, Y1_1);
+        Y1_2 = V::fma(cy, E2_2, Y1_2);
+        Y1_3 = V::fma(cy, E2_3, Y1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, E3_0, Y1_0);
+        Y1_1 = V::fma(cy, E3_1, Y1_1);
+        Y1_2 = V::fma(cy, E3_2, Y1_2);
+        Y1_3 = V::fma(cy, E3_3, Y1_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 2 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 2 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X1_3 - Y1_3) * half); }
     }
   }
 }
@@ -74302,115 +77530,221 @@ MFG_INLINE void gen_e8_9x8_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 4 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
-        X1_2 = V::fma(cx, E0_2, X1_2);
-        X1_3 = V::fma(cx, E0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
-        Y1_2 = V::fma(cy, O0_2, Y1_2);
-        Y1_3 = V::fma(cy, O0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
         X1_2 = V::fma(cx, E1_2, X1_2);
         X1_3 = V::fma(cx, E1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
         Y1_2 = V::fma(cy, O1_2, Y1_2);
         Y1_3 = V::fma(cy, O1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
         X1_2 = V::fma(cx, E2_2, X1_2);
         X1_3 = V::fma(cx, E2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
         Y1_2 = V::fma(cy, O2_2, Y1_2);
         Y1_3 = V::fma(cy, O2_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
         X0_2 = V::fma(cx, E3_2, X0_2);
         X0_3 = V::fma(cx, E3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
         Y0_2 = V::fma(cy, O3_2, Y0_2);
         Y0_3 = V::fma(cy, O3_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
         X1_2 = V::fma(cx, E3_2, X1_2);
         X1_3 = V::fma(cx, E3_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
         Y1_2 = V::fma(cy, O3_2, Y1_2);
         Y1_3 = V::fma(cy, O3_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X1_3 - Y1_3) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, E1_0, X1_0);
+        X1_1 = V::fma(cx, E1_1, X1_1);
+        X1_2 = V::fma(cx, E1_2, X1_2);
+        X1_3 = V::fma(cx, E1_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, O1_0, Y1_0);
+        Y1_1 = V::fma(cy, O1_1, Y1_1);
+        Y1_2 = V::fma(cy, O1_2, Y1_2);
+        Y1_3 = V::fma(cy, O1_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, E2_0, X1_0);
+        X1_1 = V::fma(cx, E2_1, X1_1);
+        X1_2 = V::fma(cx, E2_2, X1_2);
+        X1_3 = V::fma(cx, E2_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, O2_0, Y1_0);
+        Y1_1 = V::fma(cy, O2_1, Y1_1);
+        Y1_2 = V::fma(cy, O2_2, Y1_2);
+        Y1_3 = V::fma(cy, O2_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, E3_0, X1_0);
+        X1_1 = V::fma(cx, E3_1, X1_1);
+        X1_2 = V::fma(cx, E3_2, X1_2);
+        X1_3 = V::fma(cx, E3_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, O3_0, Y1_0);
+        Y1_1 = V::fma(cy, O3_1, Y1_1);
+        Y1_2 = V::fma(cy, O3_2, Y1_2);
+        Y1_3 = V::fma(cy, O3_3, Y1_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 2 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 2 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 32), E0_0, m); m = V::fma(V::bcast(S + 33), E1_0, m); m = V::fma(V::bcast(S + 34), E2_0, m); m = V::fma(V::bcast(S + 35), E3_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -74481,115 +77815,221 @@ MFG_INLINE void gen_e8_9x8_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 4 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
-        X1_2 = V::fma(cx, O0_2, X1_2);
-        X1_3 = V::fma(cx, O0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
-        Y1_2 = V::fma(cy, E0_2, Y1_2);
-        Y1_3 = V::fma(cy, E0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
         X1_2 = V::fma(cx, O1_2, X1_2);
         X1_3 = V::fma(cx, O1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
         Y1_2 = V::fma(cy, E1_2, Y1_2);
         Y1_3 = V::fma(cy, E1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
         X1_2 = V::fma(cx, O2_2, X1_2);
         X1_3 = V::fma(cx, O2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
         Y1_2 = V::fma(cy, E2_2, Y1_2);
         Y1_3 = V::fma(cy, E2_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
         X0_2 = V::fma(cx, O3_2, X0_2);
         X0_3 = V::fma(cx, O3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
         Y0_2 = V::fma(cy, E3_2, Y0_2);
         Y0_3 = V::fma(cy, E3_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
         X1_2 = V::fma(cx, O3_2, X1_2);
         X1_3 = V::fma(cx, O3_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
         Y1_2 = V::fma(cy, E3_2, Y1_2);
         Y1_3 = V::fma(cy, E3_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X1_3 - Y1_3) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, O1_0, X1_0);
+        X1_1 = V::fma(cx, O1_1, X1_1);
+        X1_2 = V::fma(cx, O1_2, X1_2);
+        X1_3 = V::fma(cx, O1_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, E1_0, Y1_0);
+        Y1_1 = V::fma(cy, E1_1, Y1_1);
+        Y1_2 = V::fma(cy, E1_2, Y1_2);
+        Y1_3 = V::fma(cy, E1_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, O2_0, X1_0);
+        X1_1 = V::fma(cx, O2_1, X1_1);
+        X1_2 = V::fma(cx, O2_2, X1_2);
+        X1_3 = V::fma(cx, O2_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, E2_0, Y1_0);
+        Y1_1 = V::fma(cy, E2_1, Y1_1);
+        Y1_2 = V::fma(cy, E2_2, Y1_2);
+        Y1_3 = V::fma(cy, E2_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, O3_0, X1_0);
+        X1_1 = V::fma(cx, O3_1, X1_1);
+        X1_2 = V::fma(cx, O3_2, X1_2);
+        X1_3 = V::fma(cx, O3_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, E3_0, Y1_0);
+        Y1_1 = V::fma(cy, E3_1, Y1_1);
+        Y1_2 = V::fma(cy, E3_2, Y1_2);
+        Y1_3 = V::fma(cy, E3_3, Y1_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 2 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 2 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 32), O0_0, m); m = V::fma(V::bcast(S + 33), O1_0, m); m = V::fma(V::bcast(S + 34), O2_0, m); m = V::fma(V::bcast(S + 35), O3_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -74664,141 +78104,259 @@ MFG_INLINE void gen_e8_10x9_q2k4_v(const double* MFG_RESTRICT S, const double* M
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 5 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
     const T E4_3 = V::load(up3 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
-        X1_2 = V::fma(cx, E0_2, X1_2);
-        X1_3 = V::fma(cx, E0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
-        Y1_2 = V::fma(cy, O0_2, Y1_2);
-        Y1_3 = V::fma(cy, O0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
         X1_2 = V::fma(cx, E1_2, X1_2);
         X1_3 = V::fma(cx, E1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
         Y1_2 = V::fma(cy, O1_2, Y1_2);
         Y1_3 = V::fma(cy, O1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
         X1_2 = V::fma(cx, E2_2, X1_2);
         X1_3 = V::fma(cx, E2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
         Y1_2 = V::fma(cy, O2_2, Y1_2);
         Y1_3 = V::fma(cy, O2_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
         X0_2 = V::fma(cx, E3_2, X0_2);
         X0_3 = V::fma(cx, E3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
         Y0_2 = V::fma(cy, O3_2, Y0_2);
         Y0_3 = V::fma(cy, O3_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
         X1_2 = V::fma(cx, E3_2, X1_2);
         X1_3 = V::fma(cx, E3_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
         Y1_2 = V::fma(cy, O3_2, Y1_2);
         Y1_3 = V::fma(cy, O3_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, E4_0, X0_0);
         X0_1 = V::fma(cx, E4_1, X0_1);
         X0_2 = V::fma(cx, E4_2, X0_2);
         X0_3 = V::fma(cx, E4_3, X0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][4]);
+      { const T cx = V::bcast(&CX[0 + 1][4]);
         X1_0 = V::fma(cx, E4_0, X1_0);
         X1_1 = V::fma(cx, E4_1, X1_1);
         X1_2 = V::fma(cx, E4_2, X1_2);
         X1_3 = V::fma(cx, E4_3, X1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(9 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(9 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(9 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(9 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(9 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(9 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(9 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(9 - q) * is, (X1_3 - Y1_3) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, E1_0, X1_0);
+        X1_1 = V::fma(cx, E1_1, X1_1);
+        X1_2 = V::fma(cx, E1_2, X1_2);
+        X1_3 = V::fma(cx, E1_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, O1_0, Y1_0);
+        Y1_1 = V::fma(cy, O1_1, Y1_1);
+        Y1_2 = V::fma(cy, O1_2, Y1_2);
+        Y1_3 = V::fma(cy, O1_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, E2_0, X1_0);
+        X1_1 = V::fma(cx, E2_1, X1_1);
+        X1_2 = V::fma(cx, E2_2, X1_2);
+        X1_3 = V::fma(cx, E2_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, O2_0, Y1_0);
+        Y1_1 = V::fma(cy, O2_1, Y1_1);
+        Y1_2 = V::fma(cy, O2_2, Y1_2);
+        Y1_3 = V::fma(cy, O2_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, E3_0, X1_0);
+        X1_1 = V::fma(cx, E3_1, X1_1);
+        X1_2 = V::fma(cx, E3_2, X1_2);
+        X1_3 = V::fma(cx, E3_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, O3_0, Y1_0);
+        Y1_1 = V::fma(cy, O3_1, Y1_1);
+        Y1_2 = V::fma(cy, O3_2, Y1_2);
+        Y1_3 = V::fma(cy, O3_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][4]);
+        X0_0 = V::fma(cx, E4_0, X0_0);
+        X0_1 = V::fma(cx, E4_1, X0_1);
+        X0_2 = V::fma(cx, E4_2, X0_2);
+        X0_3 = V::fma(cx, E4_3, X0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][4]);
+        X1_0 = V::fma(cx, E4_0, X1_0);
+        X1_1 = V::fma(cx, E4_1, X1_1);
+        X1_2 = V::fma(cx, E4_2, X1_2);
+        X1_3 = V::fma(cx, E4_3, X1_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(9 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(9 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 2 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(9 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 2 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(9 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[4 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
       { const T cy = V::bcast(&CY[4 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
       { const T cx = V::bcast(&CX[4 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -74914,141 +78472,259 @@ MFG_INLINE void gen_e8_10x9_q2k4_d(const double* MFG_RESTRICT S, const double* M
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 5 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
     const T E4_3 = V::load(up3 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
-        X1_2 = V::fma(cx, O0_2, X1_2);
-        X1_3 = V::fma(cx, O0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
-        Y1_2 = V::fma(cy, E0_2, Y1_2);
-        Y1_3 = V::fma(cy, E0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
         X1_2 = V::fma(cx, O1_2, X1_2);
         X1_3 = V::fma(cx, O1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
         Y1_2 = V::fma(cy, E1_2, Y1_2);
         Y1_3 = V::fma(cy, E1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
         X1_2 = V::fma(cx, O2_2, X1_2);
         X1_3 = V::fma(cx, O2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
         Y1_2 = V::fma(cy, E2_2, Y1_2);
         Y1_3 = V::fma(cy, E2_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
         X0_2 = V::fma(cx, O3_2, X0_2);
         X0_3 = V::fma(cx, O3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
         Y0_2 = V::fma(cy, E3_2, Y0_2);
         Y0_3 = V::fma(cy, E3_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
         X1_2 = V::fma(cx, O3_2, X1_2);
         X1_3 = V::fma(cx, O3_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
         Y1_2 = V::fma(cy, E3_2, Y1_2);
         Y1_3 = V::fma(cy, E3_3, Y1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, E4_0, Y0_0);
         Y0_1 = V::fma(cy, E4_1, Y0_1);
         Y0_2 = V::fma(cy, E4_2, Y0_2);
         Y0_3 = V::fma(cy, E4_3, Y0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][4]);
+      { const T cy = V::bcast(&CY[0 + 1][4]);
         Y1_0 = V::fma(cy, E4_0, Y1_0);
         Y1_1 = V::fma(cy, E4_1, Y1_1);
         Y1_2 = V::fma(cy, E4_2, Y1_2);
         Y1_3 = V::fma(cy, E4_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(9 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(9 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(9 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(9 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(9 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(9 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(9 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(9 - q) * is, (X1_3 - Y1_3) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, O1_0, X1_0);
+        X1_1 = V::fma(cx, O1_1, X1_1);
+        X1_2 = V::fma(cx, O1_2, X1_2);
+        X1_3 = V::fma(cx, O1_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, E1_0, Y1_0);
+        Y1_1 = V::fma(cy, E1_1, Y1_1);
+        Y1_2 = V::fma(cy, E1_2, Y1_2);
+        Y1_3 = V::fma(cy, E1_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, O2_0, X1_0);
+        X1_1 = V::fma(cx, O2_1, X1_1);
+        X1_2 = V::fma(cx, O2_2, X1_2);
+        X1_3 = V::fma(cx, O2_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, E2_0, Y1_0);
+        Y1_1 = V::fma(cy, E2_1, Y1_1);
+        Y1_2 = V::fma(cy, E2_2, Y1_2);
+        Y1_3 = V::fma(cy, E2_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, O3_0, X1_0);
+        X1_1 = V::fma(cx, O3_1, X1_1);
+        X1_2 = V::fma(cx, O3_2, X1_2);
+        X1_3 = V::fma(cx, O3_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, E3_0, Y1_0);
+        Y1_1 = V::fma(cy, E3_1, Y1_1);
+        Y1_2 = V::fma(cy, E3_2, Y1_2);
+        Y1_3 = V::fma(cy, E3_3, Y1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][4]);
+        Y0_0 = V::fma(cy, E4_0, Y0_0);
+        Y0_1 = V::fma(cy, E4_1, Y0_1);
+        Y0_2 = V::fma(cy, E4_2, Y0_2);
+        Y0_3 = V::fma(cy, E4_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][4]);
+        Y1_0 = V::fma(cy, E4_0, Y1_0);
+        Y1_1 = V::fma(cy, E4_1, Y1_1);
+        Y1_2 = V::fma(cy, E4_2, Y1_2);
+        Y1_3 = V::fma(cy, E4_3, Y1_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(9 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(9 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 2 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(9 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 2 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(9 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[4 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
       { const T cy = V::bcast(&CY[4 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
       { const T cx = V::bcast(&CX[4 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -75141,18 +78817,18 @@ MFG_INLINE void gen_e8_2x3_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T E1_3 = V::load(up3 + 1 * is);
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -75209,18 +78885,18 @@ MFG_INLINE void gen_e8_2x3_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T E0_3 = ua0_3 + uc0_3, O0_3 = ua0_3 - uc0_3;
     const T E1_3 = V::load(up3 + 1 * is);
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
       { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
@@ -75281,18 +78957,18 @@ MFG_INLINE void gen_e8_3x4_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 2 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -75365,18 +79041,18 @@ MFG_INLINE void gen_e8_3x4_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 2 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -75452,79 +79128,77 @@ MFG_INLINE void gen_e8_4x5_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 3 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T E2_3 = V::load(up3 + 2 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
-        X1_2 = V::fma(cx, E0_2, X1_2);
-        X1_3 = V::fma(cx, E0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
-        Y1_2 = V::fma(cy, O0_2, Y1_2);
-        Y1_3 = V::fma(cy, O0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
         X1_2 = V::fma(cx, E1_2, X1_2);
         X1_3 = V::fma(cx, E1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
         Y1_2 = V::fma(cy, O1_2, Y1_2);
         Y1_3 = V::fma(cy, O1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
         X1_2 = V::fma(cx, E2_2, X1_2);
         X1_3 = V::fma(cx, E2_3, X1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X1_3 - Y1_3) * half); }
     }
   }
 }
@@ -75577,79 +79251,77 @@ MFG_INLINE void gen_e8_4x5_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua1_3 = V::load(up3 + 1 * is), uc1_3 = V::load(up3 + 3 * is);
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T E2_3 = V::load(up3 + 2 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
-        X1_2 = V::fma(cx, O0_2, X1_2);
-        X1_3 = V::fma(cx, O0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
-        Y1_2 = V::fma(cy, E0_2, Y1_2);
-        Y1_3 = V::fma(cy, E0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
         X1_2 = V::fma(cx, O1_2, X1_2);
         X1_3 = V::fma(cx, O1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
         Y1_2 = V::fma(cy, E1_2, Y1_2);
         Y1_3 = V::fma(cy, E1_3, Y1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
         Y1_2 = V::fma(cy, E2_2, Y1_2);
         Y1_3 = V::fma(cy, E2_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(3 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(3 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(3 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(3 - q) * is, (X1_3 - Y1_3) * half); }
     }
   }
 }
@@ -75706,91 +79378,89 @@ MFG_INLINE void gen_e8_5x6_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 3 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
-        X1_2 = V::fma(cx, E0_2, X1_2);
-        X1_3 = V::fma(cx, E0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
-        Y1_2 = V::fma(cy, O0_2, Y1_2);
-        Y1_3 = V::fma(cy, O0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
         X1_2 = V::fma(cx, E1_2, X1_2);
         X1_3 = V::fma(cx, E1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
         Y1_2 = V::fma(cy, O1_2, Y1_2);
         Y1_3 = V::fma(cy, O1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
         X1_2 = V::fma(cx, E2_2, X1_2);
         X1_3 = V::fma(cx, E2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
         Y1_2 = V::fma(cy, O2_2, Y1_2);
         Y1_3 = V::fma(cy, O2_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 12), E0_0, m); m = V::fma(V::bcast(S + 13), E1_0, m); m = V::fma(V::bcast(S + 14), E2_0, m); V::store(vp0 + (size_t)2 * is, m); }
@@ -75853,91 +79523,89 @@ MFG_INLINE void gen_e8_5x6_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T E1_3 = ua1_3 + uc1_3, O1_3 = ua1_3 - uc1_3;
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 3 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
-        X1_2 = V::fma(cx, O0_2, X1_2);
-        X1_3 = V::fma(cx, O0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
-        Y1_2 = V::fma(cy, E0_2, Y1_2);
-        Y1_3 = V::fma(cy, E0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
         X1_2 = V::fma(cx, O1_2, X1_2);
         X1_3 = V::fma(cx, O1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
         Y1_2 = V::fma(cy, E1_2, Y1_2);
         Y1_3 = V::fma(cy, E1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
         X1_2 = V::fma(cx, O2_2, X1_2);
         X1_3 = V::fma(cx, O2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
         Y1_2 = V::fma(cy, E2_2, Y1_2);
         Y1_3 = V::fma(cy, E2_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(4 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(4 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(4 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(4 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 12), O0_0, m); m = V::fma(V::bcast(S + 13), O1_0, m); m = V::fma(V::bcast(S + 14), O2_0, m); V::store(vp0 + (size_t)2 * is, m); }
@@ -76004,117 +79672,115 @@ MFG_INLINE void gen_e8_6x7_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 4 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T E3_3 = V::load(up3 + 3 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
-        X1_2 = V::fma(cx, E0_2, X1_2);
-        X1_3 = V::fma(cx, E0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
-        Y1_2 = V::fma(cy, O0_2, Y1_2);
-        Y1_3 = V::fma(cy, O0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
         X1_2 = V::fma(cx, E1_2, X1_2);
         X1_3 = V::fma(cx, E1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
         Y1_2 = V::fma(cy, O1_2, Y1_2);
         Y1_3 = V::fma(cy, O1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
         X1_2 = V::fma(cx, E2_2, X1_2);
         X1_3 = V::fma(cx, E2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
         Y1_2 = V::fma(cy, O2_2, Y1_2);
         Y1_3 = V::fma(cy, O2_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
         X0_2 = V::fma(cx, E3_2, X0_2);
         X0_3 = V::fma(cx, E3_3, X0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
         X1_2 = V::fma(cx, E3_2, X1_2);
         X1_3 = V::fma(cx, E3_3, X1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -76210,117 +79876,115 @@ MFG_INLINE void gen_e8_6x7_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua2_3 = V::load(up3 + 2 * is), uc2_3 = V::load(up3 + 4 * is);
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T E3_3 = V::load(up3 + 3 * is);
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
-        X1_2 = V::fma(cx, O0_2, X1_2);
-        X1_3 = V::fma(cx, O0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
-        Y1_2 = V::fma(cy, E0_2, Y1_2);
-        Y1_3 = V::fma(cy, E0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
         X1_2 = V::fma(cx, O1_2, X1_2);
         X1_3 = V::fma(cx, O1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
         Y1_2 = V::fma(cy, E1_2, Y1_2);
         Y1_3 = V::fma(cy, E1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
         X1_2 = V::fma(cx, O2_2, X1_2);
         X1_3 = V::fma(cx, O2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
         Y1_2 = V::fma(cy, E2_2, Y1_2);
         Y1_3 = V::fma(cy, E2_3, Y1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
         Y0_2 = V::fma(cy, E3_2, Y0_2);
         Y0_3 = V::fma(cy, E3_3, Y0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
         Y1_2 = V::fma(cy, E3_2, Y1_2);
         Y1_3 = V::fma(cy, E3_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(5 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(5 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(5 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(5 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -76420,129 +80084,127 @@ MFG_INLINE void gen_e8_7x8_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 4 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
-        X1_2 = V::fma(cx, E0_2, X1_2);
-        X1_3 = V::fma(cx, E0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
-        Y1_2 = V::fma(cy, O0_2, Y1_2);
-        Y1_3 = V::fma(cy, O0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
         X1_2 = V::fma(cx, E1_2, X1_2);
         X1_3 = V::fma(cx, E1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
         Y1_2 = V::fma(cy, O1_2, Y1_2);
         Y1_3 = V::fma(cy, O1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
         X1_2 = V::fma(cx, E2_2, X1_2);
         X1_3 = V::fma(cx, E2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
         Y1_2 = V::fma(cy, O2_2, Y1_2);
         Y1_3 = V::fma(cy, O2_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
         X0_2 = V::fma(cx, E3_2, X0_2);
         X0_3 = V::fma(cx, E3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
         Y0_2 = V::fma(cy, O3_2, Y0_2);
         Y0_3 = V::fma(cy, O3_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
         X1_2 = V::fma(cx, E3_2, X1_2);
         X1_3 = V::fma(cx, E3_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
         Y1_2 = V::fma(cy, O3_2, Y1_2);
         Y1_3 = V::fma(cy, O3_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -76654,129 +80316,127 @@ MFG_INLINE void gen_e8_7x8_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T E2_3 = ua2_3 + uc2_3, O2_3 = ua2_3 - uc2_3;
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 4 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
-    int hfull = 2; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
-        X1_2 = V::fma(cx, O0_2, X1_2);
-        X1_3 = V::fma(cx, O0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
-        Y1_2 = V::fma(cy, E0_2, Y1_2);
-        Y1_3 = V::fma(cy, E0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
         X1_2 = V::fma(cx, O1_2, X1_2);
         X1_3 = V::fma(cx, O1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
         Y1_2 = V::fma(cy, E1_2, Y1_2);
         Y1_3 = V::fma(cy, E1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
         X1_2 = V::fma(cx, O2_2, X1_2);
         X1_3 = V::fma(cx, O2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
         Y1_2 = V::fma(cy, E2_2, Y1_2);
         Y1_3 = V::fma(cy, E2_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
         X0_2 = V::fma(cx, O3_2, X0_2);
         X0_3 = V::fma(cx, O3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
         Y0_2 = V::fma(cy, E3_2, Y0_2);
         Y0_3 = V::fma(cy, E3_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
         X1_2 = V::fma(cx, O3_2, X1_2);
         X1_3 = V::fma(cx, O3_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
         Y1_2 = V::fma(cy, E3_2, Y1_2);
         Y1_3 = V::fma(cy, E3_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(6 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(6 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(6 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(6 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
       { const T cx = V::bcast(&CX[2 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
       { const T cy = V::bcast(&CY[2 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
       { const T cx = V::bcast(&CX[2 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -76892,127 +80552,245 @@ MFG_INLINE void gen_e8_8x9_q2k4_v(const double* MFG_RESTRICT S, const double* MF
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 5 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
     const T E4_3 = V::load(up3 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
-        X1_2 = V::fma(cx, E0_2, X1_2);
-        X1_3 = V::fma(cx, E0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
-        Y1_2 = V::fma(cy, O0_2, Y1_2);
-        Y1_3 = V::fma(cy, O0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
         X1_2 = V::fma(cx, E1_2, X1_2);
         X1_3 = V::fma(cx, E1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
         Y1_2 = V::fma(cy, O1_2, Y1_2);
         Y1_3 = V::fma(cy, O1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
         X1_2 = V::fma(cx, E2_2, X1_2);
         X1_3 = V::fma(cx, E2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
         Y1_2 = V::fma(cy, O2_2, Y1_2);
         Y1_3 = V::fma(cy, O2_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
         X0_2 = V::fma(cx, E3_2, X0_2);
         X0_3 = V::fma(cx, E3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
         Y0_2 = V::fma(cy, O3_2, Y0_2);
         Y0_3 = V::fma(cy, O3_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
         X1_2 = V::fma(cx, E3_2, X1_2);
         X1_3 = V::fma(cx, E3_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
         Y1_2 = V::fma(cy, O3_2, Y1_2);
         Y1_3 = V::fma(cy, O3_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, E4_0, X0_0);
         X0_1 = V::fma(cx, E4_1, X0_1);
         X0_2 = V::fma(cx, E4_2, X0_2);
         X0_3 = V::fma(cx, E4_3, X0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][4]);
+      { const T cx = V::bcast(&CX[0 + 1][4]);
         X1_0 = V::fma(cx, E4_0, X1_0);
         X1_1 = V::fma(cx, E4_1, X1_1);
         X1_2 = V::fma(cx, E4_2, X1_2);
         X1_3 = V::fma(cx, E4_3, X1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X1_3 - Y1_3) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, E1_0, X1_0);
+        X1_1 = V::fma(cx, E1_1, X1_1);
+        X1_2 = V::fma(cx, E1_2, X1_2);
+        X1_3 = V::fma(cx, E1_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, O1_0, Y1_0);
+        Y1_1 = V::fma(cy, O1_1, Y1_1);
+        Y1_2 = V::fma(cy, O1_2, Y1_2);
+        Y1_3 = V::fma(cy, O1_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, E2_0, X1_0);
+        X1_1 = V::fma(cx, E2_1, X1_1);
+        X1_2 = V::fma(cx, E2_2, X1_2);
+        X1_3 = V::fma(cx, E2_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, O2_0, Y1_0);
+        Y1_1 = V::fma(cy, O2_1, Y1_1);
+        Y1_2 = V::fma(cy, O2_2, Y1_2);
+        Y1_3 = V::fma(cy, O2_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, E3_0, X1_0);
+        X1_1 = V::fma(cx, E3_1, X1_1);
+        X1_2 = V::fma(cx, E3_2, X1_2);
+        X1_3 = V::fma(cx, E3_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, O3_0, Y1_0);
+        Y1_1 = V::fma(cy, O3_1, Y1_1);
+        Y1_2 = V::fma(cy, O3_2, Y1_2);
+        Y1_3 = V::fma(cy, O3_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][4]);
+        X0_0 = V::fma(cx, E4_0, X0_0);
+        X0_1 = V::fma(cx, E4_1, X0_1);
+        X0_2 = V::fma(cx, E4_2, X0_2);
+        X0_3 = V::fma(cx, E4_3, X0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][4]);
+        X1_0 = V::fma(cx, E4_0, X1_0);
+        X1_1 = V::fma(cx, E4_1, X1_1);
+        X1_2 = V::fma(cx, E4_2, X1_2);
+        X1_3 = V::fma(cx, E4_3, X1_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 2 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 2 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X1_3 - Y1_3) * half); }
     }
   }
 }
@@ -77081,127 +80859,245 @@ MFG_INLINE void gen_e8_8x9_q2k4_d(const double* MFG_RESTRICT S, const double* MF
     const T ua3_3 = V::load(up3 + 3 * is), uc3_3 = V::load(up3 + 5 * is);
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
     const T E4_3 = V::load(up3 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
-        X1_2 = V::fma(cx, O0_2, X1_2);
-        X1_3 = V::fma(cx, O0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
-        Y1_2 = V::fma(cy, E0_2, Y1_2);
-        Y1_3 = V::fma(cy, E0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
         X1_2 = V::fma(cx, O1_2, X1_2);
         X1_3 = V::fma(cx, O1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
         Y1_2 = V::fma(cy, E1_2, Y1_2);
         Y1_3 = V::fma(cy, E1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
         X1_2 = V::fma(cx, O2_2, X1_2);
         X1_3 = V::fma(cx, O2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
         Y1_2 = V::fma(cy, E2_2, Y1_2);
         Y1_3 = V::fma(cy, E2_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
         X0_2 = V::fma(cx, O3_2, X0_2);
         X0_3 = V::fma(cx, O3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
         Y0_2 = V::fma(cy, E3_2, Y0_2);
         Y0_3 = V::fma(cy, E3_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
         X1_2 = V::fma(cx, O3_2, X1_2);
         X1_3 = V::fma(cx, O3_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
         Y1_2 = V::fma(cy, E3_2, Y1_2);
         Y1_3 = V::fma(cy, E3_3, Y1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, E4_0, Y0_0);
         Y0_1 = V::fma(cy, E4_1, Y0_1);
         Y0_2 = V::fma(cy, E4_2, Y0_2);
         Y0_3 = V::fma(cy, E4_3, Y0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][4]);
+      { const T cy = V::bcast(&CY[0 + 1][4]);
         Y1_0 = V::fma(cy, E4_0, Y1_0);
         Y1_1 = V::fma(cy, E4_1, Y1_1);
         Y1_2 = V::fma(cy, E4_2, Y1_2);
         Y1_3 = V::fma(cy, E4_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X1_3 - Y1_3) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, O1_0, X1_0);
+        X1_1 = V::fma(cx, O1_1, X1_1);
+        X1_2 = V::fma(cx, O1_2, X1_2);
+        X1_3 = V::fma(cx, O1_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, E1_0, Y1_0);
+        Y1_1 = V::fma(cy, E1_1, Y1_1);
+        Y1_2 = V::fma(cy, E1_2, Y1_2);
+        Y1_3 = V::fma(cy, E1_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, O2_0, X1_0);
+        X1_1 = V::fma(cx, O2_1, X1_1);
+        X1_2 = V::fma(cx, O2_2, X1_2);
+        X1_3 = V::fma(cx, O2_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, E2_0, Y1_0);
+        Y1_1 = V::fma(cy, E2_1, Y1_1);
+        Y1_2 = V::fma(cy, E2_2, Y1_2);
+        Y1_3 = V::fma(cy, E2_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, O3_0, X1_0);
+        X1_1 = V::fma(cx, O3_1, X1_1);
+        X1_2 = V::fma(cx, O3_2, X1_2);
+        X1_3 = V::fma(cx, O3_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, E3_0, Y1_0);
+        Y1_1 = V::fma(cy, E3_1, Y1_1);
+        Y1_2 = V::fma(cy, E3_2, Y1_2);
+        Y1_3 = V::fma(cy, E3_3, Y1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][4]);
+        Y0_0 = V::fma(cy, E4_0, Y0_0);
+        Y0_1 = V::fma(cy, E4_1, Y0_1);
+        Y0_2 = V::fma(cy, E4_2, Y0_2);
+        Y0_3 = V::fma(cy, E4_3, Y0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][4]);
+        Y1_0 = V::fma(cy, E4_0, Y1_0);
+        Y1_1 = V::fma(cy, E4_1, Y1_1);
+        Y1_2 = V::fma(cy, E4_2, Y1_2);
+        Y1_3 = V::fma(cy, E4_3, Y1_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 2 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(7 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 2 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(7 - q) * is, (X1_3 - Y1_3) * half); }
     }
   }
 }
@@ -77274,139 +81170,269 @@ MFG_INLINE void gen_e8_9x10_q2k4_v(const double* MFG_RESTRICT S, const double* M
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
     const T ua4_3 = V::load(up3 + 4 * is), uc4_3 = V::load(up3 + 5 * is);
     const T E4_3 = ua4_3 + uc4_3, O4_3 = ua4_3 - uc4_3;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
-        X0_2 = V::fma(cx, E0_2, X0_2);
-        X0_3 = V::fma(cx, E0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
-        Y0_2 = V::fma(cy, O0_2, Y0_2);
-        Y0_3 = V::fma(cy, O0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
-        X1_2 = V::fma(cx, E0_2, X1_2);
-        X1_3 = V::fma(cx, E0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
-        Y1_2 = V::fma(cy, O0_2, Y1_2);
-        Y1_3 = V::fma(cy, O0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
         X0_2 = V::fma(cx, E1_2, X0_2);
         X0_3 = V::fma(cx, E1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
         Y0_2 = V::fma(cy, O1_2, Y0_2);
         Y0_3 = V::fma(cy, O1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
         X1_2 = V::fma(cx, E1_2, X1_2);
         X1_3 = V::fma(cx, E1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
         Y1_2 = V::fma(cy, O1_2, Y1_2);
         Y1_3 = V::fma(cy, O1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
         X0_2 = V::fma(cx, E2_2, X0_2);
         X0_3 = V::fma(cx, E2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
         Y0_2 = V::fma(cy, O2_2, Y0_2);
         Y0_3 = V::fma(cy, O2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
         X1_2 = V::fma(cx, E2_2, X1_2);
         X1_3 = V::fma(cx, E2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
         Y1_2 = V::fma(cy, O2_2, Y1_2);
         Y1_3 = V::fma(cy, O2_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
         X0_2 = V::fma(cx, E3_2, X0_2);
         X0_3 = V::fma(cx, E3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
         Y0_2 = V::fma(cy, O3_2, Y0_2);
         Y0_3 = V::fma(cy, O3_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
         X1_2 = V::fma(cx, E3_2, X1_2);
         X1_3 = V::fma(cx, E3_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
         Y1_2 = V::fma(cy, O3_2, Y1_2);
         Y1_3 = V::fma(cy, O3_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, E4_0, X0_0);
         X0_1 = V::fma(cx, E4_1, X0_1);
         X0_2 = V::fma(cx, E4_2, X0_2);
         X0_3 = V::fma(cx, E4_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, O4_0, Y0_0);
         Y0_1 = V::fma(cy, O4_1, Y0_1);
         Y0_2 = V::fma(cy, O4_2, Y0_2);
         Y0_3 = V::fma(cy, O4_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][4]);
+      { const T cx = V::bcast(&CX[0 + 1][4]);
         X1_0 = V::fma(cx, E4_0, X1_0);
         X1_1 = V::fma(cx, E4_1, X1_1);
         X1_2 = V::fma(cx, E4_2, X1_2);
         X1_3 = V::fma(cx, E4_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][4]);
+      { const T cy = V::bcast(&CY[0 + 1][4]);
         Y1_0 = V::fma(cy, O4_0, Y1_0);
         Y1_1 = V::fma(cy, O4_1, Y1_1);
         Y1_2 = V::fma(cy, O4_2, Y1_2);
         Y1_3 = V::fma(cy, O4_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X1_3 - Y1_3) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
+        X0_2 = cx * E0_2;
+        X0_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
+        Y0_2 = cy * O0_2;
+        Y0_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
+        X1_2 = cx * E0_2;
+        X1_3 = cx * E0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
+        Y1_2 = cy * O0_2;
+        Y1_3 = cy * O0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, E1_0, X0_0);
+        X0_1 = V::fma(cx, E1_1, X0_1);
+        X0_2 = V::fma(cx, E1_2, X0_2);
+        X0_3 = V::fma(cx, E1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, O1_0, Y0_0);
+        Y0_1 = V::fma(cy, O1_1, Y0_1);
+        Y0_2 = V::fma(cy, O1_2, Y0_2);
+        Y0_3 = V::fma(cy, O1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, E1_0, X1_0);
+        X1_1 = V::fma(cx, E1_1, X1_1);
+        X1_2 = V::fma(cx, E1_2, X1_2);
+        X1_3 = V::fma(cx, E1_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, O1_0, Y1_0);
+        Y1_1 = V::fma(cy, O1_1, Y1_1);
+        Y1_2 = V::fma(cy, O1_2, Y1_2);
+        Y1_3 = V::fma(cy, O1_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, E2_0, X0_0);
+        X0_1 = V::fma(cx, E2_1, X0_1);
+        X0_2 = V::fma(cx, E2_2, X0_2);
+        X0_3 = V::fma(cx, E2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, O2_0, Y0_0);
+        Y0_1 = V::fma(cy, O2_1, Y0_1);
+        Y0_2 = V::fma(cy, O2_2, Y0_2);
+        Y0_3 = V::fma(cy, O2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, E2_0, X1_0);
+        X1_1 = V::fma(cx, E2_1, X1_1);
+        X1_2 = V::fma(cx, E2_2, X1_2);
+        X1_3 = V::fma(cx, E2_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, O2_0, Y1_0);
+        Y1_1 = V::fma(cy, O2_1, Y1_1);
+        Y1_2 = V::fma(cy, O2_2, Y1_2);
+        Y1_3 = V::fma(cy, O2_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, E3_0, X0_0);
+        X0_1 = V::fma(cx, E3_1, X0_1);
+        X0_2 = V::fma(cx, E3_2, X0_2);
+        X0_3 = V::fma(cx, E3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, O3_0, Y0_0);
+        Y0_1 = V::fma(cy, O3_1, Y0_1);
+        Y0_2 = V::fma(cy, O3_2, Y0_2);
+        Y0_3 = V::fma(cy, O3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, E3_0, X1_0);
+        X1_1 = V::fma(cx, E3_1, X1_1);
+        X1_2 = V::fma(cx, E3_2, X1_2);
+        X1_3 = V::fma(cx, E3_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, O3_0, Y1_0);
+        Y1_1 = V::fma(cy, O3_1, Y1_1);
+        Y1_2 = V::fma(cy, O3_2, Y1_2);
+        Y1_3 = V::fma(cy, O3_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][4]);
+        X0_0 = V::fma(cx, E4_0, X0_0);
+        X0_1 = V::fma(cx, E4_1, X0_1);
+        X0_2 = V::fma(cx, E4_2, X0_2);
+        X0_3 = V::fma(cx, E4_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][4]);
+        Y0_0 = V::fma(cy, O4_0, Y0_0);
+        Y0_1 = V::fma(cy, O4_1, Y0_1);
+        Y0_2 = V::fma(cy, O4_2, Y0_2);
+        Y0_3 = V::fma(cy, O4_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][4]);
+        X1_0 = V::fma(cx, E4_0, X1_0);
+        X1_1 = V::fma(cx, E4_1, X1_1);
+        X1_2 = V::fma(cx, E4_2, X1_2);
+        X1_3 = V::fma(cx, E4_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][4]);
+        Y1_0 = V::fma(cy, O4_0, Y1_0);
+        Y1_1 = V::fma(cy, O4_1, Y1_1);
+        Y1_2 = V::fma(cy, O4_2, Y1_2);
+        Y1_3 = V::fma(cy, O4_3, Y1_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 2 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 2 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 40), E0_0, m); m = V::fma(V::bcast(S + 41), E1_0, m); m = V::fma(V::bcast(S + 42), E2_0, m); m = V::fma(V::bcast(S + 43), E3_0, m); m = V::fma(V::bcast(S + 44), E4_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -77485,139 +81511,269 @@ MFG_INLINE void gen_e8_9x10_q2k4_d(const double* MFG_RESTRICT S, const double* M
     const T E3_3 = ua3_3 + uc3_3, O3_3 = ua3_3 - uc3_3;
     const T ua4_3 = V::load(up3 + 4 * is), uc4_3 = V::load(up3 + 5 * is);
     const T E4_3 = ua4_3 + uc4_3, O4_3 = ua4_3 - uc4_3;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 2) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero(), X0_2 = V::zero(), Y0_2 = V::zero(), X0_3 = V::zero(), Y0_3 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero(), X1_2 = V::zero(), Y1_2 = V::zero(), X1_3 = V::zero(), Y1_3 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
-        X0_2 = V::fma(cx, O0_2, X0_2);
-        X0_3 = V::fma(cx, O0_3, X0_3);
+    {   // q-block rows 0..1 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
-        Y0_2 = V::fma(cy, E0_2, Y0_2);
-        Y0_3 = V::fma(cy, E0_3, Y0_3);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
-        X1_2 = V::fma(cx, O0_2, X1_2);
-        X1_3 = V::fma(cx, O0_3, X1_3);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
-        Y1_2 = V::fma(cy, E0_2, Y1_2);
-        Y1_3 = V::fma(cy, E0_3, Y1_3);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
         X0_2 = V::fma(cx, O1_2, X0_2);
         X0_3 = V::fma(cx, O1_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
         Y0_2 = V::fma(cy, E1_2, Y0_2);
         Y0_3 = V::fma(cy, E1_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
         X1_2 = V::fma(cx, O1_2, X1_2);
         X1_3 = V::fma(cx, O1_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
         Y1_2 = V::fma(cy, E1_2, Y1_2);
         Y1_3 = V::fma(cy, E1_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
         X0_2 = V::fma(cx, O2_2, X0_2);
         X0_3 = V::fma(cx, O2_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
         Y0_2 = V::fma(cy, E2_2, Y0_2);
         Y0_3 = V::fma(cy, E2_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
         X1_2 = V::fma(cx, O2_2, X1_2);
         X1_3 = V::fma(cx, O2_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
         Y1_2 = V::fma(cy, E2_2, Y1_2);
         Y1_3 = V::fma(cy, E2_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
         X0_2 = V::fma(cx, O3_2, X0_2);
         X0_3 = V::fma(cx, O3_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
         Y0_2 = V::fma(cy, E3_2, Y0_2);
         Y0_3 = V::fma(cy, E3_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
         X1_2 = V::fma(cx, O3_2, X1_2);
         X1_3 = V::fma(cx, O3_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
         Y1_2 = V::fma(cy, E3_2, Y1_2);
         Y1_3 = V::fma(cy, E3_3, Y1_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, O4_0, X0_0);
         X0_1 = V::fma(cx, O4_1, X0_1);
         X0_2 = V::fma(cx, O4_2, X0_2);
         X0_3 = V::fma(cx, O4_3, X0_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, E4_0, Y0_0);
         Y0_1 = V::fma(cy, E4_1, Y0_1);
         Y0_2 = V::fma(cy, E4_2, Y0_2);
         Y0_3 = V::fma(cy, E4_3, Y0_3);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][4]);
+      { const T cx = V::bcast(&CX[0 + 1][4]);
         X1_0 = V::fma(cx, O4_0, X1_0);
         X1_1 = V::fma(cx, O4_1, X1_1);
         X1_2 = V::fma(cx, O4_2, X1_2);
         X1_3 = V::fma(cx, O4_3, X1_3);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][4]);
+      { const T cy = V::bcast(&CY[0 + 1][4]);
         Y1_0 = V::fma(cy, E4_0, Y1_0);
         Y1_1 = V::fma(cy, E4_1, Y1_1);
         Y1_2 = V::fma(cy, E4_2, Y1_2);
         Y1_3 = V::fma(cy, E4_3, Y1_3);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      if (2 < nkb) { const int q = q0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
-      if (3 < nkb) { const int q = q0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
-      if (2 < nkb) { const int q = q0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X1_2 - Y1_2) * half); }
-      if (3 < nkb) { const int q = q0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X1_3 - Y1_3) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 0 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 0 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 0 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 0 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X1_3 - Y1_3) * half); }
+    }
+    {   // q-block rows 2..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1, X0_2, Y0_2, X0_3, Y0_3;
+      T X1_0, Y1_0, X1_1, Y1_1, X1_2, Y1_2, X1_3, Y1_3;
+      { const T cx = V::bcast(&CX[2 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
+        X0_2 = cx * O0_2;
+        X0_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
+        Y0_2 = cy * E0_2;
+        Y0_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
+        X1_2 = cx * O0_2;
+        X1_3 = cx * O0_3;
+      }
+      { const T cy = V::bcast(&CY[2 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
+        Y1_2 = cy * E0_2;
+        Y1_3 = cy * E0_3;
+      }
+      { const T cx = V::bcast(&CX[2 + 0][1]);
+        X0_0 = V::fma(cx, O1_0, X0_0);
+        X0_1 = V::fma(cx, O1_1, X0_1);
+        X0_2 = V::fma(cx, O1_2, X0_2);
+        X0_3 = V::fma(cx, O1_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][1]);
+        Y0_0 = V::fma(cy, E1_0, Y0_0);
+        Y0_1 = V::fma(cy, E1_1, Y0_1);
+        Y0_2 = V::fma(cy, E1_2, Y0_2);
+        Y0_3 = V::fma(cy, E1_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][1]);
+        X1_0 = V::fma(cx, O1_0, X1_0);
+        X1_1 = V::fma(cx, O1_1, X1_1);
+        X1_2 = V::fma(cx, O1_2, X1_2);
+        X1_3 = V::fma(cx, O1_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][1]);
+        Y1_0 = V::fma(cy, E1_0, Y1_0);
+        Y1_1 = V::fma(cy, E1_1, Y1_1);
+        Y1_2 = V::fma(cy, E1_2, Y1_2);
+        Y1_3 = V::fma(cy, E1_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][2]);
+        X0_0 = V::fma(cx, O2_0, X0_0);
+        X0_1 = V::fma(cx, O2_1, X0_1);
+        X0_2 = V::fma(cx, O2_2, X0_2);
+        X0_3 = V::fma(cx, O2_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][2]);
+        Y0_0 = V::fma(cy, E2_0, Y0_0);
+        Y0_1 = V::fma(cy, E2_1, Y0_1);
+        Y0_2 = V::fma(cy, E2_2, Y0_2);
+        Y0_3 = V::fma(cy, E2_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][2]);
+        X1_0 = V::fma(cx, O2_0, X1_0);
+        X1_1 = V::fma(cx, O2_1, X1_1);
+        X1_2 = V::fma(cx, O2_2, X1_2);
+        X1_3 = V::fma(cx, O2_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][2]);
+        Y1_0 = V::fma(cy, E2_0, Y1_0);
+        Y1_1 = V::fma(cy, E2_1, Y1_1);
+        Y1_2 = V::fma(cy, E2_2, Y1_2);
+        Y1_3 = V::fma(cy, E2_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][3]);
+        X0_0 = V::fma(cx, O3_0, X0_0);
+        X0_1 = V::fma(cx, O3_1, X0_1);
+        X0_2 = V::fma(cx, O3_2, X0_2);
+        X0_3 = V::fma(cx, O3_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][3]);
+        Y0_0 = V::fma(cy, E3_0, Y0_0);
+        Y0_1 = V::fma(cy, E3_1, Y0_1);
+        Y0_2 = V::fma(cy, E3_2, Y0_2);
+        Y0_3 = V::fma(cy, E3_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][3]);
+        X1_0 = V::fma(cx, O3_0, X1_0);
+        X1_1 = V::fma(cx, O3_1, X1_1);
+        X1_2 = V::fma(cx, O3_2, X1_2);
+        X1_3 = V::fma(cx, O3_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][3]);
+        Y1_0 = V::fma(cy, E3_0, Y1_0);
+        Y1_1 = V::fma(cy, E3_1, Y1_1);
+        Y1_2 = V::fma(cy, E3_2, Y1_2);
+        Y1_3 = V::fma(cy, E3_3, Y1_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 0][4]);
+        X0_0 = V::fma(cx, O4_0, X0_0);
+        X0_1 = V::fma(cx, O4_1, X0_1);
+        X0_2 = V::fma(cx, O4_2, X0_2);
+        X0_3 = V::fma(cx, O4_3, X0_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 0][4]);
+        Y0_0 = V::fma(cy, E4_0, Y0_0);
+        Y0_1 = V::fma(cy, E4_1, Y0_1);
+        Y0_2 = V::fma(cy, E4_2, Y0_2);
+        Y0_3 = V::fma(cy, E4_3, Y0_3);
+      }
+      { const T cx = V::bcast(&CX[2 + 1][4]);
+        X1_0 = V::fma(cx, O4_0, X1_0);
+        X1_1 = V::fma(cx, O4_1, X1_1);
+        X1_2 = V::fma(cx, O4_2, X1_2);
+        X1_3 = V::fma(cx, O4_3, X1_3);
+      }
+      { const T cy = V::bcast(&CY[2 + 1][4]);
+        Y1_0 = V::fma(cy, E4_0, Y1_0);
+        Y1_1 = V::fma(cy, E4_1, Y1_1);
+        Y1_2 = V::fma(cy, E4_2, Y1_2);
+        Y1_3 = V::fma(cy, E4_3, Y1_3);
+      }
+      { const int q = 2 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 2 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      if (2 < nkb) { const int q = 2 + 0; V::store(vp2 + (size_t)q * is, (X0_2 + Y0_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X0_2 - Y0_2) * half); }
+      if (3 < nkb) { const int q = 2 + 0; V::store(vp3 + (size_t)q * is, (X0_3 + Y0_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X0_3 - Y0_3) * half); }
+      { const int q = 2 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 2 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      if (2 < nkb) { const int q = 2 + 1; V::store(vp2 + (size_t)q * is, (X1_2 + Y1_2) * half); V::store(vp2 + (size_t)(8 - q) * is, (X1_2 - Y1_2) * half); }
+      if (3 < nkb) { const int q = 2 + 1; V::store(vp3 + (size_t)q * is, (X1_3 + Y1_3) * half); V::store(vp3 + (size_t)(8 - q) * is, (X1_3 - Y1_3) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 40), O0_0, m); m = V::fma(V::bcast(S + 41), O1_0, m); m = V::fma(V::bcast(S + 42), O2_0, m); m = V::fma(V::bcast(S + 43), O3_0, m); m = V::fma(V::bcast(S + 44), O4_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -77657,14 +81813,14 @@ MFG_INLINE void gen_e8_3x2_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua0_1 = V::load(up1 + 0 * is), uc0_1 = V::load(up1 + 1 * is);
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
       if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
@@ -77705,14 +81861,14 @@ MFG_INLINE void gen_e8_3x2_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua0_1 = V::load(up1 + 0 * is), uc0_1 = V::load(up1 + 1 * is);
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(2 - q) * is, (X0_0 - Y0_0) * half); }
       if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(2 - q) * is, (X0_1 - Y0_1) * half); }
@@ -77755,23 +81911,23 @@ MFG_INLINE void gen_e8_4x3_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     const T E1_1 = V::load(up1 + 1 * is);
     {   // q tail: 2 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -77820,23 +81976,23 @@ MFG_INLINE void gen_e8_4x3_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     const T E1_1 = V::load(up1 + 1 * is);
     {   // q tail: 2 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
@@ -77887,23 +82043,23 @@ MFG_INLINE void gen_e8_5x4_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua1_1 = V::load(up1 + 1 * is), uc1_1 = V::load(up1 + 2 * is);
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     {   // q tail: 2 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -77966,23 +82122,23 @@ MFG_INLINE void gen_e8_5x4_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua1_1 = V::load(up1 + 1 * is), uc1_1 = V::load(up1 + 2 * is);
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     {   // q tail: 2 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -78047,32 +82203,32 @@ MFG_INLINE void gen_e8_6x5_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     const T E2_1 = V::load(up1 + 2 * is);
     {   // q tail: 3 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 2][0]);
-        X2_0 = V::fma(cx, E0_0, X2_0);
-        X2_1 = V::fma(cx, E0_1, X2_1);
+        X2_0 = cx * E0_0;
+        X2_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 2][0]);
-        Y2_0 = V::fma(cy, O0_0, Y2_0);
-        Y2_1 = V::fma(cy, O0_1, Y2_1);
+        Y2_0 = cy * O0_0;
+        Y2_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -78155,32 +82311,32 @@ MFG_INLINE void gen_e8_6x5_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     const T E2_1 = V::load(up1 + 2 * is);
     {   // q tail: 3 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 2][0]);
-        X2_0 = V::fma(cx, O0_0, X2_0);
-        X2_1 = V::fma(cx, O0_1, X2_1);
+        X2_0 = cx * O0_0;
+        X2_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 2][0]);
-        Y2_0 = V::fma(cy, E0_0, Y2_0);
-        Y2_1 = V::fma(cy, E0_1, Y2_1);
+        Y2_0 = cy * E0_0;
+        Y2_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -78265,32 +82421,32 @@ MFG_INLINE void gen_e8_7x6_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 3 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     {   // q tail: 3 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 2][0]);
-        X2_0 = V::fma(cx, E0_0, X2_0);
-        X2_1 = V::fma(cx, E0_1, X2_1);
+        X2_0 = cx * E0_0;
+        X2_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 2][0]);
-        Y2_0 = V::fma(cy, O0_0, Y2_0);
-        Y2_1 = V::fma(cy, O0_1, Y2_1);
+        Y2_0 = cy * O0_0;
+        Y2_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -78391,32 +82547,32 @@ MFG_INLINE void gen_e8_7x6_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 3 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     {   // q tail: 3 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 2][0]);
-        X2_0 = V::fma(cx, O0_0, X2_0);
-        X2_1 = V::fma(cx, O0_1, X2_1);
+        X2_0 = cx * O0_0;
+        X2_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 2][0]);
-        Y2_0 = V::fma(cy, E0_0, Y2_0);
-        Y2_1 = V::fma(cy, E0_1, Y2_1);
+        Y2_0 = cy * E0_0;
+        Y2_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -78518,133 +82674,131 @@ MFG_INLINE void gen_e8_8x7_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 4 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T E3_1 = V::load(up1 + 3 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 4) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
-      T X3_0 = V::zero(), Y3_0 = V::zero(), X3_1 = V::zero(), Y3_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
+      T X3_0, Y3_0, X3_1, Y3_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 2][0]);
-        X2_0 = V::fma(cx, E0_0, X2_0);
-        X2_1 = V::fma(cx, E0_1, X2_1);
+      { const T cx = V::bcast(&CX[0 + 2][0]);
+        X2_0 = cx * E0_0;
+        X2_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 2][0]);
-        Y2_0 = V::fma(cy, O0_0, Y2_0);
-        Y2_1 = V::fma(cy, O0_1, Y2_1);
+      { const T cy = V::bcast(&CY[0 + 2][0]);
+        Y2_0 = cy * O0_0;
+        Y2_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 3][0]);
-        X3_0 = V::fma(cx, E0_0, X3_0);
-        X3_1 = V::fma(cx, E0_1, X3_1);
+      { const T cx = V::bcast(&CX[0 + 3][0]);
+        X3_0 = cx * E0_0;
+        X3_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 3][0]);
-        Y3_0 = V::fma(cy, O0_0, Y3_0);
-        Y3_1 = V::fma(cy, O0_1, Y3_1);
+      { const T cy = V::bcast(&CY[0 + 3][0]);
+        Y3_0 = cy * O0_0;
+        Y3_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][1]);
+      { const T cx = V::bcast(&CX[0 + 2][1]);
         X2_0 = V::fma(cx, E1_0, X2_0);
         X2_1 = V::fma(cx, E1_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][1]);
+      { const T cy = V::bcast(&CY[0 + 2][1]);
         Y2_0 = V::fma(cy, O1_0, Y2_0);
         Y2_1 = V::fma(cy, O1_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][1]);
+      { const T cx = V::bcast(&CX[0 + 3][1]);
         X3_0 = V::fma(cx, E1_0, X3_0);
         X3_1 = V::fma(cx, E1_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][1]);
+      { const T cy = V::bcast(&CY[0 + 3][1]);
         Y3_0 = V::fma(cy, O1_0, Y3_0);
         Y3_1 = V::fma(cy, O1_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][2]);
+      { const T cx = V::bcast(&CX[0 + 2][2]);
         X2_0 = V::fma(cx, E2_0, X2_0);
         X2_1 = V::fma(cx, E2_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][2]);
+      { const T cy = V::bcast(&CY[0 + 2][2]);
         Y2_0 = V::fma(cy, O2_0, Y2_0);
         Y2_1 = V::fma(cy, O2_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][2]);
+      { const T cx = V::bcast(&CX[0 + 3][2]);
         X3_0 = V::fma(cx, E2_0, X3_0);
         X3_1 = V::fma(cx, E2_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][2]);
+      { const T cy = V::bcast(&CY[0 + 3][2]);
         Y3_0 = V::fma(cy, O2_0, Y3_0);
         Y3_1 = V::fma(cy, O2_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][3]);
+      { const T cx = V::bcast(&CX[0 + 2][3]);
         X2_0 = V::fma(cx, E3_0, X2_0);
         X2_1 = V::fma(cx, E3_1, X2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][3]);
+      { const T cx = V::bcast(&CX[0 + 3][3]);
         X3_0 = V::fma(cx, E3_0, X3_0);
         X3_1 = V::fma(cx, E3_1, X3_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
-      { const int q = q0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X2_0 - Y2_0) * half); }
-      if (1 < nkb) { const int q = q0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X2_1 - Y2_1) * half); }
-      { const int q = q0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X3_0 - Y3_0) * half); }
-      if (1 < nkb) { const int q = q0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X3_1 - Y3_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X2_0 - Y2_0) * half); }
+      if (1 < nkb) { const int q = 0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X2_1 - Y2_1) * half); }
+      { const int q = 0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X3_0 - Y3_0) * half); }
+      if (1 < nkb) { const int q = 0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X3_1 - Y3_1) * half); }
     }
   }
 }
@@ -78687,133 +82841,131 @@ MFG_INLINE void gen_e8_8x7_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 4 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T E3_1 = V::load(up1 + 3 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 4) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
-      T X3_0 = V::zero(), Y3_0 = V::zero(), X3_1 = V::zero(), Y3_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
+      T X3_0, Y3_0, X3_1, Y3_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 2][0]);
-        X2_0 = V::fma(cx, O0_0, X2_0);
-        X2_1 = V::fma(cx, O0_1, X2_1);
+      { const T cx = V::bcast(&CX[0 + 2][0]);
+        X2_0 = cx * O0_0;
+        X2_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 2][0]);
-        Y2_0 = V::fma(cy, E0_0, Y2_0);
-        Y2_1 = V::fma(cy, E0_1, Y2_1);
+      { const T cy = V::bcast(&CY[0 + 2][0]);
+        Y2_0 = cy * E0_0;
+        Y2_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 3][0]);
-        X3_0 = V::fma(cx, O0_0, X3_0);
-        X3_1 = V::fma(cx, O0_1, X3_1);
+      { const T cx = V::bcast(&CX[0 + 3][0]);
+        X3_0 = cx * O0_0;
+        X3_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 3][0]);
-        Y3_0 = V::fma(cy, E0_0, Y3_0);
-        Y3_1 = V::fma(cy, E0_1, Y3_1);
+      { const T cy = V::bcast(&CY[0 + 3][0]);
+        Y3_0 = cy * E0_0;
+        Y3_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][1]);
+      { const T cx = V::bcast(&CX[0 + 2][1]);
         X2_0 = V::fma(cx, O1_0, X2_0);
         X2_1 = V::fma(cx, O1_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][1]);
+      { const T cy = V::bcast(&CY[0 + 2][1]);
         Y2_0 = V::fma(cy, E1_0, Y2_0);
         Y2_1 = V::fma(cy, E1_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][1]);
+      { const T cx = V::bcast(&CX[0 + 3][1]);
         X3_0 = V::fma(cx, O1_0, X3_0);
         X3_1 = V::fma(cx, O1_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][1]);
+      { const T cy = V::bcast(&CY[0 + 3][1]);
         Y3_0 = V::fma(cy, E1_0, Y3_0);
         Y3_1 = V::fma(cy, E1_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][2]);
+      { const T cx = V::bcast(&CX[0 + 2][2]);
         X2_0 = V::fma(cx, O2_0, X2_0);
         X2_1 = V::fma(cx, O2_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][2]);
+      { const T cy = V::bcast(&CY[0 + 2][2]);
         Y2_0 = V::fma(cy, E2_0, Y2_0);
         Y2_1 = V::fma(cy, E2_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][2]);
+      { const T cx = V::bcast(&CX[0 + 3][2]);
         X3_0 = V::fma(cx, O2_0, X3_0);
         X3_1 = V::fma(cx, O2_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][2]);
+      { const T cy = V::bcast(&CY[0 + 3][2]);
         Y3_0 = V::fma(cy, E2_0, Y3_0);
         Y3_1 = V::fma(cy, E2_1, Y3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][3]);
+      { const T cy = V::bcast(&CY[0 + 2][3]);
         Y2_0 = V::fma(cy, E3_0, Y2_0);
         Y2_1 = V::fma(cy, E3_1, Y2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][3]);
+      { const T cy = V::bcast(&CY[0 + 3][3]);
         Y3_0 = V::fma(cy, E3_0, Y3_0);
         Y3_1 = V::fma(cy, E3_1, Y3_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
-      { const int q = q0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X2_0 - Y2_0) * half); }
-      if (1 < nkb) { const int q = q0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X2_1 - Y2_1) * half); }
-      { const int q = q0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X3_0 - Y3_0) * half); }
-      if (1 < nkb) { const int q = q0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X3_1 - Y3_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X2_0 - Y2_0) * half); }
+      if (1 < nkb) { const int q = 0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X2_1 - Y2_1) * half); }
+      { const int q = 0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X3_0 - Y3_0) * half); }
+      if (1 < nkb) { const int q = 0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X3_1 - Y3_1) * half); }
     }
   }
 }
@@ -78858,149 +83010,147 @@ MFG_INLINE void gen_e8_9x8_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 4 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 4) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
-      T X3_0 = V::zero(), Y3_0 = V::zero(), X3_1 = V::zero(), Y3_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
+      T X3_0, Y3_0, X3_1, Y3_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 2][0]);
-        X2_0 = V::fma(cx, E0_0, X2_0);
-        X2_1 = V::fma(cx, E0_1, X2_1);
+      { const T cx = V::bcast(&CX[0 + 2][0]);
+        X2_0 = cx * E0_0;
+        X2_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 2][0]);
-        Y2_0 = V::fma(cy, O0_0, Y2_0);
-        Y2_1 = V::fma(cy, O0_1, Y2_1);
+      { const T cy = V::bcast(&CY[0 + 2][0]);
+        Y2_0 = cy * O0_0;
+        Y2_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 3][0]);
-        X3_0 = V::fma(cx, E0_0, X3_0);
-        X3_1 = V::fma(cx, E0_1, X3_1);
+      { const T cx = V::bcast(&CX[0 + 3][0]);
+        X3_0 = cx * E0_0;
+        X3_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 3][0]);
-        Y3_0 = V::fma(cy, O0_0, Y3_0);
-        Y3_1 = V::fma(cy, O0_1, Y3_1);
+      { const T cy = V::bcast(&CY[0 + 3][0]);
+        Y3_0 = cy * O0_0;
+        Y3_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][1]);
+      { const T cx = V::bcast(&CX[0 + 2][1]);
         X2_0 = V::fma(cx, E1_0, X2_0);
         X2_1 = V::fma(cx, E1_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][1]);
+      { const T cy = V::bcast(&CY[0 + 2][1]);
         Y2_0 = V::fma(cy, O1_0, Y2_0);
         Y2_1 = V::fma(cy, O1_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][1]);
+      { const T cx = V::bcast(&CX[0 + 3][1]);
         X3_0 = V::fma(cx, E1_0, X3_0);
         X3_1 = V::fma(cx, E1_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][1]);
+      { const T cy = V::bcast(&CY[0 + 3][1]);
         Y3_0 = V::fma(cy, O1_0, Y3_0);
         Y3_1 = V::fma(cy, O1_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][2]);
+      { const T cx = V::bcast(&CX[0 + 2][2]);
         X2_0 = V::fma(cx, E2_0, X2_0);
         X2_1 = V::fma(cx, E2_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][2]);
+      { const T cy = V::bcast(&CY[0 + 2][2]);
         Y2_0 = V::fma(cy, O2_0, Y2_0);
         Y2_1 = V::fma(cy, O2_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][2]);
+      { const T cx = V::bcast(&CX[0 + 3][2]);
         X3_0 = V::fma(cx, E2_0, X3_0);
         X3_1 = V::fma(cx, E2_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][2]);
+      { const T cy = V::bcast(&CY[0 + 3][2]);
         Y3_0 = V::fma(cy, O2_0, Y3_0);
         Y3_1 = V::fma(cy, O2_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][3]);
+      { const T cx = V::bcast(&CX[0 + 2][3]);
         X2_0 = V::fma(cx, E3_0, X2_0);
         X2_1 = V::fma(cx, E3_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][3]);
+      { const T cy = V::bcast(&CY[0 + 2][3]);
         Y2_0 = V::fma(cy, O3_0, Y2_0);
         Y2_1 = V::fma(cy, O3_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][3]);
+      { const T cx = V::bcast(&CX[0 + 3][3]);
         X3_0 = V::fma(cx, E3_0, X3_0);
         X3_1 = V::fma(cx, E3_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][3]);
+      { const T cy = V::bcast(&CY[0 + 3][3]);
         Y3_0 = V::fma(cy, O3_0, Y3_0);
         Y3_1 = V::fma(cy, O3_1, Y3_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
-      { const int q = q0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X2_0 - Y2_0) * half); }
-      if (1 < nkb) { const int q = q0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X2_1 - Y2_1) * half); }
-      { const int q = q0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X3_0 - Y3_0) * half); }
-      if (1 < nkb) { const int q = q0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X3_1 - Y3_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X2_0 - Y2_0) * half); }
+      if (1 < nkb) { const int q = 0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X2_1 - Y2_1) * half); }
+      { const int q = 0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X3_0 - Y3_0) * half); }
+      if (1 < nkb) { const int q = 0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X3_1 - Y3_1) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 32), E0_0, m); m = V::fma(V::bcast(S + 33), E1_0, m); m = V::fma(V::bcast(S + 34), E2_0, m); m = V::fma(V::bcast(S + 35), E3_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -79049,149 +83199,147 @@ MFG_INLINE void gen_e8_9x8_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 4 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 4) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
-      T X3_0 = V::zero(), Y3_0 = V::zero(), X3_1 = V::zero(), Y3_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
+      T X3_0, Y3_0, X3_1, Y3_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 2][0]);
-        X2_0 = V::fma(cx, O0_0, X2_0);
-        X2_1 = V::fma(cx, O0_1, X2_1);
+      { const T cx = V::bcast(&CX[0 + 2][0]);
+        X2_0 = cx * O0_0;
+        X2_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 2][0]);
-        Y2_0 = V::fma(cy, E0_0, Y2_0);
-        Y2_1 = V::fma(cy, E0_1, Y2_1);
+      { const T cy = V::bcast(&CY[0 + 2][0]);
+        Y2_0 = cy * E0_0;
+        Y2_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 3][0]);
-        X3_0 = V::fma(cx, O0_0, X3_0);
-        X3_1 = V::fma(cx, O0_1, X3_1);
+      { const T cx = V::bcast(&CX[0 + 3][0]);
+        X3_0 = cx * O0_0;
+        X3_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 3][0]);
-        Y3_0 = V::fma(cy, E0_0, Y3_0);
-        Y3_1 = V::fma(cy, E0_1, Y3_1);
+      { const T cy = V::bcast(&CY[0 + 3][0]);
+        Y3_0 = cy * E0_0;
+        Y3_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][1]);
+      { const T cx = V::bcast(&CX[0 + 2][1]);
         X2_0 = V::fma(cx, O1_0, X2_0);
         X2_1 = V::fma(cx, O1_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][1]);
+      { const T cy = V::bcast(&CY[0 + 2][1]);
         Y2_0 = V::fma(cy, E1_0, Y2_0);
         Y2_1 = V::fma(cy, E1_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][1]);
+      { const T cx = V::bcast(&CX[0 + 3][1]);
         X3_0 = V::fma(cx, O1_0, X3_0);
         X3_1 = V::fma(cx, O1_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][1]);
+      { const T cy = V::bcast(&CY[0 + 3][1]);
         Y3_0 = V::fma(cy, E1_0, Y3_0);
         Y3_1 = V::fma(cy, E1_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][2]);
+      { const T cx = V::bcast(&CX[0 + 2][2]);
         X2_0 = V::fma(cx, O2_0, X2_0);
         X2_1 = V::fma(cx, O2_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][2]);
+      { const T cy = V::bcast(&CY[0 + 2][2]);
         Y2_0 = V::fma(cy, E2_0, Y2_0);
         Y2_1 = V::fma(cy, E2_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][2]);
+      { const T cx = V::bcast(&CX[0 + 3][2]);
         X3_0 = V::fma(cx, O2_0, X3_0);
         X3_1 = V::fma(cx, O2_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][2]);
+      { const T cy = V::bcast(&CY[0 + 3][2]);
         Y3_0 = V::fma(cy, E2_0, Y3_0);
         Y3_1 = V::fma(cy, E2_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][3]);
+      { const T cx = V::bcast(&CX[0 + 2][3]);
         X2_0 = V::fma(cx, O3_0, X2_0);
         X2_1 = V::fma(cx, O3_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][3]);
+      { const T cy = V::bcast(&CY[0 + 2][3]);
         Y2_0 = V::fma(cy, E3_0, Y2_0);
         Y2_1 = V::fma(cy, E3_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][3]);
+      { const T cx = V::bcast(&CX[0 + 3][3]);
         X3_0 = V::fma(cx, O3_0, X3_0);
         X3_1 = V::fma(cx, O3_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][3]);
+      { const T cy = V::bcast(&CY[0 + 3][3]);
         Y3_0 = V::fma(cy, E3_0, Y3_0);
         Y3_1 = V::fma(cy, E3_1, Y3_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
-      { const int q = q0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X2_0 - Y2_0) * half); }
-      if (1 < nkb) { const int q = q0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X2_1 - Y2_1) * half); }
-      { const int q = q0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X3_0 - Y3_0) * half); }
-      if (1 < nkb) { const int q = q0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X3_1 - Y3_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X2_0 - Y2_0) * half); }
+      if (1 < nkb) { const int q = 0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X2_1 - Y2_1) * half); }
+      { const int q = 0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X3_0 - Y3_0) * half); }
+      if (1 < nkb) { const int q = 0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X3_1 - Y3_1) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 32), O0_0, m); m = V::fma(V::bcast(S + 33), O1_0, m); m = V::fma(V::bcast(S + 34), O2_0, m); m = V::fma(V::bcast(S + 35), O3_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -79242,175 +83390,173 @@ MFG_INLINE void gen_e8_10x9_q4k2_v(const double* MFG_RESTRICT S, const double* M
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 5 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     const T E4_1 = V::load(up1 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 4) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
-      T X3_0 = V::zero(), Y3_0 = V::zero(), X3_1 = V::zero(), Y3_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
+      T X3_0, Y3_0, X3_1, Y3_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 2][0]);
-        X2_0 = V::fma(cx, E0_0, X2_0);
-        X2_1 = V::fma(cx, E0_1, X2_1);
+      { const T cx = V::bcast(&CX[0 + 2][0]);
+        X2_0 = cx * E0_0;
+        X2_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 2][0]);
-        Y2_0 = V::fma(cy, O0_0, Y2_0);
-        Y2_1 = V::fma(cy, O0_1, Y2_1);
+      { const T cy = V::bcast(&CY[0 + 2][0]);
+        Y2_0 = cy * O0_0;
+        Y2_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 3][0]);
-        X3_0 = V::fma(cx, E0_0, X3_0);
-        X3_1 = V::fma(cx, E0_1, X3_1);
+      { const T cx = V::bcast(&CX[0 + 3][0]);
+        X3_0 = cx * E0_0;
+        X3_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 3][0]);
-        Y3_0 = V::fma(cy, O0_0, Y3_0);
-        Y3_1 = V::fma(cy, O0_1, Y3_1);
+      { const T cy = V::bcast(&CY[0 + 3][0]);
+        Y3_0 = cy * O0_0;
+        Y3_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][1]);
+      { const T cx = V::bcast(&CX[0 + 2][1]);
         X2_0 = V::fma(cx, E1_0, X2_0);
         X2_1 = V::fma(cx, E1_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][1]);
+      { const T cy = V::bcast(&CY[0 + 2][1]);
         Y2_0 = V::fma(cy, O1_0, Y2_0);
         Y2_1 = V::fma(cy, O1_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][1]);
+      { const T cx = V::bcast(&CX[0 + 3][1]);
         X3_0 = V::fma(cx, E1_0, X3_0);
         X3_1 = V::fma(cx, E1_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][1]);
+      { const T cy = V::bcast(&CY[0 + 3][1]);
         Y3_0 = V::fma(cy, O1_0, Y3_0);
         Y3_1 = V::fma(cy, O1_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][2]);
+      { const T cx = V::bcast(&CX[0 + 2][2]);
         X2_0 = V::fma(cx, E2_0, X2_0);
         X2_1 = V::fma(cx, E2_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][2]);
+      { const T cy = V::bcast(&CY[0 + 2][2]);
         Y2_0 = V::fma(cy, O2_0, Y2_0);
         Y2_1 = V::fma(cy, O2_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][2]);
+      { const T cx = V::bcast(&CX[0 + 3][2]);
         X3_0 = V::fma(cx, E2_0, X3_0);
         X3_1 = V::fma(cx, E2_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][2]);
+      { const T cy = V::bcast(&CY[0 + 3][2]);
         Y3_0 = V::fma(cy, O2_0, Y3_0);
         Y3_1 = V::fma(cy, O2_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][3]);
+      { const T cx = V::bcast(&CX[0 + 2][3]);
         X2_0 = V::fma(cx, E3_0, X2_0);
         X2_1 = V::fma(cx, E3_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][3]);
+      { const T cy = V::bcast(&CY[0 + 2][3]);
         Y2_0 = V::fma(cy, O3_0, Y2_0);
         Y2_1 = V::fma(cy, O3_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][3]);
+      { const T cx = V::bcast(&CX[0 + 3][3]);
         X3_0 = V::fma(cx, E3_0, X3_0);
         X3_1 = V::fma(cx, E3_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][3]);
+      { const T cy = V::bcast(&CY[0 + 3][3]);
         Y3_0 = V::fma(cy, O3_0, Y3_0);
         Y3_1 = V::fma(cy, O3_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, E4_0, X0_0);
         X0_1 = V::fma(cx, E4_1, X0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][4]);
+      { const T cx = V::bcast(&CX[0 + 1][4]);
         X1_0 = V::fma(cx, E4_0, X1_0);
         X1_1 = V::fma(cx, E4_1, X1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][4]);
+      { const T cx = V::bcast(&CX[0 + 2][4]);
         X2_0 = V::fma(cx, E4_0, X2_0);
         X2_1 = V::fma(cx, E4_1, X2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][4]);
+      { const T cx = V::bcast(&CX[0 + 3][4]);
         X3_0 = V::fma(cx, E4_0, X3_0);
         X3_1 = V::fma(cx, E4_1, X3_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
-      { const int q = q0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X2_0 - Y2_0) * half); }
-      if (1 < nkb) { const int q = q0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X2_1 - Y2_1) * half); }
-      { const int q = q0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X3_0 - Y3_0) * half); }
-      if (1 < nkb) { const int q = q0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X3_1 - Y3_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X2_0 - Y2_0) * half); }
+      if (1 < nkb) { const int q = 0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X2_1 - Y2_1) * half); }
+      { const int q = 0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X3_0 - Y3_0) * half); }
+      if (1 < nkb) { const int q = 0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X3_1 - Y3_1) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[4 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[4 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[4 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -79488,175 +83634,173 @@ MFG_INLINE void gen_e8_10x9_q4k2_d(const double* MFG_RESTRICT S, const double* M
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 5 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     const T E4_1 = V::load(up1 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 4) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
-      T X3_0 = V::zero(), Y3_0 = V::zero(), X3_1 = V::zero(), Y3_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
+      T X3_0, Y3_0, X3_1, Y3_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 2][0]);
-        X2_0 = V::fma(cx, O0_0, X2_0);
-        X2_1 = V::fma(cx, O0_1, X2_1);
+      { const T cx = V::bcast(&CX[0 + 2][0]);
+        X2_0 = cx * O0_0;
+        X2_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 2][0]);
-        Y2_0 = V::fma(cy, E0_0, Y2_0);
-        Y2_1 = V::fma(cy, E0_1, Y2_1);
+      { const T cy = V::bcast(&CY[0 + 2][0]);
+        Y2_0 = cy * E0_0;
+        Y2_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 3][0]);
-        X3_0 = V::fma(cx, O0_0, X3_0);
-        X3_1 = V::fma(cx, O0_1, X3_1);
+      { const T cx = V::bcast(&CX[0 + 3][0]);
+        X3_0 = cx * O0_0;
+        X3_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 3][0]);
-        Y3_0 = V::fma(cy, E0_0, Y3_0);
-        Y3_1 = V::fma(cy, E0_1, Y3_1);
+      { const T cy = V::bcast(&CY[0 + 3][0]);
+        Y3_0 = cy * E0_0;
+        Y3_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][1]);
+      { const T cx = V::bcast(&CX[0 + 2][1]);
         X2_0 = V::fma(cx, O1_0, X2_0);
         X2_1 = V::fma(cx, O1_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][1]);
+      { const T cy = V::bcast(&CY[0 + 2][1]);
         Y2_0 = V::fma(cy, E1_0, Y2_0);
         Y2_1 = V::fma(cy, E1_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][1]);
+      { const T cx = V::bcast(&CX[0 + 3][1]);
         X3_0 = V::fma(cx, O1_0, X3_0);
         X3_1 = V::fma(cx, O1_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][1]);
+      { const T cy = V::bcast(&CY[0 + 3][1]);
         Y3_0 = V::fma(cy, E1_0, Y3_0);
         Y3_1 = V::fma(cy, E1_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][2]);
+      { const T cx = V::bcast(&CX[0 + 2][2]);
         X2_0 = V::fma(cx, O2_0, X2_0);
         X2_1 = V::fma(cx, O2_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][2]);
+      { const T cy = V::bcast(&CY[0 + 2][2]);
         Y2_0 = V::fma(cy, E2_0, Y2_0);
         Y2_1 = V::fma(cy, E2_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][2]);
+      { const T cx = V::bcast(&CX[0 + 3][2]);
         X3_0 = V::fma(cx, O2_0, X3_0);
         X3_1 = V::fma(cx, O2_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][2]);
+      { const T cy = V::bcast(&CY[0 + 3][2]);
         Y3_0 = V::fma(cy, E2_0, Y3_0);
         Y3_1 = V::fma(cy, E2_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][3]);
+      { const T cx = V::bcast(&CX[0 + 2][3]);
         X2_0 = V::fma(cx, O3_0, X2_0);
         X2_1 = V::fma(cx, O3_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][3]);
+      { const T cy = V::bcast(&CY[0 + 2][3]);
         Y2_0 = V::fma(cy, E3_0, Y2_0);
         Y2_1 = V::fma(cy, E3_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][3]);
+      { const T cx = V::bcast(&CX[0 + 3][3]);
         X3_0 = V::fma(cx, O3_0, X3_0);
         X3_1 = V::fma(cx, O3_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][3]);
+      { const T cy = V::bcast(&CY[0 + 3][3]);
         Y3_0 = V::fma(cy, E3_0, Y3_0);
         Y3_1 = V::fma(cy, E3_1, Y3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, E4_0, Y0_0);
         Y0_1 = V::fma(cy, E4_1, Y0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][4]);
+      { const T cy = V::bcast(&CY[0 + 1][4]);
         Y1_0 = V::fma(cy, E4_0, Y1_0);
         Y1_1 = V::fma(cy, E4_1, Y1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][4]);
+      { const T cy = V::bcast(&CY[0 + 2][4]);
         Y2_0 = V::fma(cy, E4_0, Y2_0);
         Y2_1 = V::fma(cy, E4_1, Y2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][4]);
+      { const T cy = V::bcast(&CY[0 + 3][4]);
         Y3_0 = V::fma(cy, E4_0, Y3_0);
         Y3_1 = V::fma(cy, E4_1, Y3_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
-      { const int q = q0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X2_0 - Y2_0) * half); }
-      if (1 < nkb) { const int q = q0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X2_1 - Y2_1) * half); }
-      { const int q = q0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X3_0 - Y3_0) * half); }
-      if (1 < nkb) { const int q = q0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X3_1 - Y3_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X2_0 - Y2_0) * half); }
+      if (1 < nkb) { const int q = 0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X2_1 - Y2_1) * half); }
+      { const int q = 0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(9 - q) * is, (X3_0 - Y3_0) * half); }
+      if (1 < nkb) { const int q = 0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(9 - q) * is, (X3_1 - Y3_1) * half); }
     }
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[4 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[4 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[4 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -79723,14 +83867,14 @@ MFG_INLINE void gen_e8_2x3_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     const T E1_1 = V::load(up1 + 1 * is);
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -79773,14 +83917,14 @@ MFG_INLINE void gen_e8_2x3_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T E0_1 = ua0_1 + uc0_1, O0_1 = ua0_1 - uc0_1;
     const T E1_1 = V::load(up1 + 1 * is);
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
@@ -79825,14 +83969,14 @@ MFG_INLINE void gen_e8_3x4_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua1_1 = V::load(up1 + 1 * is), uc1_1 = V::load(up1 + 2 * is);
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -79885,14 +84029,14 @@ MFG_INLINE void gen_e8_3x4_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua1_1 = V::load(up1 + 1 * is), uc1_1 = V::load(up1 + 2 * is);
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     {   // q tail: 1 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -79947,23 +84091,23 @@ MFG_INLINE void gen_e8_4x5_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     const T E2_1 = V::load(up1 + 2 * is);
     {   // q tail: 2 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -80032,23 +84176,23 @@ MFG_INLINE void gen_e8_4x5_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T E1_1 = ua1_1 + uc1_1, O1_1 = ua1_1 - uc1_1;
     const T E2_1 = V::load(up1 + 2 * is);
     {   // q tail: 2 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -80119,23 +84263,23 @@ MFG_INLINE void gen_e8_5x6_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 3 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     {   // q tail: 2 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -80218,23 +84362,23 @@ MFG_INLINE void gen_e8_5x6_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua2_1 = V::load(up1 + 2 * is), uc2_1 = V::load(up1 + 3 * is);
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     {   // q tail: 2 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -80319,32 +84463,32 @@ MFG_INLINE void gen_e8_6x7_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T E3_1 = V::load(up1 + 3 * is);
     {   // q tail: 3 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 2][0]);
-        X2_0 = V::fma(cx, E0_0, X2_0);
-        X2_1 = V::fma(cx, E0_1, X2_1);
+        X2_0 = cx * E0_0;
+        X2_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 2][0]);
-        Y2_0 = V::fma(cy, O0_0, Y2_0);
-        Y2_1 = V::fma(cy, O0_1, Y2_1);
+        Y2_0 = cy * O0_0;
+        Y2_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -80455,32 +84599,32 @@ MFG_INLINE void gen_e8_6x7_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T E2_1 = ua2_1 + uc2_1, O2_1 = ua2_1 - uc2_1;
     const T E3_1 = V::load(up1 + 3 * is);
     {   // q tail: 3 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 2][0]);
-        X2_0 = V::fma(cx, O0_0, X2_0);
-        X2_1 = V::fma(cx, O0_1, X2_1);
+        X2_0 = cx * O0_0;
+        X2_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 2][0]);
-        Y2_0 = V::fma(cy, E0_0, Y2_0);
-        Y2_1 = V::fma(cy, E0_1, Y2_1);
+        Y2_0 = cy * E0_0;
+        Y2_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -80593,32 +84737,32 @@ MFG_INLINE void gen_e8_7x8_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 4 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     {   // q tail: 3 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 2][0]);
-        X2_0 = V::fma(cx, E0_0, X2_0);
-        X2_1 = V::fma(cx, E0_1, X2_1);
+        X2_0 = cx * E0_0;
+        X2_1 = cx * E0_1;
       }
       { const T cy = V::bcast(&CY[0 + 2][0]);
-        Y2_0 = V::fma(cy, O0_0, Y2_0);
-        Y2_1 = V::fma(cy, O0_1, Y2_1);
+        Y2_0 = cy * O0_0;
+        Y2_1 = cy * O0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
@@ -80747,32 +84891,32 @@ MFG_INLINE void gen_e8_7x8_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 4 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     {   // q tail: 3 row pair(s)
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
       { const T cx = V::bcast(&CX[0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 2][0]);
-        X2_0 = V::fma(cx, O0_0, X2_0);
-        X2_1 = V::fma(cx, O0_1, X2_1);
+        X2_0 = cx * O0_0;
+        X2_1 = cx * O0_1;
       }
       { const T cy = V::bcast(&CY[0 + 2][0]);
-        Y2_0 = V::fma(cy, E0_0, Y2_0);
-        Y2_1 = V::fma(cy, E0_1, Y2_1);
+        Y2_0 = cy * E0_0;
+        Y2_1 = cy * E0_1;
       }
       { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
@@ -80902,165 +85046,163 @@ MFG_INLINE void gen_e8_8x9_q4k2_v(const double* MFG_RESTRICT S, const double* MF
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 5 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     const T E4_1 = V::load(up1 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 4) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
-      T X3_0 = V::zero(), Y3_0 = V::zero(), X3_1 = V::zero(), Y3_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
+      T X3_0, Y3_0, X3_1, Y3_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 2][0]);
-        X2_0 = V::fma(cx, E0_0, X2_0);
-        X2_1 = V::fma(cx, E0_1, X2_1);
+      { const T cx = V::bcast(&CX[0 + 2][0]);
+        X2_0 = cx * E0_0;
+        X2_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 2][0]);
-        Y2_0 = V::fma(cy, O0_0, Y2_0);
-        Y2_1 = V::fma(cy, O0_1, Y2_1);
+      { const T cy = V::bcast(&CY[0 + 2][0]);
+        Y2_0 = cy * O0_0;
+        Y2_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 3][0]);
-        X3_0 = V::fma(cx, E0_0, X3_0);
-        X3_1 = V::fma(cx, E0_1, X3_1);
+      { const T cx = V::bcast(&CX[0 + 3][0]);
+        X3_0 = cx * E0_0;
+        X3_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 3][0]);
-        Y3_0 = V::fma(cy, O0_0, Y3_0);
-        Y3_1 = V::fma(cy, O0_1, Y3_1);
+      { const T cy = V::bcast(&CY[0 + 3][0]);
+        Y3_0 = cy * O0_0;
+        Y3_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][1]);
+      { const T cx = V::bcast(&CX[0 + 2][1]);
         X2_0 = V::fma(cx, E1_0, X2_0);
         X2_1 = V::fma(cx, E1_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][1]);
+      { const T cy = V::bcast(&CY[0 + 2][1]);
         Y2_0 = V::fma(cy, O1_0, Y2_0);
         Y2_1 = V::fma(cy, O1_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][1]);
+      { const T cx = V::bcast(&CX[0 + 3][1]);
         X3_0 = V::fma(cx, E1_0, X3_0);
         X3_1 = V::fma(cx, E1_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][1]);
+      { const T cy = V::bcast(&CY[0 + 3][1]);
         Y3_0 = V::fma(cy, O1_0, Y3_0);
         Y3_1 = V::fma(cy, O1_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][2]);
+      { const T cx = V::bcast(&CX[0 + 2][2]);
         X2_0 = V::fma(cx, E2_0, X2_0);
         X2_1 = V::fma(cx, E2_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][2]);
+      { const T cy = V::bcast(&CY[0 + 2][2]);
         Y2_0 = V::fma(cy, O2_0, Y2_0);
         Y2_1 = V::fma(cy, O2_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][2]);
+      { const T cx = V::bcast(&CX[0 + 3][2]);
         X3_0 = V::fma(cx, E2_0, X3_0);
         X3_1 = V::fma(cx, E2_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][2]);
+      { const T cy = V::bcast(&CY[0 + 3][2]);
         Y3_0 = V::fma(cy, O2_0, Y3_0);
         Y3_1 = V::fma(cy, O2_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][3]);
+      { const T cx = V::bcast(&CX[0 + 2][3]);
         X2_0 = V::fma(cx, E3_0, X2_0);
         X2_1 = V::fma(cx, E3_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][3]);
+      { const T cy = V::bcast(&CY[0 + 2][3]);
         Y2_0 = V::fma(cy, O3_0, Y2_0);
         Y2_1 = V::fma(cy, O3_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][3]);
+      { const T cx = V::bcast(&CX[0 + 3][3]);
         X3_0 = V::fma(cx, E3_0, X3_0);
         X3_1 = V::fma(cx, E3_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][3]);
+      { const T cy = V::bcast(&CY[0 + 3][3]);
         Y3_0 = V::fma(cy, O3_0, Y3_0);
         Y3_1 = V::fma(cy, O3_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, E4_0, X0_0);
         X0_1 = V::fma(cx, E4_1, X0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][4]);
+      { const T cx = V::bcast(&CX[0 + 1][4]);
         X1_0 = V::fma(cx, E4_0, X1_0);
         X1_1 = V::fma(cx, E4_1, X1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][4]);
+      { const T cx = V::bcast(&CX[0 + 2][4]);
         X2_0 = V::fma(cx, E4_0, X2_0);
         X2_1 = V::fma(cx, E4_1, X2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][4]);
+      { const T cx = V::bcast(&CX[0 + 3][4]);
         X3_0 = V::fma(cx, E4_0, X3_0);
         X3_1 = V::fma(cx, E4_1, X3_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
-      { const int q = q0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X2_0 - Y2_0) * half); }
-      if (1 < nkb) { const int q = q0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X2_1 - Y2_1) * half); }
-      { const int q = q0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X3_0 - Y3_0) * half); }
-      if (1 < nkb) { const int q = q0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X3_1 - Y3_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X2_0 - Y2_0) * half); }
+      if (1 < nkb) { const int q = 0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X2_1 - Y2_1) * half); }
+      { const int q = 0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X3_0 - Y3_0) * half); }
+      if (1 < nkb) { const int q = 0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X3_1 - Y3_1) * half); }
     }
   }
 }
@@ -81107,165 +85249,163 @@ MFG_INLINE void gen_e8_8x9_q4k2_d(const double* MFG_RESTRICT S, const double* MF
     const T ua3_1 = V::load(up1 + 3 * is), uc3_1 = V::load(up1 + 5 * is);
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     const T E4_1 = V::load(up1 + 4 * is);
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 4) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
-      T X3_0 = V::zero(), Y3_0 = V::zero(), X3_1 = V::zero(), Y3_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
+      T X3_0, Y3_0, X3_1, Y3_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 2][0]);
-        X2_0 = V::fma(cx, O0_0, X2_0);
-        X2_1 = V::fma(cx, O0_1, X2_1);
+      { const T cx = V::bcast(&CX[0 + 2][0]);
+        X2_0 = cx * O0_0;
+        X2_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 2][0]);
-        Y2_0 = V::fma(cy, E0_0, Y2_0);
-        Y2_1 = V::fma(cy, E0_1, Y2_1);
+      { const T cy = V::bcast(&CY[0 + 2][0]);
+        Y2_0 = cy * E0_0;
+        Y2_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 3][0]);
-        X3_0 = V::fma(cx, O0_0, X3_0);
-        X3_1 = V::fma(cx, O0_1, X3_1);
+      { const T cx = V::bcast(&CX[0 + 3][0]);
+        X3_0 = cx * O0_0;
+        X3_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 3][0]);
-        Y3_0 = V::fma(cy, E0_0, Y3_0);
-        Y3_1 = V::fma(cy, E0_1, Y3_1);
+      { const T cy = V::bcast(&CY[0 + 3][0]);
+        Y3_0 = cy * E0_0;
+        Y3_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][1]);
+      { const T cx = V::bcast(&CX[0 + 2][1]);
         X2_0 = V::fma(cx, O1_0, X2_0);
         X2_1 = V::fma(cx, O1_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][1]);
+      { const T cy = V::bcast(&CY[0 + 2][1]);
         Y2_0 = V::fma(cy, E1_0, Y2_0);
         Y2_1 = V::fma(cy, E1_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][1]);
+      { const T cx = V::bcast(&CX[0 + 3][1]);
         X3_0 = V::fma(cx, O1_0, X3_0);
         X3_1 = V::fma(cx, O1_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][1]);
+      { const T cy = V::bcast(&CY[0 + 3][1]);
         Y3_0 = V::fma(cy, E1_0, Y3_0);
         Y3_1 = V::fma(cy, E1_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][2]);
+      { const T cx = V::bcast(&CX[0 + 2][2]);
         X2_0 = V::fma(cx, O2_0, X2_0);
         X2_1 = V::fma(cx, O2_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][2]);
+      { const T cy = V::bcast(&CY[0 + 2][2]);
         Y2_0 = V::fma(cy, E2_0, Y2_0);
         Y2_1 = V::fma(cy, E2_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][2]);
+      { const T cx = V::bcast(&CX[0 + 3][2]);
         X3_0 = V::fma(cx, O2_0, X3_0);
         X3_1 = V::fma(cx, O2_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][2]);
+      { const T cy = V::bcast(&CY[0 + 3][2]);
         Y3_0 = V::fma(cy, E2_0, Y3_0);
         Y3_1 = V::fma(cy, E2_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][3]);
+      { const T cx = V::bcast(&CX[0 + 2][3]);
         X2_0 = V::fma(cx, O3_0, X2_0);
         X2_1 = V::fma(cx, O3_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][3]);
+      { const T cy = V::bcast(&CY[0 + 2][3]);
         Y2_0 = V::fma(cy, E3_0, Y2_0);
         Y2_1 = V::fma(cy, E3_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][3]);
+      { const T cx = V::bcast(&CX[0 + 3][3]);
         X3_0 = V::fma(cx, O3_0, X3_0);
         X3_1 = V::fma(cx, O3_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][3]);
+      { const T cy = V::bcast(&CY[0 + 3][3]);
         Y3_0 = V::fma(cy, E3_0, Y3_0);
         Y3_1 = V::fma(cy, E3_1, Y3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, E4_0, Y0_0);
         Y0_1 = V::fma(cy, E4_1, Y0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][4]);
+      { const T cy = V::bcast(&CY[0 + 1][4]);
         Y1_0 = V::fma(cy, E4_0, Y1_0);
         Y1_1 = V::fma(cy, E4_1, Y1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][4]);
+      { const T cy = V::bcast(&CY[0 + 2][4]);
         Y2_0 = V::fma(cy, E4_0, Y2_0);
         Y2_1 = V::fma(cy, E4_1, Y2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][4]);
+      { const T cy = V::bcast(&CY[0 + 3][4]);
         Y3_0 = V::fma(cy, E4_0, Y3_0);
         Y3_1 = V::fma(cy, E4_1, Y3_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
-      { const int q = q0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X2_0 - Y2_0) * half); }
-      if (1 < nkb) { const int q = q0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X2_1 - Y2_1) * half); }
-      { const int q = q0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X3_0 - Y3_0) * half); }
-      if (1 < nkb) { const int q = q0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X3_1 - Y3_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X2_0 - Y2_0) * half); }
+      if (1 < nkb) { const int q = 0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X2_1 - Y2_1) * half); }
+      { const int q = 0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(7 - q) * is, (X3_0 - Y3_0) * half); }
+      if (1 < nkb) { const int q = 0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(7 - q) * is, (X3_1 - Y3_1) * half); }
     }
   }
 }
@@ -81314,181 +85454,179 @@ MFG_INLINE void gen_e8_9x10_q4k2_v(const double* MFG_RESTRICT S, const double* M
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     const T ua4_1 = V::load(up1 + 4 * is), uc4_1 = V::load(up1 + 5 * is);
     const T E4_1 = ua4_1 + uc4_1, O4_1 = ua4_1 - uc4_1;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 4) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
-      T X3_0 = V::zero(), Y3_0 = V::zero(), X3_1 = V::zero(), Y3_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, E0_0, X0_0);
-        X0_1 = V::fma(cx, E0_1, X0_1);
+    {   // q-block rows 0..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
+      T X3_0, Y3_0, X3_1, Y3_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * E0_0;
+        X0_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, O0_0, Y0_0);
-        Y0_1 = V::fma(cy, O0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * O0_0;
+        Y0_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, E0_0, X1_0);
-        X1_1 = V::fma(cx, E0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * E0_0;
+        X1_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, O0_0, Y1_0);
-        Y1_1 = V::fma(cy, O0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * O0_0;
+        Y1_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 2][0]);
-        X2_0 = V::fma(cx, E0_0, X2_0);
-        X2_1 = V::fma(cx, E0_1, X2_1);
+      { const T cx = V::bcast(&CX[0 + 2][0]);
+        X2_0 = cx * E0_0;
+        X2_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 2][0]);
-        Y2_0 = V::fma(cy, O0_0, Y2_0);
-        Y2_1 = V::fma(cy, O0_1, Y2_1);
+      { const T cy = V::bcast(&CY[0 + 2][0]);
+        Y2_0 = cy * O0_0;
+        Y2_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 3][0]);
-        X3_0 = V::fma(cx, E0_0, X3_0);
-        X3_1 = V::fma(cx, E0_1, X3_1);
+      { const T cx = V::bcast(&CX[0 + 3][0]);
+        X3_0 = cx * E0_0;
+        X3_1 = cx * E0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 3][0]);
-        Y3_0 = V::fma(cy, O0_0, Y3_0);
-        Y3_1 = V::fma(cy, O0_1, Y3_1);
+      { const T cy = V::bcast(&CY[0 + 3][0]);
+        Y3_0 = cy * O0_0;
+        Y3_1 = cy * O0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, E1_0, X0_0);
         X0_1 = V::fma(cx, E1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, O1_0, Y0_0);
         Y0_1 = V::fma(cy, O1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, E1_0, X1_0);
         X1_1 = V::fma(cx, E1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, O1_0, Y1_0);
         Y1_1 = V::fma(cy, O1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][1]);
+      { const T cx = V::bcast(&CX[0 + 2][1]);
         X2_0 = V::fma(cx, E1_0, X2_0);
         X2_1 = V::fma(cx, E1_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][1]);
+      { const T cy = V::bcast(&CY[0 + 2][1]);
         Y2_0 = V::fma(cy, O1_0, Y2_0);
         Y2_1 = V::fma(cy, O1_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][1]);
+      { const T cx = V::bcast(&CX[0 + 3][1]);
         X3_0 = V::fma(cx, E1_0, X3_0);
         X3_1 = V::fma(cx, E1_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][1]);
+      { const T cy = V::bcast(&CY[0 + 3][1]);
         Y3_0 = V::fma(cy, O1_0, Y3_0);
         Y3_1 = V::fma(cy, O1_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, E2_0, X0_0);
         X0_1 = V::fma(cx, E2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, O2_0, Y0_0);
         Y0_1 = V::fma(cy, O2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, E2_0, X1_0);
         X1_1 = V::fma(cx, E2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, O2_0, Y1_0);
         Y1_1 = V::fma(cy, O2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][2]);
+      { const T cx = V::bcast(&CX[0 + 2][2]);
         X2_0 = V::fma(cx, E2_0, X2_0);
         X2_1 = V::fma(cx, E2_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][2]);
+      { const T cy = V::bcast(&CY[0 + 2][2]);
         Y2_0 = V::fma(cy, O2_0, Y2_0);
         Y2_1 = V::fma(cy, O2_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][2]);
+      { const T cx = V::bcast(&CX[0 + 3][2]);
         X3_0 = V::fma(cx, E2_0, X3_0);
         X3_1 = V::fma(cx, E2_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][2]);
+      { const T cy = V::bcast(&CY[0 + 3][2]);
         Y3_0 = V::fma(cy, O2_0, Y3_0);
         Y3_1 = V::fma(cy, O2_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, E3_0, X0_0);
         X0_1 = V::fma(cx, E3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, O3_0, Y0_0);
         Y0_1 = V::fma(cy, O3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, E3_0, X1_0);
         X1_1 = V::fma(cx, E3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, O3_0, Y1_0);
         Y1_1 = V::fma(cy, O3_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][3]);
+      { const T cx = V::bcast(&CX[0 + 2][3]);
         X2_0 = V::fma(cx, E3_0, X2_0);
         X2_1 = V::fma(cx, E3_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][3]);
+      { const T cy = V::bcast(&CY[0 + 2][3]);
         Y2_0 = V::fma(cy, O3_0, Y2_0);
         Y2_1 = V::fma(cy, O3_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][3]);
+      { const T cx = V::bcast(&CX[0 + 3][3]);
         X3_0 = V::fma(cx, E3_0, X3_0);
         X3_1 = V::fma(cx, E3_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][3]);
+      { const T cy = V::bcast(&CY[0 + 3][3]);
         Y3_0 = V::fma(cy, O3_0, Y3_0);
         Y3_1 = V::fma(cy, O3_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, E4_0, X0_0);
         X0_1 = V::fma(cx, E4_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, O4_0, Y0_0);
         Y0_1 = V::fma(cy, O4_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][4]);
+      { const T cx = V::bcast(&CX[0 + 1][4]);
         X1_0 = V::fma(cx, E4_0, X1_0);
         X1_1 = V::fma(cx, E4_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][4]);
+      { const T cy = V::bcast(&CY[0 + 1][4]);
         Y1_0 = V::fma(cy, O4_0, Y1_0);
         Y1_1 = V::fma(cy, O4_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][4]);
+      { const T cx = V::bcast(&CX[0 + 2][4]);
         X2_0 = V::fma(cx, E4_0, X2_0);
         X2_1 = V::fma(cx, E4_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][4]);
+      { const T cy = V::bcast(&CY[0 + 2][4]);
         Y2_0 = V::fma(cy, O4_0, Y2_0);
         Y2_1 = V::fma(cy, O4_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][4]);
+      { const T cx = V::bcast(&CX[0 + 3][4]);
         X3_0 = V::fma(cx, E4_0, X3_0);
         X3_1 = V::fma(cx, E4_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][4]);
+      { const T cy = V::bcast(&CY[0 + 3][4]);
         Y3_0 = V::fma(cy, O4_0, Y3_0);
         Y3_1 = V::fma(cy, O4_1, Y3_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
-      { const int q = q0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X2_0 - Y2_0) * half); }
-      if (1 < nkb) { const int q = q0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X2_1 - Y2_1) * half); }
-      { const int q = q0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X3_0 - Y3_0) * half); }
-      if (1 < nkb) { const int q = q0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X3_1 - Y3_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X2_0 - Y2_0) * half); }
+      if (1 < nkb) { const int q = 0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X2_1 - Y2_1) * half); }
+      { const int q = 0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X3_0 - Y3_0) * half); }
+      if (1 < nkb) { const int q = 0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X3_1 - Y3_1) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 40), E0_0, m); m = V::fma(V::bcast(S + 41), E1_0, m); m = V::fma(V::bcast(S + 42), E2_0, m); m = V::fma(V::bcast(S + 43), E3_0, m); m = V::fma(V::bcast(S + 44), E4_0, m); V::store(vp0 + (size_t)4 * is, m); }
@@ -81541,181 +85679,179 @@ MFG_INLINE void gen_e8_9x10_q4k2_d(const double* MFG_RESTRICT S, const double* M
     const T E3_1 = ua3_1 + uc3_1, O3_1 = ua3_1 - uc3_1;
     const T ua4_1 = V::load(up1 + 4 * is), uc4_1 = V::load(up1 + 5 * is);
     const T E4_1 = ua4_1 + uc4_1, O4_1 = ua4_1 - uc4_1;
-    int hfull = 4; MFG_OPAQUE(hfull);
-#pragma GCC unroll 1
-    for (int q0 = 0; q0 < hfull; q0 += 4) {   // rolled on purpose
-      T X0_0 = V::zero(), Y0_0 = V::zero(), X0_1 = V::zero(), Y0_1 = V::zero();
-      T X1_0 = V::zero(), Y1_0 = V::zero(), X1_1 = V::zero(), Y1_1 = V::zero();
-      T X2_0 = V::zero(), Y2_0 = V::zero(), X2_1 = V::zero(), Y2_1 = V::zero();
-      T X3_0 = V::zero(), Y3_0 = V::zero(), X3_1 = V::zero(), Y3_1 = V::zero();
-      { const T cx = V::bcast(&CX[q0 + 0][0]);
-        X0_0 = V::fma(cx, O0_0, X0_0);
-        X0_1 = V::fma(cx, O0_1, X0_1);
+    {   // q-block rows 0..3 (straight line)
+      T X0_0, Y0_0, X0_1, Y0_1;
+      T X1_0, Y1_0, X1_1, Y1_1;
+      T X2_0, Y2_0, X2_1, Y2_1;
+      T X3_0, Y3_0, X3_1, Y3_1;
+      { const T cx = V::bcast(&CX[0 + 0][0]);
+        X0_0 = cx * O0_0;
+        X0_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 0][0]);
-        Y0_0 = V::fma(cy, E0_0, Y0_0);
-        Y0_1 = V::fma(cy, E0_1, Y0_1);
+      { const T cy = V::bcast(&CY[0 + 0][0]);
+        Y0_0 = cy * E0_0;
+        Y0_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 1][0]);
-        X1_0 = V::fma(cx, O0_0, X1_0);
-        X1_1 = V::fma(cx, O0_1, X1_1);
+      { const T cx = V::bcast(&CX[0 + 1][0]);
+        X1_0 = cx * O0_0;
+        X1_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 1][0]);
-        Y1_0 = V::fma(cy, E0_0, Y1_0);
-        Y1_1 = V::fma(cy, E0_1, Y1_1);
+      { const T cy = V::bcast(&CY[0 + 1][0]);
+        Y1_0 = cy * E0_0;
+        Y1_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 2][0]);
-        X2_0 = V::fma(cx, O0_0, X2_0);
-        X2_1 = V::fma(cx, O0_1, X2_1);
+      { const T cx = V::bcast(&CX[0 + 2][0]);
+        X2_0 = cx * O0_0;
+        X2_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 2][0]);
-        Y2_0 = V::fma(cy, E0_0, Y2_0);
-        Y2_1 = V::fma(cy, E0_1, Y2_1);
+      { const T cy = V::bcast(&CY[0 + 2][0]);
+        Y2_0 = cy * E0_0;
+        Y2_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 3][0]);
-        X3_0 = V::fma(cx, O0_0, X3_0);
-        X3_1 = V::fma(cx, O0_1, X3_1);
+      { const T cx = V::bcast(&CX[0 + 3][0]);
+        X3_0 = cx * O0_0;
+        X3_1 = cx * O0_1;
       }
-      { const T cy = V::bcast(&CY[q0 + 3][0]);
-        Y3_0 = V::fma(cy, E0_0, Y3_0);
-        Y3_1 = V::fma(cy, E0_1, Y3_1);
+      { const T cy = V::bcast(&CY[0 + 3][0]);
+        Y3_0 = cy * E0_0;
+        Y3_1 = cy * E0_1;
       }
-      { const T cx = V::bcast(&CX[q0 + 0][1]);
+      { const T cx = V::bcast(&CX[0 + 0][1]);
         X0_0 = V::fma(cx, O1_0, X0_0);
         X0_1 = V::fma(cx, O1_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][1]);
+      { const T cy = V::bcast(&CY[0 + 0][1]);
         Y0_0 = V::fma(cy, E1_0, Y0_0);
         Y0_1 = V::fma(cy, E1_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][1]);
+      { const T cx = V::bcast(&CX[0 + 1][1]);
         X1_0 = V::fma(cx, O1_0, X1_0);
         X1_1 = V::fma(cx, O1_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][1]);
+      { const T cy = V::bcast(&CY[0 + 1][1]);
         Y1_0 = V::fma(cy, E1_0, Y1_0);
         Y1_1 = V::fma(cy, E1_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][1]);
+      { const T cx = V::bcast(&CX[0 + 2][1]);
         X2_0 = V::fma(cx, O1_0, X2_0);
         X2_1 = V::fma(cx, O1_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][1]);
+      { const T cy = V::bcast(&CY[0 + 2][1]);
         Y2_0 = V::fma(cy, E1_0, Y2_0);
         Y2_1 = V::fma(cy, E1_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][1]);
+      { const T cx = V::bcast(&CX[0 + 3][1]);
         X3_0 = V::fma(cx, O1_0, X3_0);
         X3_1 = V::fma(cx, O1_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][1]);
+      { const T cy = V::bcast(&CY[0 + 3][1]);
         Y3_0 = V::fma(cy, E1_0, Y3_0);
         Y3_1 = V::fma(cy, E1_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][2]);
+      { const T cx = V::bcast(&CX[0 + 0][2]);
         X0_0 = V::fma(cx, O2_0, X0_0);
         X0_1 = V::fma(cx, O2_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][2]);
+      { const T cy = V::bcast(&CY[0 + 0][2]);
         Y0_0 = V::fma(cy, E2_0, Y0_0);
         Y0_1 = V::fma(cy, E2_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][2]);
+      { const T cx = V::bcast(&CX[0 + 1][2]);
         X1_0 = V::fma(cx, O2_0, X1_0);
         X1_1 = V::fma(cx, O2_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][2]);
+      { const T cy = V::bcast(&CY[0 + 1][2]);
         Y1_0 = V::fma(cy, E2_0, Y1_0);
         Y1_1 = V::fma(cy, E2_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][2]);
+      { const T cx = V::bcast(&CX[0 + 2][2]);
         X2_0 = V::fma(cx, O2_0, X2_0);
         X2_1 = V::fma(cx, O2_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][2]);
+      { const T cy = V::bcast(&CY[0 + 2][2]);
         Y2_0 = V::fma(cy, E2_0, Y2_0);
         Y2_1 = V::fma(cy, E2_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][2]);
+      { const T cx = V::bcast(&CX[0 + 3][2]);
         X3_0 = V::fma(cx, O2_0, X3_0);
         X3_1 = V::fma(cx, O2_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][2]);
+      { const T cy = V::bcast(&CY[0 + 3][2]);
         Y3_0 = V::fma(cy, E2_0, Y3_0);
         Y3_1 = V::fma(cy, E2_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][3]);
+      { const T cx = V::bcast(&CX[0 + 0][3]);
         X0_0 = V::fma(cx, O3_0, X0_0);
         X0_1 = V::fma(cx, O3_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][3]);
+      { const T cy = V::bcast(&CY[0 + 0][3]);
         Y0_0 = V::fma(cy, E3_0, Y0_0);
         Y0_1 = V::fma(cy, E3_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][3]);
+      { const T cx = V::bcast(&CX[0 + 1][3]);
         X1_0 = V::fma(cx, O3_0, X1_0);
         X1_1 = V::fma(cx, O3_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][3]);
+      { const T cy = V::bcast(&CY[0 + 1][3]);
         Y1_0 = V::fma(cy, E3_0, Y1_0);
         Y1_1 = V::fma(cy, E3_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][3]);
+      { const T cx = V::bcast(&CX[0 + 2][3]);
         X2_0 = V::fma(cx, O3_0, X2_0);
         X2_1 = V::fma(cx, O3_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][3]);
+      { const T cy = V::bcast(&CY[0 + 2][3]);
         Y2_0 = V::fma(cy, E3_0, Y2_0);
         Y2_1 = V::fma(cy, E3_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][3]);
+      { const T cx = V::bcast(&CX[0 + 3][3]);
         X3_0 = V::fma(cx, O3_0, X3_0);
         X3_1 = V::fma(cx, O3_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][3]);
+      { const T cy = V::bcast(&CY[0 + 3][3]);
         Y3_0 = V::fma(cy, E3_0, Y3_0);
         Y3_1 = V::fma(cy, E3_1, Y3_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 0][4]);
+      { const T cx = V::bcast(&CX[0 + 0][4]);
         X0_0 = V::fma(cx, O4_0, X0_0);
         X0_1 = V::fma(cx, O4_1, X0_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 0][4]);
+      { const T cy = V::bcast(&CY[0 + 0][4]);
         Y0_0 = V::fma(cy, E4_0, Y0_0);
         Y0_1 = V::fma(cy, E4_1, Y0_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 1][4]);
+      { const T cx = V::bcast(&CX[0 + 1][4]);
         X1_0 = V::fma(cx, O4_0, X1_0);
         X1_1 = V::fma(cx, O4_1, X1_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 1][4]);
+      { const T cy = V::bcast(&CY[0 + 1][4]);
         Y1_0 = V::fma(cy, E4_0, Y1_0);
         Y1_1 = V::fma(cy, E4_1, Y1_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 2][4]);
+      { const T cx = V::bcast(&CX[0 + 2][4]);
         X2_0 = V::fma(cx, O4_0, X2_0);
         X2_1 = V::fma(cx, O4_1, X2_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 2][4]);
+      { const T cy = V::bcast(&CY[0 + 2][4]);
         Y2_0 = V::fma(cy, E4_0, Y2_0);
         Y2_1 = V::fma(cy, E4_1, Y2_1);
       }
-      { const T cx = V::bcast(&CX[q0 + 3][4]);
+      { const T cx = V::bcast(&CX[0 + 3][4]);
         X3_0 = V::fma(cx, O4_0, X3_0);
         X3_1 = V::fma(cx, O4_1, X3_1);
       }
-      { const T cy = V::bcast(&CY[q0 + 3][4]);
+      { const T cy = V::bcast(&CY[0 + 3][4]);
         Y3_0 = V::fma(cy, E4_0, Y3_0);
         Y3_1 = V::fma(cy, E4_1, Y3_1);
       }
-      { const int q = q0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
-      if (1 < nkb) { const int q = q0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
-      { const int q = q0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
-      if (1 < nkb) { const int q = q0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
-      { const int q = q0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X2_0 - Y2_0) * half); }
-      if (1 < nkb) { const int q = q0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X2_1 - Y2_1) * half); }
-      { const int q = q0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X3_0 - Y3_0) * half); }
-      if (1 < nkb) { const int q = q0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X3_1 - Y3_1) * half); }
+      { const int q = 0 + 0; V::store(vp0 + (size_t)q * is, (X0_0 + Y0_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X0_0 - Y0_0) * half); }
+      if (1 < nkb) { const int q = 0 + 0; V::store(vp1 + (size_t)q * is, (X0_1 + Y0_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X0_1 - Y0_1) * half); }
+      { const int q = 0 + 1; V::store(vp0 + (size_t)q * is, (X1_0 + Y1_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X1_0 - Y1_0) * half); }
+      if (1 < nkb) { const int q = 0 + 1; V::store(vp1 + (size_t)q * is, (X1_1 + Y1_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X1_1 - Y1_1) * half); }
+      { const int q = 0 + 2; V::store(vp0 + (size_t)q * is, (X2_0 + Y2_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X2_0 - Y2_0) * half); }
+      if (1 < nkb) { const int q = 0 + 2; V::store(vp1 + (size_t)q * is, (X2_1 + Y2_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X2_1 - Y2_1) * half); }
+      { const int q = 0 + 3; V::store(vp0 + (size_t)q * is, (X3_0 + Y3_0) * half); V::store(vp0 + (size_t)(8 - q) * is, (X3_0 - Y3_0) * half); }
+      if (1 < nkb) { const int q = 0 + 3; V::store(vp1 + (size_t)q * is, (X3_1 + Y3_1) * half); V::store(vp1 + (size_t)(8 - q) * is, (X3_1 - Y3_1) * half); }
     }
     {   // middle row
       { T m = V::zero(); m = V::fma(V::bcast(S + 40), O0_0, m); m = V::fma(V::bcast(S + 41), O1_0, m); m = V::fma(V::bcast(S + 42), O2_0, m); m = V::fma(V::bcast(S + 43), O3_0, m); m = V::fma(V::bcast(S + 44), O4_0, m); V::store(vp0 + (size_t)4 * is, m); }

@@ -13,7 +13,10 @@ straight-line code with named accumulators:
            {1to8} memory operand) instead of once into a register.
   even-odd gen_e<W>_<NQ>x<ND>_q<QB>k<KB>_<v|d>  E/O of KB spectators in named
            registers, X/Y channels per q-block, recombine fused into the stores,
-           odd middle node / middle row emitted separately.
+           odd middle node / middle row emitted separately. Track K: the q-blocks
+           are straight-line with constant row indices (no MFG_OPAQUE loop; the
+           E/O inputs are already live, so unrolling adds no loads) and each X/Y
+           accumulator starts with a multiply instead of an FMA onto zero.
 
 Layout (same as contract_fx): v[((o*NQ+q)*n_in+j)*W+l] = sum_i S[q*ND+i] u[((o*ND+i)*n_in+j)*W+l]
 Signature: void f(const double* S, const double* u, double* v, int n_out, int n_in)
@@ -29,6 +32,11 @@ OUT = os.path.join(HERE, "..", "kernels", "gen")
 
 SHAPES = [(p + 2, p + 1) for p in range(1, 9)] + [(p + 1, p + 2) for p in range(1, 9)]
 R = {4: 16, 8: 32}
+# Track K (see mfgen/notes/trackK.md): even-odd q-blocks are emitted straight-line
+# (constant row index) when there are at most this many; 0 restores the old rolled,
+# MFG_OPAQUE-bounded loop. The env overrides exist only for the ablation in the notes.
+EO_UNROLL_MAX_BLOCKS = int(os.environ.get("MFG_EO_UNROLL_MAX", "4"))
+FIRST_MUL = os.environ.get("MFG_FIRST_MUL", "1") == "1"   # Track K: first term as multiply (env only for the ablation)
 
 # (alg, W, QB, KB, bmem)
 CONFIGS = [
@@ -366,8 +374,10 @@ def emit_direct(W, NQ, ND, QB, KB, bmem):
     return "\n".join(L)
 
 
-def emit_eo(W, NQ, ND, QB, KB, deriv):
+def emit_eo(W, NQ, ND, QB, KB, deriv, unroll_q=None, first_mul=FIRST_MUL):
     HQ, HD = NQ // 2, ND // 2
+    if unroll_q is None:
+        unroll_q = (HQ // QB) <= EO_UNROLL_MAX_BLOCKS
     ODDD, ODDQ = ND % 2, NQ % 2
     NI = HD + ODDD
     name = ename(W, NQ, ND, QB, KB, deriv)
@@ -413,20 +423,33 @@ def emit_eo(W, NQ, ND, QB, KB, deriv):
     def block(rows, q0expr, indent):
         ind = " " * indent
         out = []
-        for a in range(rows):
-            out.append(ind + "T " + ", ".join(f"X{a}_{b} = V::zero(), Y{a}_{b} = V::zero()" for b in range(KB)) + ";")
+        if first_mul:
+            # Track K: the first term initialises each accumulator with a multiply
+            # (3-operand, non-destructive) instead of an FMA onto a zero register.
+            # Bit-identical: fma(c, e, 0) rounds c*e exactly like c*e.
+            for a in range(rows):
+                out.append(ind + "T " + ", ".join(f"X{a}_{b}, Y{a}_{b}" for b in range(KB)) + ";")
+        else:
+            for a in range(rows):
+                out.append(ind + "T " + ", ".join(f"X{a}_{b} = V::zero(), Y{a}_{b} = V::zero()" for b in range(KB)) + ";")
         for i in range(NI):
             midterm = ODDD and i == HD
             for a in range(rows):
                 if not midterm or not deriv:
                     out.append(ind + f"{{ const T cx = V::bcast(&CX[{q0expr} + {a}][{i}]);")
                     for b in range(KB):
-                        out.append(ind + f"  X{a}_{b} = V::fma(cx, {xin(i, b)}, X{a}_{b});")
+                        if first_mul and i == 0:
+                            out.append(ind + f"  X{a}_{b} = cx * {xin(i, b)};")
+                        else:
+                            out.append(ind + f"  X{a}_{b} = V::fma(cx, {xin(i, b)}, X{a}_{b});")
                     out.append(ind + "}")
                 if not midterm or deriv:
                     out.append(ind + f"{{ const T cy = V::bcast(&CY[{q0expr} + {a}][{i}]);")
                     for b in range(KB):
-                        out.append(ind + f"  Y{a}_{b} = V::fma(cy, {yin(i, b)}, Y{a}_{b});")
+                        if first_mul and i == 0:
+                            out.append(ind + f"  Y{a}_{b} = cy * {yin(i, b)};")
+                        else:
+                            out.append(ind + f"  Y{a}_{b} = V::fma(cy, {yin(i, b)}, Y{a}_{b});")
                     out.append(ind + "}")
         for a in range(rows):
             for b in range(KB):
@@ -437,7 +460,13 @@ def emit_eo(W, NQ, ND, QB, KB, deriv):
         return out
 
     HFULL = (HQ // QB) * QB
-    if HFULL:
+    if HFULL and unroll_q:
+        # Track K: straight-line q-blocks with constant row indices (see TRACK K note above)
+        for q0 in range(0, HFULL, QB):
+            L.append(f"    {{   // q-block rows {q0}..{q0 + QB - 1} (straight line)")
+            L += block(QB, str(q0), 6)
+            L.append("    }")
+    elif HFULL:
         L.append(f"    int hfull = {HFULL}; MFG_OPAQUE(hfull);")
         L.append("#pragma GCC unroll 1")
         L.append(f"    for (int q0 = 0; q0 < hfull; q0 += {QB}) {{   // rolled on purpose")
