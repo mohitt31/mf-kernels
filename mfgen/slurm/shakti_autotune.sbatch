@@ -45,3 +45,4 @@ taskset -c 0 "$BUILD/autotune_$MFG_CC" --reps 31 --tune-reps 31 --picks "$PICKS"
 taskset -c 0 "$BUILD/autotune_$MFG_CC" --reps 31 --tune-reps 5 --picks "$PICKS" \
     --rules pick_v1,pick_v2_clang,pick_v2_g++,pick_FLOP --csv "$OUT/autotune_r5.csv" | tee "$OUT/autotune_r5.txt"
 echo "done: $OUT"
+if [ -n "${MFG_MARKER:-}" ]; then touch "$MFG_MARKER"; fi

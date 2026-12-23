@@ -37,4 +37,7 @@ python3 mfgen/model/model_v2.py calibrate --march skylake-avx512 --with-gen 2>&1
 cp mfgen/results/audit_v2_skylake-avx512.csv "$RUN/"
 python3 mfgen/audit/audit.py --no-neon --out "$RUN/audit_skylake.csv" --keep-asm "$RUN/asm_audit" \
   2>&1 | tee "$RUN/audit.log" || echo "WARNING: audit.py failed (calibration above is still usable)"
+# per-tile dynamic counts for model v2 (track M): ptrace single-step, no timing; needs ptrace allowed on the node
+python3 mfgen/audit/tile_trace.py --compilers "$(command -v clang++ >/dev/null && echo g++,clang++ || echo g++)" --out "$RUN/tile_trace_shakti.csv" \
+  2>&1 | tee "$RUN/tile_trace.log" || echo "WARNING: tile_trace.py failed (ptrace blocked?); model v2 then uses the loop audit only"
 if [ -n "${MFG_MARKER:-}" ]; then touch "$MFG_MARKER"; fi

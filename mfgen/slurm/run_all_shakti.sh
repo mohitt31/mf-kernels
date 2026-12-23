@@ -116,6 +116,8 @@ if [ "$MODE" = status ]; then
   steps+=(microbench stream); for c in $COMPILERS; do for r in $(seq 1 "$N_ALLOC"); do steps+=("bench_${c}_$r"); done; done
   if [ "$RUN_BASELINES" = 1 ]; then for r in $(seq 1 "$N_ALLOC_BASELINES"); do steps+=("baselines_$r"); done; fi
   for t in ${TRACKJ_STEPS:-}; do for r in $(seq 1 "$N_ALLOC"); do steps+=("tj_${t}_$r"); done; done
+  [ "${RUN_AUTOTUNE:-1}" = 1 ] && for c in $COMPILERS; do steps+=("autotune_$c"); done
+  [ "${RUN_CG:-1}" = 1 ] && for c in $COMPILERS; do steps+=("cg_$c"); done
   steps+=(analysis)
   printf '%-16s %-10s %s\n' STEP JOB STATE
   for s in "${steps[@]}"; do
@@ -163,6 +165,21 @@ if [ "$RUN_BASELINES" = 1 ]; then
     # needs build_shakti/bench_op_gcc, published by the first gcc bench job
     submit "baselines_$r" "$(dep_ok "$FIRST_GCC")" mfgen/baselines/shakti_baselines.sbatch \
            "MFG_CC=gcc"
+    ALL+=("$ID")
+  done
+fi
+
+# Autotuning baseline (review row 5): time every candidate per shape, one job per compiler (track X)
+if [ "${RUN_AUTOTUNE:-1}" = 1 ]; then
+  for c in $COMPILERS; do
+    submit "autotune_$c" "$(dep_ok "$MB" "$ST")" mfgen/slurm/shakti_autotune.sbatch "MFG_CC=$c"
+    ALL+=("$ID")
+  done
+fi
+# BP3 CG solve through our operator, one job per compiler (track M)
+if [ "${RUN_CG:-1}" = 1 ]; then
+  for c in $COMPILERS; do
+    submit "cg_$c" "$(dep_ok "$MB" "$ST")" mfgen/slurm/shakti_cg.sbatch "MFG_CC=$c"
     ALL+=("$ID")
   done
 fi

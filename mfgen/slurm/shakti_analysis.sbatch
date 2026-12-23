@@ -31,6 +31,15 @@ if [ -d "$TJ" ]; then
     python3 mfgen/bench/scale_summary.py "$TJ/scale" --out "$RUN/trackj_scale.csv" || true
   } 2>&1 | tee "$RUN/TRACKJ_SUMMARY.txt"
 fi
+# autotuning baseline (track X), bootstrap CIs on the Shakti fair-comparison runs, CG solve (track M)
+{
+  echo "== autotuning: oracle, top-k hybrids, tuning cost"
+  python3 mfgen/analysis/autotune_report.py "$RUN" --out "$RUN/autotune_report.csv" || true
+  echo "== run-level bootstrap: crossover, ablation, regret"
+  python3 mfgen/analysis/boot_select.py --results "$RUN" --fair-glob '**/tiled.csv' --layout-glob '**/layout*.csv' --tag shakti || true
+  echo "== BP3 CG"
+  cat "$RUN"/cg_*/cg_check.txt 2>/dev/null || echo "no CG output"
+} 2>&1 | tee "$RUN/EXTRA_SUMMARY.txt"
 ( cd "$RUN" && tar czf "../shakti_$(basename "$RUN")_sendback.tgz" --exclude='asm' --exclude='asm_audit' . )
 echo "send back: $(dirname "$RUN")/shakti_$(basename "$RUN")_sendback.tgz"
 if [ -n "${MFG_MARKER:-}" ]; then touch "$MFG_MARKER"; fi
