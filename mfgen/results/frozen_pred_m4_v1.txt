@@ -1,0 +1,15 @@
+held-out predictions, model v1 (frozen, unmodified) via predict_heldout.py, machine = apple_m4
+(cycles from the machine file only; ratios are clock-free; NEON, W = 2)
+NOTE: almost every M4 parameter is carried over from M1 measurements and marked assumed in the YAML.
+
+1) even-odd / direct speedup, strided middle pass (direct q2k4/q4k4, eo q2k4/q4k2):
+   p                           1      2      3      4      5      6      7      8
+   W=2                      1.13   0.93   1.26   1.32   0.98   1.14   1.15   1.01
+
+4) full element operator, even-odd / direct speedup (bench_op_neon fx_n2q2k4/fx_n2q4k4 vs
+   eo_n2q2k4/eo_n2q4k2; element kernels only):
+   BP1                      1.07   0.91   0.99   1.09   1.11   1.02   1.08   1.02
+   BP3                      1.07   0.92   0.99   1.09   1.11   1.02   1.08   1.03
+
+   which direct tile wins (model), per p, BP3:
+   p1:q4k4  p2:q4k4  p3:q4k4  p4:q4k4  p5:q4k4  p6:q4k4  p7:q4k4  p8:q4k4

@@ -1,0 +1,44 @@
+held-out predictions, model v1 (frozen, unmodified) via predict_heldout.py, machine = zen3_epyc7763
+(cycles from the machine file only; ratios are clock-free; AVX2, W = 4)
+
+1) even-odd / direct speedup, strided middle pass (fair configs: direct q2k4/q4k2, eo q1k4/q2k2):
+   p                           1      2      3      4      5      6      7      8
+   W=4                      1.11   0.85   1.00   0.73   0.83   0.72   0.81   0.65
+   predicted crossover (first p with even-odd >= direct): 1
+
+2) within-element pass x, BCAST time / PERM time (< 1 = PERM slower), n_lines = 2048:
+   v1 k2 (1 uop)            0.92   0.94   0.96   0.93   0.94   0.95   0.96   0.94
+   v1 k4 (1 uop)            0.89   0.91   0.76   0.72   0.71   0.71   0.78   0.76
+   addendum k2 (2 uops)     0.92   0.94   0.96   0.93   0.94   0.95   0.96   0.94
+   addendum k4 (2 uops)     0.89   0.91   0.76   0.72   0.71   0.71   0.78   0.76
+   (addendum = v1 here: the permute's FP01 uop is the binding one, which v1 already counts.
+    Skylake-SP AVX2 predicts ~free permutes; on Zen 3 a lane-crossing permute takes an FMA pipe.)
+
+3) BP1 mass operator, FLOP/cycle per core (best config per layout):
+   cross                    4.64   6.25   7.40   8.14   8.06   8.63   9.19   9.60
+   within_bcast             2.95   5.08   4.42   5.29   7.27   9.29   7.45   7.84
+   within_perm              2.88   4.97   4.21   4.88   6.60   8.37   6.88   7.26
+   predicted winner            C      C      C      C      C      W      C      C
+   sensitivity of the winner to L1<->L2 B/cycle (the one unmeasured input):
+   bw=  16                   C      C      C      C      W      W      W      W
+   bw=  24                   C      C      C      C      C      W      C      C
+   bw=  32                   C      C      C      C      C      W      C      C
+   bw=  48                   C      C      C      C      C      W      C      C
+   bw=  64                   C      C      C      C      C      W      C      C
+   bw= inf                   C      C      C      C      C      C      C      C
+
+4) full element operator, even-odd / direct speedup (bench_op fx_t4q2k4/fx_t4q4k2 vs fx_eo4q2k2/fx_eo4q1k4;
+   element kernels only, gather/scatter and quadrature step excluded):
+   BP1                      1.03   0.91   0.85   0.79   0.73   0.73   0.74   0.70
+   BP3                      1.04   0.91   0.85   0.79   0.73   0.73   0.74   0.70
+
+5) mf-gen picks for this machine (shapes x value/deriv, 32 entries):
+   direct q3k3 x12, direct q2k4 x10, direct q4k3 x4, direct q2k3 x2, eo q1k3 x2, eo q3k1 x2
+   p=1: interpolation shape 3x2 -> eo q1k3
+   p=2: interpolation shape 4x3 -> direct q2k4
+   p=3: interpolation shape 5x4 -> direct q3k3
+   p=4: interpolation shape 6x5 -> eo q3k1
+   p=5: interpolation shape 7x6 -> direct q4k3
+   p=6: interpolation shape 8x7 -> direct q2k4
+   p=7: interpolation shape 9x8 -> direct q3k3
+   p=8: interpolation shape 10x9 -> direct q2k4

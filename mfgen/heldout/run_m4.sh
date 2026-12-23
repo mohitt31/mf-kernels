@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# run_m4.sh - held-out run on an Apple M-series Mac (built and tested for the M4 MacBook Air).
+# Run from the repository root:   bash mfgen/heldout/run_m4.sh
+#
+# What it does: checks the frozen predictions were not edited, records the machine,
+# builds the NEON microbenchmark and the NEON full-operator benchmark with Apple clang,
+# checks correctness, then runs them and writes everything to results_m4/<timestamp>/.
+#
+# For clean numbers: plug in the charger, turn Low Power Mode off (System Settings >
+# Battery), close other apps, and leave the lid open. macOS cannot pin a process to one
+# core; a foreground process at default priority runs on the performance cores.
+set -euo pipefail
+
+cd "$(dirname "$0")/../.."
+ROOT=$(pwd)
+[ -f mfgen/heldout/bench_op_neon.cpp ] || { echo "run this from the mf-kernels repository"; exit 1; }
+[ "$(uname -s)" = "Darwin" ] || { echo "this script is for macOS on Apple silicon"; exit 1; }
+[ "$(uname -m)" = "arm64" ] || { echo "not an arm64 Mac (uname -m = $(uname -m))"; exit 1; }
+if ! xcode-select -p >/dev/null 2>&1; then
+  echo "Xcode Command Line Tools are missing: run  xcode-select --install  and try again"; exit 1
+fi
+command -v clang++ >/dev/null || { echo "clang++ not found"; exit 1; }
+
+OUT="$ROOT/results_m4/$(date +%Y%m%d_%H%M%S)"
+BUILD="$ROOT/build_m4"
+mkdir -p "$OUT" "$BUILD"
+
+# 0) frozen predictions must be unchanged (they were committed before any held-out run)
+if [ -f mfgen/results/frozen_pred_m4_v1.sha256 ]; then
+  (cd mfgen && shasum -a 256 -c results/frozen_pred_m4_v1.sha256) > "$OUT/frozen_check.txt" 2>&1 \
+    || echo "WARNING: a file changed since the predictions were frozen; results/frozen_pred_m4_v1.txt stays the reference"
+  cat "$OUT/frozen_check.txt"
+fi
+
+# 1) machine record
+{
+  echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "git: $(git rev-parse HEAD 2>/dev/null || echo unknown)"
+  sw_vers
+  echo "cpu: $(sysctl -n machdep.cpu.brand_string)"
+  for k in hw.ncpu hw.perflevel0.physicalcpu hw.perflevel1.physicalcpu hw.memsize \
+           hw.perflevel0.l1dcachesize hw.perflevel0.l2cachesize hw.l1dcachesize hw.l2cachesize \
+           hw.cachelinesize hw.optional.arm.FEAT_SME hw.optional.arm.FEAT_BF16; do
+    printf '%s: %s\n' "$k" "$(sysctl -n "$k" 2>/dev/null || echo n/a)"
+  done
+  echo "power: $(pmset -g batt 2>/dev/null | head -2 | tr '\n' ' ')"
+  echo "lowpowermode: $(pmset -g 2>/dev/null | awk '/lowpowermode/{print $2}')"
+  clang++ --version
+} > "$OUT/machine.txt"
+cat "$OUT/machine.txt"
+
+# Apple clang 16+ knows apple-m4; older ones fall back to apple-m1 (same NEON ISA for doubles)
+MCPU=apple-m4
+echo 'int main(){}' | clang++ -x c++ -mcpu=$MCPU - -o "$BUILD/cpucheck" 2>/dev/null || MCPU=apple-m1
+FLAGS="-O3 -mcpu=$MCPU -std=c++17 -DNDEBUG"
+INC="-Ibenchmarks/mfem-comparison/include -Iinclude/mfk -Imfgen/kernels"
+echo "flags: $FLAGS" >> "$OUT/machine.txt"
+export MFG_COMPILER="apple-clang" MFG_FLAGS="$FLAGS" MFG_ARCH="$(sysctl -n machdep.cpu.brand_string | tr ' ,' '__')" \
+       MFG_NODE="$(hostname -s)" MFG_BINDING="macos_default_qos" MFG_GIT_SHA="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+
+# 2) builds
+clang++ -O2 -std=c++17 mfgen/microbench/neon_microbench.cpp -o "$BUILD/neon_mb"
+clang++ $FLAGS $INC mfgen/heldout/bench_op_neon.cpp -o "$BUILD/bench_op_neon"
+
+# 3) correctness first (small mesh, one rep): stop if any variant disagrees with naive
+"$BUILD/bench_op_neon" --target 30000 --reps 1 | tee "$OUT/correctness.txt"
+grep -q "all variants match naive" "$OUT/correctness.txt" || { echo "correctness check FAILED: not running benchmarks"; exit 1; }
+
+# 4) FMA latency / throughput (fills machines/apple_m4.yaml), then the full operator
+"$BUILD/neon_mb" --csv "$OUT/m4_fma.csv" | tee "$OUT/m4_fma.txt"
+"$BUILD/bench_op_neon" --target 2000000 --reps 31 --csv "$OUT/bench_op_neon.csv" | tee "$OUT/bench_op_neon.txt"
+
+echo
+echo "done. Results in $OUT"
+echo "Send that folder (zip it: cd results_m4 && zip -r m4.zip $(basename "$OUT"))."
