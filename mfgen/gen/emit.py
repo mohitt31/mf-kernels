@@ -37,14 +37,253 @@ CONFIGS = [
     ("d", 8, 4, 4, False), ("d", 8, 2, 4, False), ("d", 8, 4, 4, True),
     ("e", 8, 2, 4, False), ("e", 8, 4, 2, False),
 ]
+# track D: explicit-residency even-odd schedules ("r", "x") for these tiles
+EO2_CONFIGS = [(4, 2, 2), (4, 1, 4), (4, 1, 2), (8, 2, 4), (8, 4, 2), (8, 2, 2)]
 
 
 def dname(W, NQ, ND, QB, KB, bmem):
     return f"gen_d{W}_{NQ}x{ND}_q{QB}k{KB}" + ("_m" if bmem else "")
 
 
-def ename(W, NQ, ND, QB, KB, deriv):
-    return f"gen_e{W}_{NQ}x{ND}_q{QB}k{KB}_" + ("d" if deriv else "v")
+def ename(W, NQ, ND, QB, KB, deriv, sched=""):
+    """sched: "" = original (all E/O resident, compiler allocates), "r" = explicit residency
+    (track D: register-budgeted resident subset, the rest staged in L1 and reloaded once per
+    q-block through an opaque pointer), "x" = residency + X/Y channels in two passes."""
+    return f"gen_e{W}_{NQ}x{ND}_q{QB}k{KB}_" + ("d" if deriv else "v") + (f"_{sched}" if sched else "")
+
+
+# ------------------------------------------------------------------ track D
+# Even-odd register planning. Live vectors in one q-block body of the "r" schedule:
+#   accumulators 2*rows*KB (X and Y), coefficient broadcasts held for the current term
+#   (cx, cy per row: 2*rows), 2 temporaries for a non-resident E/O pair, 1 for 'half',
+#   plus the resident E/O vectors. "x": one channel at a time -> rows*KB + rows + 1 + 1.
+RESERVE = 1
+
+
+def eo_terms(ND, deriv):
+    """[(channel, input key)] for i = 0..NI-1; keys ('E', i) / ('O', i); the odd middle
+    node feeds X for values and Y for derivatives."""
+    HD, ODDD = ND // 2, ND % 2
+    t = []
+    for i in range(HD + ODDD):
+        mid = ODDD and i == HD
+        if mid:
+            t.append(("Y" if deriv else "X", ("E", HD)))
+            continue
+        t.append(("X", ("O", i) if deriv else ("E", i)))
+        t.append(("Y", ("E", i) if deriv else ("O", i)))
+    return t
+
+
+def eo_keys(ND):
+    HD, ODDD = ND // 2, ND % 2
+    return [("E", i) for i in range(HD + ODDD)] + [("O", i) for i in range(HD)]
+
+
+def eo_plan(W, NQ, ND, QB, KB, deriv, split, R):
+    """Residents per pass and a Skylake-style port estimate of cycles per spectator block."""
+    HQ, HD, ODDD, ODDQ = NQ // 2, ND // 2, ND % 2, NQ % 2
+    terms = eo_terms(ND, deriv)
+    budget = R - RESERVE
+    rows = min(QB, max(HQ, 1))
+    passes = [("X",), ("Y",)] if split else [("X", "Y")]
+    plan = []
+    for chans in passes:
+        keys = []
+        for ch, k in terms:
+            if ch in chans and k not in keys:
+                keys.append(k)
+        nch = len(chans)
+        fixed = nch * rows * KB + nch * rows + 2 + 1
+        r_slots = max(0, budget - fixed)
+        cand = [(b, k) for k in keys for b in range(KB)]
+        plan.append({"chans": chans, "keys": keys, "resident": set(cand[:r_slots]), "all": cand, "fixed": fixed})
+    nblk = HQ // QB + (1 if HQ % QB else 0)
+    nterm = len(terms)
+    fma = HQ * KB * nterm
+    bcast = HQ * nterm
+    nonres = sum(len(p["all"]) - len(p["resident"]) for p in plan)
+    reload = nblk * nonres
+    pre_ld = KB * (2 * HD + ODDD)
+    pre_fp = KB * 2 * HD
+    scratch_st = len({x for p in plan for x in p["all"] if x not in p["resident"]})
+    rec_fp = HQ * KB * 4
+    st = 2 * HQ * KB * (2 if split else 1) + scratch_st
+    ld = bcast + reload + pre_ld + (2 * HQ * KB if split else 0)
+    if ODDQ:
+        nmid = HD + (1 if (ODDD and not deriv) else 0)
+        fma += KB * nmid; ld += KB * nmid; st += KB
+    fp = fma + pre_fp + rec_fp
+    cyc = max(fp / 2.0, ld / 2.0, st / 1.0)
+    return plan, cyc, {"fp": fp, "ld": ld, "st": st, "nonres": nonres}
+
+
+def eo_choose(W, NQ, ND, QB, KB, deriv, R):
+    """'r' or 'x', whichever the port estimate prefers (ties -> 'r', fewer memory ops)."""
+    _, cr, _ = eo_plan(W, NQ, ND, QB, KB, deriv, False, R)
+    _, cx, _ = eo_plan(W, NQ, ND, QB, KB, deriv, True, R)
+    return ("x", cx) if cx < cr * 0.98 else ("r", cr)
+
+
+def _eo2_body(W, NQ, ND, QB, KB, deriv, split, R):
+    HQ, HD, ODDD, ODDQ = NQ // 2, ND // 2, ND % 2, NQ % 2
+    NI = HD + ODDD
+    terms = eo_terms(ND, deriv)
+    plan, cyc, stat = eo_plan(W, NQ, ND, QB, KB, deriv, split, R)
+    keys = eo_keys(ND)
+    slot = {(b, k): n for n, (b, k) in enumerate((b, k) for b in range(KB) for k in keys)}
+    vn = lambda b, k: f"{k[0]}{k[1]}_{b}"
+    any_res = set.union(*[p["resident"] for p in plan])
+    staged = [x for x in slot if any(x in p["all"] and x not in p["resident"] for p in plan)]
+    L = []
+    L.append(f"    // plan (R={R}): est. {cyc:.0f} cycles/spectator block, {stat['nonres']} E/O reloads per block-pass, "
+             f"{'X/Y split' if split else 'X+Y together'}")
+    if staged:
+        L.append(f"    alignas(64) double eob[{len(slot) * W}];")
+    for b in range(KB):
+        for i in range(HD):
+            L.append(f"    {{ const T ua = V::load(up{b} + {i} * is), uc = V::load(up{b} + {ND - 1 - i} * is);")
+            for k, expr in ((("E", i), "ua + uc"), (("O", i), "ua - uc")):
+                x = (b, k)
+                if x in any_res:
+                    L.append(f"      {vn(b, k)} = {expr};")
+                if x in staged:
+                    L.append(f"      V::store(eob + {slot[x] * W}, {expr});")
+            L.append("    }")
+        if ODDD:
+            x = (b, ("E", HD))
+            L.append(f"    {{ const T um = V::load(up{b} + {HD} * is);")
+            if x in any_res:
+                L.append(f"      {vn(b, ('E', HD))} = um;")
+            if x in staged:
+                L.append(f"      V::store(eob + {slot[x] * W}, um);")
+            L.append("    }")
+
+    def opnd(p, b, k, tmp):
+        return vn(b, k) if (b, k) in p["resident"] else tmp
+
+    def qblock(p, rows, q0expr, ind, first_pass, last_pass):
+        out = []
+        chans = p["chans"]
+        if staged:
+            out.append(ind + "const double* eop = eob; MFG_OPAQUE(eop);   // reload, never hoist")
+        for a in range(rows):
+            out.append(ind + "T " + ", ".join(f"{c}{a}_{b} = V::zero()" for c in chans for b in range(KB)) + ";")
+        tl = [t for t in terms if t[0] in chans]
+        # group terms by index i: (X,E_i),(Y,O_i) share i
+        byi = {}
+        for ch, k in tl:
+            i = k[1]
+            byi.setdefault(i, []).append((ch, k))
+        for i, chs in byi.items():
+            out.append(ind + "{")
+            for ch, k in chs:
+                arr = "CX" if ch == "X" else "CY"
+                for a in range(rows):
+                    out.append(ind + f"  const T c{ch}{a} = V::bcast(&{arr}[{q0expr} + {a}][{i}]);")
+            for b in range(KB):
+                for ch, k in chs:
+                    if (b, k) in p["resident"]:
+                        src = vn(b, k)
+                    else:
+                        out.append(ind + f"  const T t{ch}{b} = V::load(eop + {slot[(b, k)] * W});")
+                        src = f"t{ch}{b}"
+                    for a in range(rows):
+                        out.append(ind + f"  {ch}{a}_{b} = V::fma(c{ch}{a}, {src}, {ch}{a}_{b});")
+            out.append(ind + "}")
+        for a in range(rows):
+            for b in range(KB):
+                guard = f"if ({b} < nkb) " if b > 0 else ""
+                q = f"({q0expr} + {a})"
+                if not split:
+                    out.append(ind + f"{guard}{{ V::store(vp{b} + (size_t){q} * is, (X{a}_{b} + Y{a}_{b}) * half);"
+                               f" V::store(vp{b} + (size_t)({NQ - 1} - {q}) * is, (X{a}_{b} - Y{a}_{b}) * half); }}")
+                elif chans == ("X",):
+                    out.append(ind + f"{guard}{{ const T h = X{a}_{b} * half; V::store(vp{b} + (size_t){q} * is, h);"
+                               f" V::store(vp{b} + (size_t)({NQ - 1} - {q}) * is, h); }}")
+                else:
+                    out.append(ind + f"{guard}{{ const T h = Y{a}_{b} * half; double* p0 = vp{b} + (size_t){q} * is;"
+                               f" double* p1 = vp{b} + (size_t)({NQ - 1} - {q}) * is;"
+                               f" V::store(p0, V::load(p0) + h); V::store(p1, V::load(p1) - h); }}")
+        return out
+
+    HFULL = (HQ // QB) * QB
+    for pi, p in enumerate(plan):
+        L.append(f"    // pass {pi + 1}/{len(plan)}: channel(s) {'+'.join(p['chans'])}, {len(p['resident'])} of {len(p['all'])} inputs resident")
+        if HFULL:
+            L.append(f"    {{ int hfull = {HFULL}; MFG_OPAQUE(hfull);")
+            L.append("#pragma GCC unroll 1")
+            L.append(f"    for (int q0 = 0; q0 < hfull; q0 += {QB}) {{")
+            L += qblock(p, QB, "q0", " " * 6, pi == 0, pi == len(plan) - 1)
+            L.append("    } }")
+        if HQ - HFULL:
+            L.append(f"    {{   // q tail: {HQ - HFULL} row pair(s)")
+            L += qblock(p, HQ - HFULL, str(HFULL), " " * 6, pi == 0, pi == len(plan) - 1)
+            L.append("    }")
+    if ODDQ:
+        L.append("    {   // middle row")
+        if staged:
+            L.append("      const double* eop = eob; MFG_OPAQUE(eop);")
+        for b in range(KB):
+            ins = [("O", i) if deriv else ("E", i) for i in range(HD)] + ([("E", HD)] if (ODDD and not deriv) else [])
+            sidx = [HQ * ND + i for i in range(HD)] + ([HQ * ND + HD] if (ODDD and not deriv) else [])
+            parts = []
+            for k, si in zip(ins, sidx):
+                src = vn(b, k) if (b, k) in any_res else f"V::load(eop + {slot[(b, k)] * W})"
+                parts.append(f"m = V::fma(V::bcast(S + {si}), {src}, m);")
+            guard = f"if ({b} < nkb) " if b > 0 else ""
+            L.append(f"      {guard}{{ T m = V::zero(); {' '.join(parts)} V::store(vp{b} + (size_t){HQ} * is, m); }}")
+        L.append("    }")
+    decl = sorted(any_res, key=lambda x: slot[x])
+    return decl, L, vn
+
+
+def emit_eo2(W, NQ, ND, QB, KB, deriv, sched):
+    """Track D schedules. W = 4 kernels carry two bodies: 32 vector registers when the
+    target has AVX-512VL (ymm16-31 usable), 16 otherwise; W = 8 always 32."""
+    HQ, HD, ODDD = NQ // 2, ND // 2, ND % 2
+    split = sched == "x"
+    name = ename(W, NQ, ND, QB, KB, deriv, sched)
+    L = [HEAD.format(name=name, W=W)]
+    hq1 = max(HQ, 1)
+    L.append(f"  alignas(64) double CX[{hq1}][{HD + 1}], CY[{hq1}][{HD + 1}];")
+    L.append(f"  for (int q = 0; q < {HQ}; ++q) {{")
+    L.append(f"    for (int i = 0; i < {HD}; ++i) {{")
+    L.append(f"      const double p = S[q * {ND} + i] + S[q * {ND} + {ND - 1} - i];")
+    L.append(f"      const double m = S[q * {ND} + i] - S[q * {ND} + {ND - 1} - i];")
+    L.append(f"      CX[q][i] = {'m' if deriv else 'p'}; CY[q][i] = {'p' if deriv else 'm'};")
+    L.append("    }")
+    mid = f"2.0 * S[q * {ND} + {HD}]" if ODDD else "0.0"
+    L.append(f"    CX[q][{HD}] = {'0.0' if deriv else mid}; CY[q][{HD}] = {mid if deriv else '0.0'};")
+    L.append("  }")
+    L.append("  const T half = V::bcast_val(0.5);")
+    L.append(f"  for (int s = 0; s < n_spec; s += {KB}) {{")
+    L.append(f"    const int nkb = (s + {KB} <= n_spec) ? {KB} : n_spec - s;")
+    for b in range(KB):
+        L.append(f"    const double* up{b}; double* vp{b};")
+        L.append(f"    {{ SpecWalk t = w; t.advance({b} < nkb ? {b} : nkb - 1);"
+                 f" up{b} = u + ((size_t)t.o * {ND} * n_in + t.j) * {W};"
+                 f" vp{b} = v + ((size_t)t.o * {NQ} * n_in + t.j) * {W}; }}")
+    L.append("    w.advance(nkb);")
+
+    def body(R):
+        decl, BL, vn = _eo2_body(W, NQ, ND, QB, KB, deriv, split, R)
+        out = []
+        if decl:
+            out.append("    T " + ", ".join(vn(b, k) for b, k in decl) + ";")
+        return out + BL
+
+    if W == 4:
+        L.append("#if defined(__AVX512VL__)")
+        L += body(32)
+        L.append("#else")
+        L += body(16)
+        L.append("#endif")
+    else:
+        L += body(32)
+    L.append("  }")
+    L.append("}")
+    return "\n".join(L)
 
 
 HEAD = """MFG_INLINE void {name}(const double* MFG_RESTRICT S, const double* MFG_RESTRICT u, double* MFG_RESTRICT v, int n_out, int n_in) {{
@@ -234,12 +473,19 @@ def main():
             if alg == "d":
                 n = dname(W, NQ, ND, QB, KB, bmem)
                 parts[W].append(emit_direct(W, NQ, ND, QB, KB, bmem))
-                reg[W].append(f'  {{"{n}", {W}, {NQ}, {ND}, {QB}, {KB}, \'d\', false, {"true" if bmem else "false"}, &{n}}},')
+                reg[W].append(f'  {{"{n}", {W}, {NQ}, {ND}, {QB}, {KB}, \'d\', false, {"true" if bmem else "false"}, \'-\', &{n}}},')
             else:
                 for deriv in (False, True):
                     n = ename(W, NQ, ND, QB, KB, deriv)
                     parts[W].append(emit_eo(W, NQ, ND, QB, KB, deriv))
-                    reg[W].append(f'  {{"{n}", {W}, {NQ}, {ND}, {QB}, {KB}, \'e\', {"true" if deriv else "false"}, false, &{n}}},')
+                    reg[W].append(f'  {{"{n}", {W}, {NQ}, {ND}, {QB}, {KB}, \'e\', {"true" if deriv else "false"}, false, \'0\', &{n}}},')
+    for W, QB, KB in EO2_CONFIGS:
+        for NQ, ND in SHAPES:
+            for deriv in (False, True):
+                for sched in ("r", "x"):
+                    n = ename(W, NQ, ND, QB, KB, deriv, sched)
+                    parts[W].append(emit_eo2(W, NQ, ND, QB, KB, deriv, sched))
+                    reg[W].append(f'  {{"{n}", {W}, {NQ}, {ND}, {QB}, {KB}, \'e\', {"true" if deriv else "false"}, false, \'{sched}\', &{n}}},')
     H = ["// GENERATED by mfgen/gen/emit.py - do not edit by hand.",
          "// Straight-line strided contractions (see emit.py for the layout and the naming).",
          "#pragma once",
@@ -255,7 +501,7 @@ def main():
          "  return acc;",
          "}",
          "#endif",
-         "struct GenKernel { const char* name; int W, nq, nd, qb, kb; char alg; bool deriv; bool bmem; GenFn fn; };",
+         "struct GenKernel { const char* name; int W, nq, nd, qb, kb; char alg; bool deriv; bool bmem; char sched; GenFn fn; };",
          "// MidFn adaptor (S, u, v, n_rows, n_contract, n_out, n_in)",
          "template <GenFn F> void as_mid(const double* S, const double* u, double* v, int, int, int no, int ni) { F(S, u, v, no, ni); }",
          "#if defined(__AVX2__)"]
