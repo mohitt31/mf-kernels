@@ -7,9 +7,13 @@
 #   RUN_TAG=2027-01-10 bash mfgen/slurm/run_all_shakti.sh   # resume a campaign started on another day
 #
 # Pipeline (all jobs are separate SLURM allocations, chained with --dependency):
-#   microbench ──afterok──> stream ──afterok──> bench gcc x N_ALLOC, bench icx x N_ALLOC
+#   calibrate (compile-only audit for model v2, no dependency)
+#   microbench ──afterok──> stream ──afterok──> bench <c> x N_ALLOC for c in COMPILERS (gcc icx clang)
 #                                         bench gcc #1 ──afterok──> baselines x N_ALLOC_BASELINES
-#   analysis (afterany of everything above): measured machine file + frozen-prediction VERDICT.txt
+#   Track J (TRACKJ_STEPS, after stream): tj_bench / tj_clock / tj_scale / tj_gs x N_ALLOC,
+#             tj_dealii_1 ──afterok──> tj_dealii_2 ... (the first one builds deal.II)
+#   analysis (afterany of everything above): measured machine file + frozen-prediction VERDICT.txt,
+#             Track J tables (min/median/max, quadrature regret vs the frozen picks, scaling)
 #
 # Idempotent / resumable: every step has a name; a finished step leaves a marker
 #   results/shakti/<RUN_TAG>/.done_<step>
@@ -51,9 +55,13 @@ if [ "$MODE" != status ]; then
     else echo "fill the CHANGE_ME values in $CONF first (see SHAKTI_DAY1.md, step 3)" >&2; exit 1; fi
   fi
   for s in mfgen/slurm/shakti_microbench.sbatch mfgen/slurm/shakti_stream.sbatch mfgen/slurm/shakti_bench.sbatch \
-           mfgen/baselines/shakti_baselines.sbatch mfgen/slurm/shakti_analysis.sbatch; do
+           mfgen/baselines/shakti_baselines.sbatch mfgen/slurm/shakti_analysis.sbatch mfgen/slurm/shakti_calibrate.sbatch; do
     [ -f "$s" ] || { echo "missing $s" >&2; exit 1; }
   done
+  for t in ${TRACKJ_STEPS:-}; do [ -f "mfgen/slurm/shakti_trackj_$t.sbatch" ] || { echo "missing mfgen/slurm/shakti_trackj_$t.sbatch" >&2; exit 1; }; done
+  if [[ " ${TRACKJ_STEPS:-} " == *" bench "* ]] && ! ls mfgen/results/frozen_pred_quad_skylake_gold6148_v1.csv >/dev/null 2>&1; then
+    echo "Track J bench needs the frozen quadrature predictions first: python3 mfgen/gen/freeze_quad.py (see SHAKTI_DAY1.md)" >&2; exit 1
+  fi
   if [ -n "$(git status --porcelain --untracked-files=no -- mfgen kernels include 2>/dev/null)" ]; then
     log "WARNING: uncommitted changes under mfgen/ kernels/ include/ - results will record a dirty git SHA"
   fi
@@ -104,8 +112,10 @@ dep_any() { local ids=() i; for i in "$@"; do [ -n "$i" ] && ids+=("$i"); done
 
 # ---------------------------------------------------------------- status
 if [ "$MODE" = status ]; then
-  steps=(microbench stream); for c in $COMPILERS; do for r in $(seq 1 "$N_ALLOC"); do steps+=("bench_${c}_$r"); done; done
+  steps=(); [ "${RUN_CALIBRATE:-1}" = 1 ] && steps+=(calibrate)
+  steps+=(microbench stream); for c in $COMPILERS; do for r in $(seq 1 "$N_ALLOC"); do steps+=("bench_${c}_$r"); done; done
   if [ "$RUN_BASELINES" = 1 ]; then for r in $(seq 1 "$N_ALLOC_BASELINES"); do steps+=("baselines_$r"); done; fi
+  for t in ${TRACKJ_STEPS:-}; do for r in $(seq 1 "$N_ALLOC"); do steps+=("tj_${t}_$r"); done; done
   steps+=(analysis)
   printf '%-16s %-10s %s\n' STEP JOB STATE
   for s in "${steps[@]}"; do
@@ -133,10 +143,12 @@ if [ "$RUN_BASELINES" = 1 ] && [ ! -x "$HOME/mfgen-ext/gcc/bp_baseline" ]; then
 fi
 
 # ---------------------------------------------------------------- the chain
+CAL=""
+if [ "${RUN_CALIBRATE:-1}" = 1 ]; then submit calibrate "" mfgen/slurm/shakti_calibrate.sbatch ""; CAL="$ID"; fi
 submit microbench "" mfgen/slurm/shakti_microbench.sbatch "";            MB="$ID"
 submit stream "$(dep_ok "$MB")" mfgen/slurm/shakti_stream.sbatch "";      ST="$ID"
 
-ALL=("$MB" "$ST"); FIRST_GCC=""
+ALL=("$CAL" "$MB" "$ST"); FIRST_GCC=""
 for c in $COMPILERS; do
   for r in $(seq 1 "$N_ALLOC"); do
     submit "bench_${c}_$r" "$(dep_ok "$MB" "$ST")" mfgen/slurm/shakti_bench.sbatch \
@@ -154,6 +166,18 @@ if [ "$RUN_BASELINES" = 1 ]; then
     ALL+=("$ID")
   done
 fi
+
+# Track J: each allocation is its own job (ALLOC=r), results under $RUN/trackj/<experiment>/
+for t in ${TRACKJ_STEPS:-}; do
+  PREV=""
+  for r in $(seq 1 "$N_ALLOC"); do
+    dep="$(dep_ok "$MB" "$ST")"
+    if [ "$t" = dealii ] && [ -n "$PREV" ]; then dep="$(dep_ok "$PREV")"; fi   # one deal.II build, then in turn
+    case "$t" in bench|clock|dealii) wall=06:00:00 ;; *) wall=02:00:00 ;; esac
+    submit "tj_${t}_$r" "$dep" "mfgen/slurm/shakti_trackj_$t.sbatch" "ALLOC=$r,TJ_OUTROOT=$ROOT/$RUN/trackj" -t "$wall"
+    ALL+=("$ID"); PREV="$ID"
+  done
+done
 
 AP="${SHAKTI_ANALYSIS_PARTITION:-$SHAKTI_PARTITION}"
 submit analysis "$(dep_any "${ALL[@]}")" mfgen/slurm/shakti_analysis.sbatch "" -p "$AP"
