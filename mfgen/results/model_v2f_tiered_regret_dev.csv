@@ -9,7 +9,7 @@ W,p,v1_pick,measured_best,regret_v1,regret_v2_gcc_cal,regret_v2_clang_cal
 4,8,eofx4_q2k2,eofx4_q1k4,1.139,1.139,1.139
 8,1,fx8_q4k4,fx8_q4k4,1.0,1.866,1.0
 8,2,fx8_q4k4,fx8_q4k4,1.0,1.186,1.0
-8,3,eofx8_q2k4,eofx8_q2k4,1.0,1.0,1.0
+8,3,eofx8_q2k4,eofx8_q2k4,1.0,1.209,1.0
 8,4,eofx8_q4k2,eofx8_q2k4,1.122,1.122,1.122
 8,5,eofx8_q4k2,eofx8_q4k2,1.0,1.0,1.134
 8,6,eofx8_q4k2,fx8_q4k4,1.013,1.013,1.013

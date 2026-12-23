@@ -55,7 +55,8 @@ class Book:
 
     def miss(self, name, why):
         self.tex.append(f"% {name}: MISSING ({why})")
-        self.tex.append(f"\\newcommand{{\\{name}}}{{\\textcolor{{red}}{{[missing: {why}]}}}}")
+        safe = why.replace("\\", "/").replace("_", "\\_").replace("%", "\\%").replace("&", "\\&").replace("#", "\\#")
+        self.tex.append(f"\\newcommand{{\\{name}}}{{\\textcolor{{red}}{{[missing: {safe}]}}}}")
         self.json[name] = {"value": None, "source": why}
         self.missing.append((name, why))
 
@@ -172,14 +173,21 @@ def build(res, machine):
         for n in ("fxVsBlockedMedian", "fxVsBlockedIQR", "fxVsBlockedMin", "bpThreeEightEo", "bpThreeEightBlocked"):
             B.miss(n, "no bench_op CSV")
 
-    # gather/scatter share: Shakti sbatch writes bench_op_gsline.csv and bench_op_nogs.csv
-    full, nogs = os.path.join(res, "bench_op_gsline.csv"), os.path.join(res, "bench_op_nogs.csv")
-    if os.path.exists(full) and os.path.exists(nogs):
+    # gather/scatter share: shakti_bench.sbatch writes bench_op_gsline.csv and bench_op_nogs.csv into the same
+    # job directory (results/shakti/<cc>_<job>/); every directory under --results holding both is used and the
+    # per-(BP3, p, variant) shares are pooled. No such pair on the dev VM (the 18-24% of README finding 25 came
+    # from interactive runs that were not saved), so the number is reported missing until Shakti produces it.
+    pairs = [(os.path.join(d, "bench_op_gsline.csv"), os.path.join(d, "bench_op_nogs.csv"))
+             for d, _, files in os.walk(res) if "bench_op_gsline.csv" in files and "bench_op_nogs.csv" in files]
+    sh = []
+    for full, nogs in pairs:
         a, b = bench_medians(full, "time_s"), bench_medians(nogs, "time_s")
-        sh = [1 - b[k] / a[k] for k in a if k in b and k[0] == "BP3" and k[1] >= 4]
-        B.put("gsShareRange", rng(min(sh) * 100, max(sh) * 100, 0), "bench_op_gsline.csv vs bench_op_nogs.csv: 1 - t(no G/G^T)/t(full), BP3 p>=4, min--max in %")
+        sh += [1 - b[k] / a[k] for k in a if k in b and k[0] == "BP3" and k[1] >= 4]
+    if sh:
+        B.put("gsShareRange", rng(min(sh) * 100, max(sh) * 100, 0),
+              f"bench_op_gsline.csv vs bench_op_nogs.csv ({len(pairs)} job dir(s)): 1 - t(no G/G^T)/t(full), BP3 p>=4, min--max in %")
     else:
-        B.put("gsShareRange", "18--24", "README finding 25 (MFG_SKIP_GS dev runs, 2 runs, not saved as CSV)", static=True)
+        B.miss("gsShareRange", "no bench_op_gsline.csv + bench_op_nogs.csv pair; produced by slurm/shakti_bench.sbatch")
 
     # 3) layout (C1, layout part)
     lay, perm, ws = layout_ratios(res)
@@ -324,8 +332,14 @@ def build(res, machine):
     else:
         for n in ("genSpills", "tplSpills", "genMca", "tplMca"):
             B.miss(n, "audit rows for the emitted/template AVX-512 direct kernel missing")
-    B.put("tplUnrollSpills", "229", "README finding 14: g++ spill stores in the template AVX-512 kernel with the q-block loop unrolled (interactive audit)", static=True)
-    B.put("gccUnrollSpills", "228", "notes/trackA.md: spill count of g++ with the ignored no-unroll pragma (interactive audit)", static=True)
+    us = {(r["compiler"], r["variant"]): r for r in rows(os.path.join(res, "unroll_spills.csv"))}
+    for name, var, what in (("tplUnrollSpills", "tpl_unrolled", "template AVX-512 direct p=8 with the q-block loop unrolled"),
+                            ("gccUnrollSpills", "gen_pragma_only", "emitted AVX-512 direct p=8 relying on '#pragma GCC unroll 1' only")):
+        r = us.get(("g++", var))
+        if r:
+            B.put(name, r["spill_st"], f"unroll_spills.csv (audit/unroll_spills.py): g++ spill stores, {what}")
+        else:
+            B.miss(name, "no unroll_spills.csv row; run mfgen/audit/unroll_spills.py")
     return B
 
 
