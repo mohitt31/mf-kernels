@@ -1,0 +1,17 @@
+W,p,kempf_pick,measured_best,regret_kempf,regret_model_v1
+4,1,eofx4_q2k2,fx4_q4k2,1.536,1.0
+4,2,eofx4_q2k2,fx4_q4k2,1.624,1.624
+4,3,eofx4_q2k2,fx4_q2k4,1.152,1.065
+4,4,eofx4_q2k2,fx4_q4k2,1.054,1.11
+4,5,eofx4_q2k2,eofx4_q1k4,1.117,1.0
+4,6,eofx4_q2k2,eofx4_q1k4,1.244,1.244
+4,7,eofx4_q2k2,eofx4_q1k4,1.285,1.285
+4,8,eofx4_q2k2,eofx4_q1k4,1.139,1.139
+8,1,eofx8_q4k2,fx8_q4k4,1.533,1.0
+8,2,eofx8_q4k2,fx8_q4k4,1.637,1.0
+8,3,eofx8_q4k2,eofx8_q2k4,1.209,1.0
+8,4,eofx8_q4k2,eofx8_q2k4,1.122,1.122
+8,5,eofx8_q4k2,eofx8_q4k2,1.0,1.0
+8,6,eofx8_q4k2,fx8_q4k4,1.013,1.013
+8,7,eofx8_q4k2,eofx8_q4k2,1.0,1.087
+8,8,eofx8_q4k2,eofx8_q4k2,1.0,1.0
