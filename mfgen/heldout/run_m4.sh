@@ -3,7 +3,8 @@
 # Run from the repository root:   bash mfgen/heldout/run_m4.sh
 #
 # What it does: checks the frozen predictions were not edited, records the machine,
-# builds the NEON microbenchmark and the NEON full-operator benchmark with Apple clang,
+# builds the NEON microbenchmark, the NEON full-operator benchmark and the NEON within-element /
+# layout benchmarks (within_bench_neon, layout_bench_neon) with Apple clang,
 # checks correctness, then runs them and writes everything to results_m4/<timestamp>/.
 #
 # For clean numbers: plug in the charger, turn Low Power Mode off (System Settings >
@@ -61,14 +62,23 @@ export MFG_COMPILER="apple-clang" MFG_FLAGS="$FLAGS" MFG_ARCH="$(sysctl -n machd
 # 2) builds
 clang++ -O2 -std=c++17 mfgen/microbench/neon_microbench.cpp -o "$BUILD/neon_mb"
 clang++ $FLAGS $INC mfgen/heldout/bench_op_neon.cpp -o "$BUILD/bench_op_neon"
+# within-element x pass in four lane-broadcast forms, and the BP1 cross vs within layouts (W=2)
+clang++ $FLAGS -Imfgen/kernels -Imfgen/heldout mfgen/heldout/within_bench_neon.cpp -o "$BUILD/within_bench_neon"
+clang++ $FLAGS -Imfgen/kernels -Imfgen/heldout mfgen/heldout/layout_bench_neon.cpp -o "$BUILD/layout_bench_neon"
 
 # 3) correctness first (small mesh, one rep): stop if any variant disagrees with naive
 "$BUILD/bench_op_neon" --target 30000 --reps 1 | tee "$OUT/correctness.txt"
 grep -q "all variants match naive" "$OUT/correctness.txt" || { echo "correctness check FAILED: not running benchmarks"; exit 1; }
+for b in within_bench_neon layout_bench_neon; do
+  "$BUILD/$b" --check-only | tee "$OUT/correctness_$b.txt"
+  grep -q "correctness: all pass" "$OUT/correctness_$b.txt" || { echo "$b correctness check FAILED: not running benchmarks"; exit 1; }
+done
 
 # 4) FMA latency / throughput (fills machines/apple_m4.yaml), then the full operator
 "$BUILD/neon_mb" --csv "$OUT/m4_fma.csv" | tee "$OUT/m4_fma.txt"
 "$BUILD/bench_op_neon" --target 2000000 --reps 31 --csv "$OUT/bench_op_neon.csv" | tee "$OUT/bench_op_neon.txt"
+"$BUILD/within_bench_neon" --csv "$OUT/within_bench_neon.csv" | tee "$OUT/within_bench_neon.txt"
+"$BUILD/layout_bench_neon" --csv "$OUT/layout_bench_neon.csv" | tee "$OUT/layout_bench_neon.txt"
 
 echo
 echo "done. Results in $OUT"

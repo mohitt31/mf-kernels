@@ -33,3 +33,42 @@ Finding: the derivative table is never reached. libCEED's ref basis applies 3D g
 interpolation followed by a square Q x Q collocated derivative (`backends/ref/ceed-ref-basis.c`,
 `CeedBasisGetCollocatedGrad1D`), and square shapes go to mf-gen's direct kernel. An even-odd entry for
 the square collocated derivative is the open piece for gradients.
+
+## Part B: NEON (W = 2) within-element and layout benches for the M4
+
+New files (no timing was run anywhere; builds and correctness only):
+- `mfgen/heldout/within_neon.hpp`: `passx_within_neon<NQ,ND,KB,MODE>`, the x pass along the contiguous
+  axis in four lane-broadcast forms: BCAST (`ld1r`, forced with inline asm), SCALAR (`ldr d` + FMLA by
+  element, `vfmaq_n_f64`), PERM (line loaded once, `dup vD.2d, vN.d[lane]`, forced with inline asm,
+  then vector FMLA), LANE (line loaded once, `vfmaq_laneq_f64`).
+- `mfgen/heldout/within_bench_neon.cpp`: the four forms x KB = 2/4/8, p = 1..8, vs scalar reference.
+- `mfgen/heldout/layout_bench_neon.cpp`: BP1 mass operator, CROSS (`contract_fx<2,...>`, q2k4 / q4k2)
+  vs WITHIN (`bp1_within_neon`: NEON x passes, `contract_fx<2,...>` for y/z), all four forms x KB = 2/4.
+- Both take `--check-only` and are in `run_m4.sh`: built with `$FLAGS -Imfgen/kernels -Imfgen/heldout`,
+  checked first (abort on failure), then timed with CSVs to `$OUT`.
+
+Correctness: cross-compiled with `aarch64-linux-gnu-g++ -O3 -march=armv8.2-a` and
+`clang++ --target=aarch64-linux-gnu -mcpu=apple-m1 -O3`; `qemu-aarch64 --check-only` prints
+"correctness: all pass" for both benches with both compilers (all 12 within sweeps and all 10 layout
+sweeps, p = 1..8, rel. error threshold 1e-12 / 1e-11).
+
+Finding (NEON analogue of the x86 broadcast rewrite): written with `vld1q_dup_f64`, BCAST is compiled
+by g++ into scalar `ldr d` + FMLA by element, i.e. the SCALAR form; only the tail loop kept `ld1r`. The
+PERM form written with `vdupq_laneq_f64` is folded into FMLA by element (= LANE). Both are now forced
+with inline asm so each mode measures what it says. objdump of `within_bench_neon` after the fix
+(k2 / k4 / k8, per-kernel instruction counts, g++ ; clang the same pattern):
+
+| mode   | dup-lane        | fmla by element  | ld1r            | vector fmla      |
+|--------|-----------------|------------------|-----------------|------------------|
+| BCAST  | 0               | 0                | 264 / 528 / 1056| 1044 / 2088 / 4176 |
+| PERM   | 264 / 528 / 1056| 0                | 0 (17 clang tail)| 1044 / 2088 / 4176 |
+| LANE   | 0               | 1044 / 2088 / 3000 (clang 3080) | 0 | 0           |
+| SCALAR | 0               | 960 / 2004 / 4092| 24 (tail)       | 84 (tail)        |
+
+So on Apple cores the within-element question becomes: does FMLA-by-element issue at the vector FMA
+rate (LANE free), and is `ld1r` cheaper than `ldr d` + by-element (BCAST vs SCALAR)?
+`machines/apple_m4.yaml` only assumes the former; the M4 run answers it.
+
+Not done: no frozen model predictions for these benches (`model_v1.py` has no NEON layout or
+lane-form terms and was not to be modified), so no `frozen_pred_m4_layout_v1.txt` exists; the M4 numbers
+from these two benches are exploratory, not held-out tests.
