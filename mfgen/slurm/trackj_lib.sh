@@ -27,7 +27,7 @@ tj_load_conf() {
     MODULE_CMAKE=${SHAKTI_CMAKE_MODULE:-}
     MODULE_PERF=${SHAKTI_PERF_MODULE:-}
     MODULE_PYTHON=${SHAKTI_PYTHON_MODULE:-}
-    NALLOC=${N_ALLOC:-5}
+    NALLOC=${N_ALLOC:-10}
     NOMINAL_GHZ=${NOMINAL_GHZ:-${SHAKTI_NOMINAL_GHZ:-}}
     # shakti.conf's COMPILERS is the main kernel benchmark's list; Track J uses TRACKJ_COMPILERS
     COMPILERS=${env_compilers:-${TRACKJ_COMPILERS:-clang}}
@@ -41,7 +41,7 @@ tj_load_conf() {
   # shellcheck source=/dev/null
   . "$c"
   export TJ_CONF_FILE="$sc + $c"
-  NALLOC=${NALLOC:-5}
+  NALLOC=${NALLOC:-10}
   PERF=${PERF:-perf}
   tj_module "${MODULE_PERF:-}" >&2
 }

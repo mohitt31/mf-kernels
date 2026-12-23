@@ -1,0 +1,9 @@
+W,estimator,definition,crossover,ci95_lo,ci95_hi,share_at_p3,distribution (p:share; 9 = never)
+4,paired,first-win,4,4,7,0.000,4:0.74 7:0.26
+4,paired,always-wins,7,4,8,0.000,4:0.26 7:0.48 8:0.26
+4,unpaired,first-win,4,4,7,0.000,4:0.74 7:0.26
+4,unpaired,always-wins,4,4,8,0.000,4:0.48 7:0.26 8:0.26
+8,paired,first-win,5,1,6,0.000,1:0.26 5:0.48 6:0.26
+8,paired,always-wins,5,4,6,0.000,4:0.26 5:0.48 6:0.26
+8,unpaired,first-win,5,1,6,0.000,1:0.26 5:0.48 6:0.26
+8,unpaired,always-wins,5,4,6,0.000,4:0.26 5:0.48 6:0.26

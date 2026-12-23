@@ -20,7 +20,12 @@ give geo-mean, median, IQR and worst case; results/compare_selection_summary_dev
 Only measured template tiles appear here: the emitted kernels were never timed, so no rule's
 pick of an emitted kernel can be scored (see mfgen2.py for those picks). No new timing runs.
 
-  python3 mfgen/gen/compare_selection.py [--machine dev_goldencove] [--march native]
+This is the POOLED view (all runs of both compilers): kept as a labelled extra. A claim about
+compilers is scored per compiler: --compiler g++|clang++ restricts the runs to that compiler and writes
+compare_selection_<compiler>_dev.csv; analysis/score_percomp.py gives the full per-compiler tables
+(own-compiler model v2, threshold baselines, run ranges, paired differences).
+
+  python3 mfgen/gen/compare_selection.py [--machine dev_goldencove] [--march native] [--compiler g++]
 """
 import argparse, csv, glob, os, statistics, sys
 from collections import defaultdict
@@ -40,11 +45,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--machine", default="dev_goldencove")
     ap.add_argument("--march", default="native")
+    ap.add_argument("--compiler", default=None, choices=["g++", "clang++"])
     args = ap.parse_args()
     mach = load_machine(args.machine)
     cal = {"g++": v2.load_calibration(args.march, "g++"), "clang++": v2.load_calibration(args.march, "clang++")}
     meas = defaultdict(lambda: defaultdict(list))
-    for path in glob.glob(os.path.join(RES, "fair_*_r*.csv")):
+    for path in glob.glob(os.path.join(RES, f"fair_{args.compiler}_r*.csv" if args.compiler else "fair_*_r*.csv")):
         for r in csv.DictReader(open(path)):
             meas[(int(r["W"]), int(r["p"]))][r["kernel"]].append(float(r["gflops"]))
     rows, summ = [], defaultdict(list)
@@ -94,13 +100,14 @@ def main():
             if v:
                 print(f"W={W} {r:9}: geo-mean {statistics.geometric_mean(v):.3f}, worst {max(v):.2f}, "
                       f"perfect {sum(x < 1.0001 for x in v)}/{len(v)}")
-    out = os.path.join(RES, "compare_selection_dev.csv")
+    sfx = f"_{args.compiler}" if args.compiler else ""
+    out = os.path.join(RES, f"compare_selection{sfx}_dev.csv")
     with open(out, "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["W", "p", "measured_best"] + [f"{s}_{r.replace(' ', '_')}" for r in RULES for s in ("pick", "regret")]
                    + [f"{s}_{r.replace(' ', '_')}" for r in RULES for s in ("algregret", "tileregret")] + ["regret_FLOP_anytile"])
         w.writerows(rows)
-    sm = os.path.join(RES, "compare_selection_summary_dev.csv")
+    sm = os.path.join(RES, f"compare_selection_summary{sfx}_dev.csv")
     with open(sm, "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["W", "rule", "part", "n", "geomean", "median", "q1", "q3", "worst", "perfect"])

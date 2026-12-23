@@ -400,12 +400,19 @@ def build(res, machine):
     at = rows(os.path.join(res, "boot_autotune_dev.csv"))
     TN = {"model v1 (no timing)": "ModelVone", "model v2 clang (no timing)": "ModelVtwoClang", "v1 top-2 timed": "VoneTopTwo",
           "v1 top-3 timed": "VoneTopThree", "v2 clang top-2 timed": "VtwoClangTopTwo", "v2 clang top-3 timed": "VtwoClangTopThree",
-          "time all (autotuner)": "All", "FLOP + register-fit (no timing)": "FlopFit"}
+          "time all (autotuner)": "All", "FLOP + register-fit (no timing)": "FlopFit",
+          "model v2 g++ (no timing)": "ModelVtwoGcc", "v2 g++ top-2 timed": "VtwoGccTopTwo", "v2 g++ top-3 timed": "VtwoGccTopThree"}
     for r in at:
         nm = "tune" + TN[r["tuner"]] + WN[r["W"]]
         B.put(nm, fmt(pct_loss(float(r["regret_geomean_over_tuning_runs"])), 1),
               f"boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), {r['tuner']}, W={r['W']}, "
               f"{r['kernel_timings_for_8_degrees']} kernel timings")
+    for tag, cn in (("dev_gcc", "Gcc"), ("dev_clang", "Clang")):
+        for r in rows(os.path.join(res, f"boot_autotune_{tag}.csv")):
+            if r["tuner"] in TN:
+                B.put("tune" + TN[r["tuner"]] + cn + WN[r["W"]], fmt(pct_loss(float(r["regret_geomean_over_tuning_runs"])), 1),
+                      f"boot_autotune_{tag}.csv: held-out loss % within {cn} runs (tuned on one run, scored on the others), "
+                      f"{r['tuner']}, W={r['W']}, {r['kernel_timings_for_8_degrees']} kernel timings")
     # Track J (Shakti only; the analysis job writes these files into the run folder = --results)
     # quadrature rules n_q = p+1, p+2, p+3: regret of the frozen model v1 picks (frozen_pred_quad_*), clang
     qr = os.path.join(res, "trackj_quad_regret.csv")
@@ -448,6 +455,73 @@ def build(res, machine):
             B.put(nm, fmt(st.median(ck[build]), 2), f"trackj/clock/clock_*.csv: median eff_ghz over variants and p, {build} build, {len(ck[build])} rows")
         else:
             B.miss(nm, f"no {build} rows in trackj/clock/clock_*.csv (Shakti tj_clock)")
+    # 10) per-compiler scoring (analysis/score_percomp.py, track R): each compiler's runs scored alone,
+    #     with that compiler's own model v2; threshold baselines; paired differences; winner hits.
+    #     With fewer than 10 runs per compiler the spread is the run range (min--max over single runs), not a CI.
+    CMP = {"g++": "Gcc", "clang++": "Clang", "icpx": "Icx", "pooled": "Pooled"}
+    RULEN = {"v1": "Vone", "v2 own": "VtwoOwn", "v2 other": "VtwoOther", "Kempf": "Kempf", "FLOP": "FlopName",
+             "FLOP (any tile)": "FlopAny", "FLOPfit": "FlopFit",
+             "thr p>=2 (deal.II)|model": "ThrDealiiModel", "thr p>=2 (deal.II)|any": "ThrDealiiAny",
+             "thr p>=3|model": "ThrThreeModel", "thr p>=3|any": "ThrThreeAny",
+             "thr p>=9 (libCEED)|model": "ThrLibceedModel", "thr p>=9 (libCEED)|any": "ThrLibceedAny",
+             "always even-odd|model": "AlwaysEoModel", "always even-odd|any": "AlwaysEoAny",
+             "always direct|model": "AlwaysDirectModel", "always direct|any": "AlwaysDirectAny",
+             "best|model": "BestModel", "best|any": "BestAny", "best LODO|model": "BestLodoModel",
+             "best LODO|any": "BestLodoAny", "best LORO|model": "BestLoroModel", "best LORO|any": "BestLoroAny",
+             "v2[g++]": "VtwoGccCal", "v2[clang++]": "VtwoClangCal"}
+    pr = rows(os.path.join(res, "percomp_regret_dev.csv"))
+    if pr:
+        for r in pr:
+            if r["rule"] not in RULEN or r["compiler"] not in CMP:
+                continue
+            base = "pc" + RULEN[r["rule"]] + CMP[r["compiler"]] + WN[r["W"]]
+            src = f"percomp_regret_dev.csv: {r['rule']} scored on {r['compiler']} runs ({r['n_runs']} runs), W={r['W']}, geo-mean p=1..8"
+            for part, col in (("Total", "total"), ("Alg", "alg"), ("Tile", "tile")):
+                B.put(base + part, fmt(pct_loss(float(r[col])), 1), src + f", {col} regret (% loss)")
+            if r["run_min"]:
+                B.put(base + "Range", rng(pct_loss(float(r["run_min"])), pct_loss(float(r["run_max"])), 1),
+                      src + ", total regret: min--max over single runs (" + ("95% CI in boot columns" if r["ci_valid"] == "1" else "n < 10: range, not a CI") + ")")
+            if r["lodo_min"]:
+                B.put(base + "Lodo", rng(pct_loss(float(r["lodo_min"])), pct_loss(float(r["lodo_max"])), 1),
+                      src + ", total regret with one degree left out: min--max over the 8 choices")
+    else:
+        B.miss("pcVtwoOwnClangTwoTotal", "no percomp_regret_dev.csv; run mfgen/analysis/score_percomp.py")
+    pdd = rows(os.path.join(res, "percomp_paired_dev.csv"))
+    for r in pdd:
+        if r["rule"] not in RULEN or r["compiler"] not in CMP:
+            continue
+        base = "pd" + RULEN[r["rule"]] + CMP[r["compiler"]] + WN[r["W"]]
+        src = f"percomp_paired_dev.csv: ({r['rule']}) minus (v2 own), {r['compiler']} runs, W={r['W']}, percentage points"
+        for part, c0 in (("Total", "d_total"), ("Alg", "d_alg")):
+            B.put(base + part, fmt(float(r[c0 + "_pp"]), 1), src + f", {part.lower()} regret (point)")
+            lo, hi = (r[c0 + "_boot_lo"], r[c0 + "_boot_hi"]) if r["ci_valid"] == "1" else (r[c0 + "_run_min"], r[c0 + "_run_max"])
+            B.put(base + part + "Range", f"[{float(lo):.1f}, {float(hi):.1f}]",
+                  src + f", {part.lower()} regret: " + ("95% bootstrap CI" if r["ci_valid"] == "1" else "min--max over single runs (n < 10)"))
+    for r in rows(os.path.join(res, "percomp_crossover_dev.csv")):
+        if r["compiler"] not in CMP:
+            continue
+        nm = "pcCross" + ("First" if r["definition"] == "first-win" else "Always") + ("Paired" if r["estimator"] == "paired" else "Unpaired") + CMP[r["compiler"]] + WN[r["W"]]
+        src = f"percomp_crossover_dev.csv: {r['definition']}, {r['estimator']}, {r['compiler']} runs, W={r['W']}"
+        B.put(nm, "never" if r["crossover"] == "9" else r["crossover"], src + " (point)")
+        lo, hi = (r["boot_lo"], r["boot_hi"]) if r["ci_valid"] == "1" else (r["run_min"], r["run_max"])
+        B.put(nm + "Range", rng(int(lo), int(hi), 0), src + (" (95% bootstrap CI)" if r["ci_valid"] == "1" else " (min--max over single runs, n < 10)"))
+    PRN = {"v1": "Vone", "v2 own": "VtwoOwn", "always even-odd": "AlwaysEo", "always direct": "AlwaysDirect",
+           "thr p>=3": "ThrThree", "thr p>=2 (deal.II)": "ThrDealii", "thr p>=9 (libCEED)": "ThrLibceed"}
+    for r in rows(os.path.join(res, "percomp_hits_dev.csv")):
+        if r["predictor"] in PRN and r["compiler"] in CMP:
+            B.put("pcHits" + PRN[r["predictor"]] + CMP[r["compiler"]] + WN[r["W"]], f"{r['hits']}/{r['n']}",
+                  f"percomp_hits_dev.csv: three-way winner calls (tie margin results/PREREG_v2.md), {r['predictor']}, {r['compiler']} runs, W={r['W']}")
+    for r in rows(os.path.join(res, "percomp_threshold_dev.csv")):
+        if r["compiler"] in CMP:
+            B.put("pcBestT" + CMP[r["compiler"]] + WN[r["W"]], r["best_t_all"],
+                  f"percomp_threshold_dev.csv: best single even-odd threshold (oracle, fitted on the scored data), {r['compiler']} runs, W={r['W']}")
+    # latency-term check (analysis/latency_overlap.py)
+    lo_ = rows(os.path.join(res, "latency_overlap_mca.csv"))
+    if lo_:
+        low = [float(r["v1_over_mca"]) for r in lo_ if int(r["A_chains"]) <= 4]
+        high = [float(r["v1_over_mca"]) for r in lo_ if int(r["A_chains"]) >= 8]
+        B.put("latVoneOverMcaLowChains", rng(min(low), max(low), 1), "latency_overlap_mca.csv: model v1 / llvm-mca cycles per tile, tiles with <= 4 chains (Skylake-SP)")
+        B.put("latVoneOverMcaHighChains", rng(min(high), max(high), 1), "latency_overlap_mca.csv: model v1 / llvm-mca cycles per tile, tiles with >= 8 chains (Skylake-SP)")
     return B
 
 

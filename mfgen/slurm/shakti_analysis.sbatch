@@ -25,8 +25,10 @@ if [ -d "$TJ" ]; then
     echo "== min/median/max (pooled and per-allocation medians)"
     python3 mfgen/bench/stats_mmm.py "$TJ/bench/*.csv" "$TJ/dealii/*.csv" "$RUN/*/bench_op*.csv" --out "$RUN/trackj_mmm.csv" || true
     echo "== quadrature rules: regret of the frozen model v1 picks (clang), FLOP rule, fixed tile"
-    python3 mfgen/bench/quad/quad_regret.py "$TJ/bench/bench_quad_*.csv" --compiler clang++ \
-        --frozen mfgen/results/frozen_pred_quad_skylake_gold6148_v1.csv --out "$RUN/trackj_quad_regret.csv" || true
+    for qc in g++ clang++; do   # scored per compiler (track R)
+      python3 mfgen/bench/quad/quad_regret.py "$TJ/bench/bench_quad_*.csv" --compiler "$qc" \
+          --frozen mfgen/results/frozen_pred_quad_skylake_gold6148_v1.csv --out "$RUN/trackj_quad_regret_${qc%%+*}.csv" || true
+    done
     echo "== node scaling (rate mode)"
     python3 mfgen/bench/scale_summary.py "$TJ/scale" --out "$RUN/trackj_scale.csv" || true
   } 2>&1 | tee "$RUN/TRACKJ_SUMMARY.txt"
@@ -35,8 +37,17 @@ fi
 {
   echo "== autotuning: oracle, top-k hybrids, tuning cost"
   python3 mfgen/analysis/autotune_report.py "$RUN" --out "$RUN/autotune_report.csv" || true
-  echo "== run-level bootstrap: crossover, ablation, regret"
-  python3 mfgen/analysis/boot_select.py --results "$RUN" --fair-glob '**/tiled.csv' --layout-glob '**/layout*.csv' --tag shakti || true
+  # Skylake timings are scored with Skylake picks: the Skylake machine file, the skylake-avx512 calibration
+  # and the tile traces from the compile-only calibrate job, one compiler at a time (track R)
+  SKY=(--machine skylake_gold6148 --march skylake-avx512 --cal "$RUN/audit_v2_skylake-avx512.csv" --tile-trace "$RUN/tile_trace_shakti.csv")
+  echo "== per-compiler selection: own-compiler model v2, threshold baselines, run ranges, paired differences"
+  python3 mfgen/analysis/score_percomp.py --results "$RUN" --fair-glob '**/tiled.csv' "${SKY[@]}" --tag shakti \
+      --margin "$(sed -n 's/^TIE_MARGIN = //p' mfgen/results/PREREG_v2.md)" || true
+  echo "== run-level bootstrap per compiler: crossover, ablation, autotuning proxy"
+  for bc in g++ clang++; do
+    python3 mfgen/analysis/boot_select.py --results "$RUN" --fair-glob '**/tiled.csv' --layout-glob '**/layout*.csv' \
+        "${SKY[@]}" --compiler "$bc" --tag "shakti_${bc%%+*}" || true
+  done
   echo "== frozen model v2 picks (calibrate job) vs measured best"
   python3 mfgen/analysis/freeze_v2.py --run "$RUN" --check || true
   echo "== BP3 CG"
