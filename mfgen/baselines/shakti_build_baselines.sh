@@ -9,8 +9,10 @@
 set -euo pipefail
 
 # ---- edit after running mfgen/slurm/shakti_env.sh
-SHAKTI_MODULES_GCC="CHANGE_ME_gcc_module"
-SHAKTI_MODULES_ICX="CHANGE_ME_intel_oneapi_module"
+# all site values live in mfgen/slurm/shakti.conf (partition goes on the sbatch command line from run_all_shakti.sh)
+ROOT="$(git -C "${SLURM_SUBMIT_DIR:-$PWD}" rev-parse --show-toplevel)"
+source "$ROOT/mfgen/slurm/shakti.conf"
+SHAKTI_MODULES_GCC="$SHAKTI_GCC_MODULE"; SHAKTI_MODULES_ICX="$SHAKTI_ICX_MODULE"
 MFG_CC="${MFG_CC:-gcc}"
 JOBS="${JOBS:-8}"   # be polite on a login node
 

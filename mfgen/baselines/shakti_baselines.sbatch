@@ -7,7 +7,7 @@
 #   for r in 1 2 3; do sbatch mfgen/baselines/shakti_baselines.sbatch; done
 #
 #SBATCH -J mfgen-baselines
-#SBATCH -p CHANGE_ME_cpu_partition
+# partition: given on the command line by run_all_shakti.sh (-p from shakti.conf)
 #SBATCH -N 1
 #SBATCH --exclusive
 #SBATCH --ntasks-per-node=1
@@ -16,7 +16,10 @@
 #SBATCH -o logs/%x-%j.out
 set -euo pipefail
 
-SHAKTI_MODULES_GCC="CHANGE_ME_gcc_module"
+# all site values live in mfgen/slurm/shakti.conf (partition goes on the sbatch command line from run_all_shakti.sh)
+ROOT="$(git -C "${SLURM_SUBMIT_DIR:-$PWD}" rev-parse --show-toplevel)"
+source "$ROOT/mfgen/slurm/shakti.conf"
+SHAKTI_MODULES_GCC="$SHAKTI_GCC_MODULE"; SHAKTI_MODULES_ICX="$SHAKTI_ICX_MODULE"
 MFG_CC="${MFG_CC:-gcc}"
 module purge; module load $SHAKTI_MODULES_GCC
 
@@ -30,7 +33,7 @@ export MFG_JOB_ID="${SLURM_JOB_ID:-local}" MFG_ALLOC_ID="${SLURM_JOB_ID:-0}" MFG
 export MFG_GIT_SHA="$(git rev-parse --short HEAD)" MFG_ARCH="skylake_gold6148" MFG_ISA="avx512"
 export MFG_COMPILER="$(g++ --version | head -1 | tr ',' ' ')" MFG_FLAGS="-O3 -march=skylake-avx512 -mprefer-vector-width=512"
 export OMP_NUM_THREADS=1
-OUT="mfgen/results/shakti/baselines_${MFG_CC}_${MFG_JOB_ID}"; mkdir -p "$OUT"
+OUT="${MFG_OUTROOT:-mfgen/results/shakti}/baselines_${MFG_CC}_${MFG_JOB_ID}"; mkdir -p "$OUT"
 { date; hostname; lscpu; numactl -H; git -C "$EXT/libCEED" log --oneline -2; git -C "$EXT/mfem" log --oneline -1; } > "$OUT/env.txt" 2>&1
 
 DEVICES=(cpu ceed-cpu:/cpu/self/opt/blocked ceed-cpu:/cpu/self/avx/blocked ceed-cpu:/cpu/self/xsmm/blocked ceed-cpu:/cpu/self/mfgen/blocked)
@@ -53,3 +56,4 @@ for N in 1 2 4 8 10 16 20 30 40; do
   fi
 done
 echo "done -> $OUT"
+if [ -n "${MFG_MARKER:-}" ]; then touch "$MFG_MARKER"; fi

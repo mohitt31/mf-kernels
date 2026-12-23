@@ -18,8 +18,23 @@ families, each answering one model parameter (blueprint section 2 / 6):
             On Skylake indexed store addresses use p2/p3 and steal load slots.
   dsb_*     loop bodies of growing size (independent FMAs). Throughput drops
             when the body no longer fits the decoded-uop cache (DSB).
+  l2bw_*    sustained cache bandwidth seen by the core, the one input that the
+            frozen layout prediction hinges on (model v1 L1_L2_bytes_per_cycle).
+            A literal-asm streaming loop over a buffer of B KiB, 8 independent
+            aligned vector loads (AVX2: 8 x 32 B, AVX-512: 8 x 64 B) per chunk,
+            no arithmetic, no dependencies. Two modes:
+              load : read the whole buffer                 (bytes = B)
+              copy : read B/2, write the other B/2         (bytes = B, write-allocate not counted)
+            Buffer sizes span L1 (16 KiB) -> L2 (128..768 KiB) -> L3 (4 MiB) so the
+            curve shows the L1, L2 and L3 plateaus. Bytes/cycle uses the measured
+            clock of the same ISA in the same run. CSV: value = bytes/s, last column
+            = bytes per cycle (not cycles per unit, for this family only).
+            Which value the model uses is fixed in advance in
+            mfgen/analysis/update_machine_file.py (copy mode, largest buffer <= 3/4 L2).
 
 Usage:  python3 gen_microbench.py > microbench_gen.cpp
+        ./microbench --reps 11 --csv microbench.csv
+        ./microbench --smoke        # run every l2bw kernel once, no timing (build / crash check)
 """
 
 FMA_L = 4  # FMA latency assumed for the clock estimate (SKX / SPR / Zen3: 4) - verify per arch
@@ -122,6 +137,28 @@ for isa, r, nreg, guard in [ISAS[0]]:
         w(f"  }}\n  return (now_s()-t0)/((double){n}*iters);  // seconds per FMA\n}}\n")
     w("#endif\n")
 
+# ---------------------------------------------------------------- L1<->L2 bandwidth
+L2BW_KIB = [16, 128, 256, 512, 768, 4096]
+for isa, r, nreg, guard in ISAS:
+    vb = 32 if isa == "avx2" else 64
+    chunk = 8 * vb
+    w(f"#if defined({guard})\n")
+    loads = "\\n\\t".join(f"vmovapd {r}{j}, [rsi + {j * vb}]" for j in range(8))
+    w(f"static double l2bw_{isa}_load(const double* buf, long nbytes, long passes){{\n")
+    w("  double t0=now_s();\n  for(long it=0; it<passes; ++it){\n")
+    w(f"    const double* p = buf; long n = nbytes / {chunk};\n")
+    w(f'    asm volatile(".intel_syntax noprefix\\n\\t1:\\n\\t{loads}\\n\\tadd rsi, {chunk}\\n\\tdec rcx\\n\\tjnz 1b\\n\\t.att_syntax prefix"\n')
+    w(f'                 : "+S"(p), "+c"(n) : : {", ".join(chr(34) + r + str(j) + chr(34) for j in range(8))}, "cc", "memory");\n')
+    w("  }\n  return (now_s()-t0)/((double)passes*nbytes);  // seconds per byte\n}\n")
+    copy = "\\n\\t".join([f"vmovapd {r}{j}, [rsi + {j * vb}]" for j in range(8)] + [f"vmovapd [rdi + {j * vb}], {r}{j}" for j in range(8)])
+    w(f"static double l2bw_{isa}_copy(double* buf, long nbytes, long passes){{\n")
+    w("  double t0=now_s();\n  for(long it=0; it<passes; ++it){\n")
+    w(f"    const double* s = buf; double* d = buf + nbytes / 16; long n = nbytes / 2 / {chunk};\n")
+    w(f'    asm volatile(".intel_syntax noprefix\\n\\t1:\\n\\t{copy}\\n\\tadd rsi, {chunk}\\n\\tadd rdi, {chunk}\\n\\tdec rcx\\n\\tjnz 1b\\n\\t.att_syntax prefix"\n')
+    w(f'                 : "+S"(s), "+D"(d), "+c"(n) : : {", ".join(chr(34) + r + str(j) + chr(34) for j in range(8))}, "cc", "memory");\n')
+    w("  }\n  return (now_s()-t0)/((double)passes*nbytes);  // seconds per byte (read + written)\n}\n")
+    w("#endif\n")
+
 # ---------------------------------------------------------------- driver
 w(r'''
 template <class F> static double median_of(F f, int reps){
@@ -130,10 +167,23 @@ template <class F> static double median_of(F f, int reps){
 }
 
 int main(int argc, char** argv){
-  int reps = 11; const char* csv = nullptr;
+  int reps = 11; const char* csv = nullptr; bool smoke = false;
   for(int a=1;a<argc;++a){
     if(!strcmp(argv[a],"--reps")&&a+1<argc) reps=atoi(argv[++a]);
     else if(!strcmp(argv[a],"--csv")&&a+1<argc) csv=argv[++a];
+    else if(!strcmp(argv[a],"--smoke")) smoke = true;
+  }
+  const long L2BW_MAX = 4096L * 1024;
+  double* l2buf = (double*)aligned_alloc(64, L2BW_MAX);
+  memset(l2buf, 0, L2BW_MAX);
+  if(smoke){  // every l2bw kernel once over a small buffer: exercises the asm, measures nothing
+#if defined(__AVX2__)
+    l2bw_avx2_load(l2buf, 16*1024, 1); l2bw_avx2_copy(l2buf, 16*1024, 1);
+#endif
+#if defined(__AVX512F__)
+    l2bw_avx512_load(l2buf, 16*1024, 1); l2bw_avx512_copy(l2buf, 16*1024, 1);
+#endif
+    printf("smoke ok\n"); free(l2buf); return 0;
   }
   FILE* f = csv ? fopen(csv, "w") : nullptr;
   if(f) fprintf(f, "family,isa,param1,param2,value,unit,cycles_per_unit\n");
@@ -163,6 +213,14 @@ for isa, r, nreg, guard in ISAS:
         w(f'    {{ double s = median_of([&]{{return store_{isa}_{mode}(IT/8, b);}}, reps);\n')
         w(f'    printf("store {isa} {mode:<7}: %.3f cycles per (2 loads + 1 store)\\n", s*f_{isa});\n')
         w(f'    if(f) fprintf(f, "store,{isa},{mode},,%.6e,s,%.4f\\n", s, s*f_{isa}); }}\n')
+    w(f'  printf("\\nl2bw_{isa}: bytes per cycle by buffer size (load | copy)\\n");\n')
+    for kib in L2BW_KIB:
+        w(f'  {{ long nb = {kib}L*1024; long passes = std::max(1L, (1L<<31) / nb);\n')
+        for mode in ("load", "copy"):
+            w(f'    {{ double spb = median_of([&]{{return l2bw_{isa}_{mode}(l2buf, nb, passes);}}, reps); double bpc = 1.0/(spb*f_{isa});\n')
+            w(f'      printf("  {kib:5d} KiB {mode}: %6.2f B/cycle\\n", bpc);\n')
+            w(f'      if(f) fprintf(f, "l2bw,{isa},{kib},{mode},%.6e,B/s,%.4f\\n", 1.0/spb, bpc); }}\n')
+        w('  }\n')
     w("  }\n#endif\n")
 w("#if defined(__AVX2__)\n")
 w('  printf("\\ndsb (ymm FMA loop body size -> cycles per FMA; ideal 0.5):\\n");\n')
@@ -170,6 +228,6 @@ for n in DSB_SIZES:
     w(f'  {{ double s = median_of([&]{{return dsb_{n}(std::max(1L, IT/{n}*4));}}, reps); printf("  n=%5d  %.3f\\n", {n}, s*f_avx2);\n')
     w(f'    if(f) fprintf(f, "dsb,avx2,{n},,%.6e,s,%.4f\\n", s, s*f_avx2); }}\n')
 w("#endif\n")
-w("  if(f) fclose(f);\n  return 0;\n}\n")
+w("  if(f) fclose(f);\n  free(l2buf);\n  return 0;\n}\n")
 
 print("".join(out))
