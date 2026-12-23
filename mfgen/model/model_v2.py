@@ -120,8 +120,8 @@ def cmd_calibrate(args):
     print(f"wrote {len(rows)} loop rows for {len({(r['compiler'], r['kernel']) for r in rows})} compiled kernels -> {out}")
 
 
-def load_calibration(march, compiler):
-    path = calib_path(march)
+def load_calibration(march, compiler, path=None):
+    path = path or calib_path(march)
     cal = defaultdict(list)
     if not os.path.exists(path):
         return cal
@@ -319,23 +319,12 @@ def cost_v2(alg, W, NQ, ND, QB, KB, n_out, n_in, mach, cal_rows, deriv=False, ex
         adds_in, st_in = sum(a for a, _ in MATCHED), sum(s for _, s in MATCHED)
         if alg == "eo":
             covered = eo_fused_v1(W, NQ, ND, QB, KB, mach, adds_in, st_in - mid_st)
-        elif FIX_DIRECT:
-            covered = direct_fused_v1(W, NQ, ND, QB, KB, mach, st_in)
+        # direct tiles on this loop-audit path: the matched loop is the q-block body only. The work each tile
+        # runs outside it (accumulator stores, q tail block, q-loop entry/exit, spectator walk) is costed by
+        # v1's per-q-block store block here; where the tile's dynamic counts exist, tile_cost above costs all
+        # of it from the compiled code instead (one accounting per path, no double count on either).
     LAST_BODY["t"] = (T_aud, T_v1 + covered)
     return base - n_blk * (T_v1 + covered) + n_blk * (T_aud + extra), True
-
-
-def direct_fused_v1(W, NQ, ND, QB, KB, mach, stores_in):
-    """v1 cycles (per tile) of the direct kernel's accumulator zero + store blocks when the audited loop
-    already contains the stores (the compiled tile loop stores its accumulators in the same loop body;
-    v1 charges that as a separate block per q-block, so keeping it would count it twice)."""
-    mode = v1.mode_of(W)
-    blk, st = 0.0, 0
-    for q0 in range(0, NQ, QB):
-        nqb = min(QB, NQ - q0)
-        blk += core_cycles(v1.body(store=nqb * KB, other=nqb * KB), 1e9, mach, mode)[0]
-        st += nqb * KB
-    return blk if stores_in >= 0.5 * st else 0.0
 
 
 TILE_COUNTS = os.environ.get("MFG_V2_TILE", "1") == "1"   # track M: cost each FAIR tile from its DYNAMIC instruction counts
@@ -388,11 +377,6 @@ def tile_cost(alg, W, NQ, ND, QB, KB, mach):
 
 COUNT_FUSED = True   # False reproduces the track-F double count (audited loop + v1's own pre/recombine blocks)
 FIX_MID = True       # track I: odd NQ, middle output row fused into the matched loop
-FIX_DIRECT = False   # track I: the direct tile loop also contains its accumulator stores, which v1 charges again as a
-                     # separate block. Removing that double count is right by construction but makes the model a
-                     # WORSE predictor of measured speed ratios (pairwise error g++ 16.2 -> 20.8 %, clang 14.5 -> 17.3 %,
-                     # notes/trackI.md): the extra store block stands in for a real per-tile cost that the
-                     # steady-state loop model misses (one short iteration per tile). Off until that cost is modelled.
 
 
 def eo_fused_v1(W, NQ, ND, QB, KB, mach, adds_in, stores_in):

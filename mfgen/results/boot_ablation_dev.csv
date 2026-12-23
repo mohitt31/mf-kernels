@@ -5,6 +5,8 @@ none,v2 clang,4,fx4_q4k2 fx4_q4k2 eofx4_q2k2 fx4_q2k4 eofx4_q1k4 eofx4_q2k2 eofx
 none,v2 clang,8,fx8_q4k4 fx8_q4k4 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q2k4,1.0598,1.0209,1.1274,1.0016,1.0000,1.0411,1.0582,1.0165,1.0934,4
 none,v2 g++,4,fx4_q2k4 fx4_q2k4 fx4_q4k2 fx4_q4k2 eofx4_q2k2 eofx4_q1k4 eofx4_q1k4 eofx4_q1k4,1.0584,1.0304,1.3439,1.0000,1.0000,1.0828,1.0584,1.0179,1.2918,4
 none,v2 g++,8,fx8_q4k4 fx8_q4k4 fx8_q4k4 fx8_q4k4 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2,1.0317,1.0000,1.1607,1.0317,1.0000,1.1607,1.0000,1.0000,1.0000,5
+none,FLOPfit,4,fx4_q2k4 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2,1.1924,1.0255,1.6940,1.0628,1.0158,1.1292,1.1219,1.0000,1.5960,0
+none,FLOPfit,8,fx8_q4k4 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2,1.1066,1.0261,1.1843,1.0232,1.0004,1.1023,1.0815,1.0047,1.1344,4
 latency,v1,4,eofx4_q2k2 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2 eofx4_q2k2,1.2551,1.0177,1.8593,1.1214,1.0177,1.2233,1.1192,1.0000,1.6150,0
 latency,v1,8,eofx8_q4k2 fx8_q4k4 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2 eofx8_q4k2,1.0976,1.0198,1.1830,1.0565,1.0041,1.1105,1.0389,1.0000,1.1104,4
 latency,v2 clang,4,fx4_q4k2 fx4_q4k2 eofx4_q2k2 fx4_q2k4 eofx4_q1k4 eofx4_q2k2 eofx4_q1k4 eofx4_q1k4,1.0598,1.0066,1.2300,1.0079,1.0000,1.0627,1.0515,1.0007,1.1838,5

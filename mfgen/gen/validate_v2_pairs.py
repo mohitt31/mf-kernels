@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """validate_v2_pairs.py - regret-free check of model v2 accounting (track I): for every (W, p) and every pair of
 FAIR candidates, |log predicted speed ratio - log measured ratio| (median) and the share ordered right, for each
-accounting step (COUNT_FUSED, FIX_MID, FIX_DIRECT). Dev fair_*.csv only, no timing.  python3 mfgen/gen/validate_v2_pairs.py"""
+accounting step (COUNT_FUSED, FIX_MID, TILE_COUNTS). Dev fair_*.csv only, no timing.  python3 mfgen/gen/validate_v2_pairs.py"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(os.path.join(HERE, ".."))
 import sys, csv, glob, math, statistics as st, itertools
@@ -31,8 +31,9 @@ def evaluate(label):
           if pm*mm>0: conc+=1
           elif pm*mm<0: disc+=1
     print(f"{label:22} {comp:7} pairwise speed-ratio error: median {math.exp(st.median(errs))-1:.1%}, ordering right {conc}/{conc+disc}")
-for lab,(cf,fm,fd,tc) in {"track F (double count)":(False,False,False,False),"eo fix (dcc4d43)":(True,False,False,False),
-                          "+ mid row":(True,True,False,False),"+ mid + direct stores":(True,True,True,False),
-                          "whole-tile counts (M)":(True,True,False,True)}.items():
-  v2.COUNT_FUSED,v2.FIX_MID,v2.FIX_DIRECT,v2.TILE_COUNTS=cf,fm,fd,tc; evaluate(lab)
+# (an earlier variant that removed v1's direct store block on the loop-audit path, track I, is superseded by the
+#  whole-tile counts: notes/trackI.md and notes/trackN.md keep its numbers)
+for lab,(cf,fm,tc) in {"track F (double count)":(False,False,False),"eo fix (dcc4d43)":(True,False,False),
+                       "+ mid row":(True,True,False),"whole-tile counts (M)":(True,True,True)}.items():
+  v2.COUNT_FUSED,v2.FIX_MID,v2.TILE_COUNTS=cf,fm,tc; evaluate(lab)
 v2.TILE_COUNTS=False

@@ -41,8 +41,8 @@ $CXX -O3 -march=skylake-avx512 -mprefer-vector-width=512 -std=c++17 -DNDEBUG $IN
 PICKS=mfgen/results/compare_selection_dev.csv
 # full-cost tuner (31 reps per candidate) and a cheap one (5 reps), same evaluation protocol
 taskset -c 0 "$BUILD/autotune_$MFG_CC" --reps 31 --tune-reps 31 --picks "$PICKS" \
-    --rules pick_v1,pick_v2_clang,pick_v2_g++,pick_FLOP --csv "$OUT/autotune_r31.csv" | tee "$OUT/autotune_r31.txt"
+    --rules pick_v1,pick_v2_clang,pick_v2_g++,pick_FLOP,pick_FLOPfit --csv "$OUT/autotune_r31.csv" | tee "$OUT/autotune_r31.txt"
 taskset -c 0 "$BUILD/autotune_$MFG_CC" --reps 31 --tune-reps 5 --picks "$PICKS" \
-    --rules pick_v1,pick_v2_clang,pick_v2_g++,pick_FLOP --csv "$OUT/autotune_r5.csv" | tee "$OUT/autotune_r5.txt"
+    --rules pick_v1,pick_v2_clang,pick_v2_g++,pick_FLOP,pick_FLOPfit --csv "$OUT/autotune_r5.csv" | tee "$OUT/autotune_r5.txt"
 echo "done: $OUT"
 if [ -n "${MFG_MARKER:-}" ]; then touch "$MFG_MARKER"; fi

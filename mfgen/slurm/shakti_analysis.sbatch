@@ -37,6 +37,8 @@ fi
   python3 mfgen/analysis/autotune_report.py "$RUN" --out "$RUN/autotune_report.csv" || true
   echo "== run-level bootstrap: crossover, ablation, regret"
   python3 mfgen/analysis/boot_select.py --results "$RUN" --fair-glob '**/tiled.csv' --layout-glob '**/layout*.csv' --tag shakti || true
+  echo "== frozen model v2 picks (calibrate job) vs measured best"
+  python3 mfgen/analysis/freeze_v2.py --run "$RUN" --check || true
   echo "== BP3 CG"
   cat "$RUN"/cg_*/cg_check.txt 2>/dev/null || echo "no CG output"
 } 2>&1 | tee "$RUN/EXTRA_SUMMARY.txt"

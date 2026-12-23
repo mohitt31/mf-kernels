@@ -12,6 +12,9 @@ Regret of a rule at one point = measured best / measured speed of the rule's pic
             kernel's own shape, rows x contracted): picks the algorithm with fewer FLOPs per call
             (direct on a tie); the tile is not decided by FLOPs, so it is reported as the geometric
             mean over that algorithm's tiles (no lucky tie-break)
+  flopfit   FLOP + register-fit tile (baseline_kempf.flopfit_pick, same rule as gen/compare_selection.py):
+            FLOP picks the algorithm, then the tile with the most accumulator chains whose live
+            registers fit the register file; none fits -> fewest live registers
   fixed     the fixed default tile (direct q2k4 for W=4, q4k4 for W=8)
 plus algorithm-level regret (best overall / best kernel of the chosen algorithm), which is
 the even-odd-or-direct decision the paper is about.
@@ -28,7 +31,7 @@ from collections import defaultdict
 
 DEFAULT = {4: "fx4_q2k4", 8: "fx8_q4k4"}
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "gen"))
-from baseline_kempf import flops as flop_count  # noqa: E402  (one FLOP count for the whole paper)
+from baseline_kempf import flops as flop_count, flopfit_pick, R_OF_W  # noqa: E402  (one FLOP count for the whole paper)
 
 
 def read_frozen(path):
@@ -57,7 +60,7 @@ def main():
     a = ap.parse_args()
     paths = sorted({p for x in a.inputs for p in (glob.glob(x) or [x]) if os.path.isfile(p)})
     meas = defaultdict(lambda: defaultdict(list))
-    alg_of, dropped = {}, 0
+    alg_of, tile_of, dropped = {}, {}, 0
     for p in paths:
         for r in csv.DictReader(open(p)):
             if a.compiler and r["compiler"] != a.compiler:
@@ -70,6 +73,7 @@ def main():
             for d in derivs:
                 meas[(W, rule, pp, orient, d)][r["kernel"]].append(float(r["gflops"]))
             alg_of[r["kernel"]] = r["alg"]
+            tile_of[r["kernel"]] = (r["alg"], int(r["qb"]), int(r["kb"]))
     picks = read_frozen(a.frozen) if a.frozen else {}
     rows, summ = [], defaultdict(list)
     for key in sorted(meas):
@@ -91,10 +95,12 @@ def main():
         r_model = best / m[pick] if pick in m else float("nan")
         r_model_alg = best / alg_best[alg_of[pick]] if pick in m else float("nan")
         r_flops_alg = best / alg_best[fa]
+        ff = flopfit_pick({k: tile_of[k] for k in m}, R_, C_, R_OF_W[W])
+        r_flopfit = best / m[ff]
         rows.append([*key, max(m, key=m.get), pick or "", round(r_model, 4), round(r_model_alg, 4),
-                     round(r_flops, 4), round(r_flops_alg, 4), round(r_fixed, 4)])
+                     round(r_flops, 4), round(r_flops_alg, 4), round(r_fixed, 4), ff, round(r_flopfit, 4)])
         for name, v in (("model", r_model), ("model_alg", r_model_alg), ("flops", r_flops),
-                        ("flops_alg", r_flops_alg), ("fixed", r_fixed)):
+                        ("flops_alg", r_flops_alg), ("fixed", r_fixed), ("flopfit", r_flopfit)):
             if v == v:   # not NaN
                 summ[(W, key[1], name)].append(v)
                 summ[(W, "all", name)].append(v)
@@ -107,7 +113,8 @@ def main():
         with open(a.out, "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["W", "rule", "p", "orient", "deriv", "measured_best", "model_pick", "regret_model",
-                        "regret_model_alg", "regret_flops_mean_tile", "regret_flops_alg", "regret_fixed"])
+                        "regret_model_alg", "regret_flops_mean_tile", "regret_flops_alg", "regret_fixed",
+                        "flopfit_pick", "regret_flopfit"])
             w.writerows(rows)
         print(f"wrote {a.out}")
 

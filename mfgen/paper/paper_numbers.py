@@ -305,11 +305,16 @@ def build(res, machine):
                                                     ("regret_FLOP_anytile", "flopany"),
                                                     ("algregret_v1", "algv1"), ("algregret_v2_clang", "algvtwoclang"),
                                                     ("algregret_FLOP", "algflop"), ("algregret_Kempf", "algkempf"),
-                                                    ("tileregret_v1", "tilev1"), ("tileregret_v2_clang", "tilevtwoclang")])
+                                                    ("tileregret_v1", "tilev1"), ("tileregret_v2_clang", "tilevtwoclang"),
+                                                    ("regret_FLOPfit", "flopfit"), ("algregret_FLOPfit", "algflopfit"),
+                                                    ("tileregret_FLOPfit", "tileflopfit"), ("tileregret_v2_g++", "tilevtwogcc"),
+                                                    ("algregret_v2_g++", "algvtwogcc")])
     rg.update(regret_file("mfgen_regret_dev.csv", [("regret_fixed_default", "fixed")]))
     names = {"v1": "Vone", "flop": "Flop", "fixed": "Fixed", "vtwogcc": "VtwoGcc", "vtwoclang": "VtwoClang", "kempf": "Kempf",
              "flopany": "FlopAny", "algv1": "AlgVone", "algvtwoclang": "AlgVtwoClang", "algflop": "AlgFlop",
-             "algkempf": "AlgKempf", "tilev1": "TileVone", "tilevtwoclang": "TileVtwoClang"}
+             "algkempf": "AlgKempf", "tilev1": "TileVone", "tilevtwoclang": "TileVtwoClang",
+             "flopfit": "FlopFit", "algflopfit": "AlgFlopFit", "tileflopfit": "TileFlopFit",
+             "tilevtwogcc": "TileVtwoGcc", "algvtwogcc": "AlgVtwoGcc"}
     for key, nm in names.items():
         for W, w in ((8, "Wide"), (4, "Two")):
             if (key, W) in rg:
@@ -380,7 +385,7 @@ def build(res, machine):
               "boot_eo_ratio_dev.csv: table of paired even-odd/direct ratios with run-level bootstrap CIs and P(even-odd faster)")
     ab = rows(os.path.join(res, "boot_ablation_dev.csv"))
     if ab:
-        RN = {"v1": "Vone", "v2 clang": "VtwoClang", "v2 g++": "VtwoGcc"}
+        RN = {"v1": "Vone", "v2 clang": "VtwoClang", "v2 g++": "VtwoGcc", "FLOPfit": "FlopFit"}
         DN = {"none": "None", "latency": "NoLat", "spill": "NoSpill", "tiebreak": "NoTie"}
         for r in ab:
             nm = "abl" + RN[r["rule"]] + DN[r["drop"]] + WN[r["W"]]
@@ -395,7 +400,7 @@ def build(res, machine):
     at = rows(os.path.join(res, "boot_autotune_dev.csv"))
     TN = {"model v1 (no timing)": "ModelVone", "model v2 clang (no timing)": "ModelVtwoClang", "v1 top-2 timed": "VoneTopTwo",
           "v1 top-3 timed": "VoneTopThree", "v2 clang top-2 timed": "VtwoClangTopTwo", "v2 clang top-3 timed": "VtwoClangTopThree",
-          "time all (autotuner)": "All"}
+          "time all (autotuner)": "All", "FLOP + register-fit (no timing)": "FlopFit"}
     for r in at:
         nm = "tune" + TN[r["tuner"]] + WN[r["W"]]
         B.put(nm, fmt(pct_loss(float(r["regret_geomean_over_tuning_runs"])), 1),
@@ -410,7 +415,7 @@ def build(res, machine):
         for W in (4, 8):
             for col, nm in (("regret_model", "QuadModel"), ("regret_model_alg", "QuadModelAlg"),
                             ("regret_flops_mean_tile", "QuadFlopAny"), ("regret_flops_alg", "QuadFlopAlg"),
-                            ("regret_fixed", "QuadFixed")):
+                            ("regret_fixed", "QuadFixed"), ("regret_flopfit", "QuadFlopFit")):
                 v = [float(r[col]) for r in R if int(r["W"]) == W and r[col] not in ("", "nan")]
                 if v:
                     B.put("regret" + nm + wname[W], fmt(pct_loss(geo(v)), 1),
@@ -420,7 +425,7 @@ def build(res, machine):
         B.put("quadPoints", str(len(R)), "trackj_quad_regret.csv: points scored (both widths)")
     else:
         for W in (4, 8):
-            for nm in ("QuadModel", "QuadModelAlg", "QuadFlopAny", "QuadFlopAlg", "QuadFixed"):
+            for nm in ("QuadModel", "QuadModelAlg", "QuadFlopAny", "QuadFlopAlg", "QuadFixed", "QuadFlopFit"):
                 B.miss("regret" + nm + wname[W], "no trackj_quad_regret.csv (Shakti Track J bench + analysis)")
         B.miss("quadPoints", "no trackj_quad_regret.csv")
     # node scaling: parallel efficiency of the best variant at 40 copies (rate mode, compact), BP3

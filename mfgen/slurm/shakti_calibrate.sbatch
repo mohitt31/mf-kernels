@@ -6,7 +6,8 @@
 #   - model_v2.py calibrate --march skylake-avx512 --with-gen  -> audit_v2_skylake-avx512.csv
 #     (one row set per compiler found on PATH: g++, clang++, icpx)
 #   - audit.py (FMA / load / spill counts and llvm-mca of the hot loops) -> audit_skylake.csv
-# Both are copied into the run folder. Runs first in run_all_shakti.sh, with no dependency.
+#   - audit/tile_trace.py (per-tile dynamic counts) and analysis/freeze_v2.py (model v2 picks, hashed)
+# All are written into the run folder. Runs first in run_all_shakti.sh; every timing job waits for it.
 #SBATCH -J mfgen-calibrate
 #SBATCH -N 1
 #SBATCH -n 1
@@ -40,4 +41,7 @@ python3 mfgen/audit/audit.py --no-neon --out "$RUN/audit_skylake.csv" --keep-asm
 # per-tile dynamic counts for model v2 (track M): ptrace single-step, no timing; needs ptrace allowed on the node
 python3 mfgen/audit/tile_trace.py --compilers "$(command -v clang++ >/dev/null && echo g++,clang++ || echo g++)" --out "$RUN/tile_trace_shakti.csv" \
   2>&1 | tee "$RUN/tile_trace.log" || echo "WARNING: tile_trace.py failed (ptrace blocked?); model v2 then uses the loop audit only"
+# pre-register model v2 on this node (track N): its picks, hashed, before any timing job can start
+# (run_all_shakti.sh makes microbench, and so every timing job, depend afterok on this job)
+python3 mfgen/analysis/freeze_v2.py --run "$RUN" 2>&1 | tee "$RUN/freeze_v2.log"
 if [ -n "${MFG_MARKER:-}" ]; then touch "$MFG_MARKER"; fi

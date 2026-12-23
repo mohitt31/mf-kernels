@@ -45,6 +45,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "gen"))
 import model_v0  # noqa: E402
 import model_v1 as v1  # noqa: E402
 import model_v2 as v2  # noqa: E402
+import baseline_kempf as kempf  # noqa: E402
 
 RES = os.path.join(HERE, "..", "results")
 P = range(1, 9)
@@ -89,7 +90,7 @@ def crossovers(rat):
 
 
 # ----------------------------------------------------------------- selection
-def default_picks(mach, cal, rules=("v1", "v2 clang", "v2 g++")):
+def default_picks(mach, cal, rules=("v1", "v2 clang", "v2 g++", "FLOPfit")):
     """picks[(rule, W, p)] = kernel name; also the cost ranking for the autotuning hybrids."""
     picks, rank = {}, {}
     for W in (4, 8):
@@ -111,6 +112,12 @@ def default_picks(mach, cal, rules=("v1", "v2 clang", "v2 g++")):
                 inv = {cfg: nm for nm, cfg in names.items()}
                 picks[(lab, W, p)] = inv[v2.pick(list(names.values()), {names[nm]: c for nm, c in c2.items()}, nd)]
                 rank[(lab, W, p)] = sorted(c2, key=lambda k: (c2[k], k))
+    if "FLOPfit" in rules:
+        for W in (4, 8):
+            names = v2.FAIR[W]
+            R = mach["isa_modes"][v1.mode_of(W)]["R"]
+            for p in P:
+                picks[("FLOPfit", W, p)] = kempf.flopfit_pick(names, p + 2, p + 1, R)
     return picks, rank
 
 
@@ -220,8 +227,10 @@ def main():
         with Patch(drop):
             pk, rk = default_picks(mach, cal)
         pick_sets[drop] = (pk, rk)
-        for rule in ("v1", "v2 clang", "v2 g++"):
+        for rule in ("v1", "v2 clang", "v2 g++", "FLOPfit"):
             if drop == "tiebreak" and rule == "v1":
+                continue
+            if rule == "FLOPfit" and drop != "none":   # a model-free baseline: no model term to drop
                 continue
             for W in (4, 8):
                 def stat(m):
@@ -281,6 +290,7 @@ def main():
     for W in (4, 8):
         names = list(v2.FAIR[W])
         tuners = [("model v1 (no timing)", 0, "v1"), ("model v2 clang (no timing)", 0, "v2 clang"),
+                  ("FLOP + register-fit (no timing)", 0, "FLOPfit"),
                   ("v1 top-2 timed", 2, "v1"), ("v1 top-3 timed", 3, "v1"),
                   ("v2 clang top-2 timed", 2, "v2 clang"), ("v2 clang top-3 timed", 3, "v2 clang"),
                   ("time all (autotuner)", len(names), None)]

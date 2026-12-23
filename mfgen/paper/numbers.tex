@@ -238,6 +238,66 @@
 \newcommand{\regretTileVtwoClangTwoWorst}{24}
 % regretTileVtwoClangTwoPerfect: idem: picks equal to the measured best
 \newcommand{\regretTileVtwoClangTwoPerfect}{5 of 8}
+% regretFlopFitWide: regret CSV, column for 'flopfit', W=8: (geo-mean regret - 1) in %
+\newcommand{\regretFlopFitWide}{10.7}
+% regretFlopFitWideWorst: idem: worst case in %
+\newcommand{\regretFlopFitWideWorst}{64}
+% regretFlopFitWidePerfect: idem: picks equal to the measured best
+\newcommand{\regretFlopFitWidePerfect}{4 of 8}
+% regretFlopFitTwo: regret CSV, column for 'flopfit', W=4: (geo-mean regret - 1) in %
+\newcommand{\regretFlopFitTwo}{19.2}
+% regretFlopFitTwoWorst: idem: worst case in %
+\newcommand{\regretFlopFitTwoWorst}{62}
+% regretFlopFitTwoPerfect: idem: picks equal to the measured best
+\newcommand{\regretFlopFitTwoPerfect}{0 of 8}
+% regretAlgFlopFitWide: regret CSV, column for 'algflopfit', W=8: (geo-mean regret - 1) in %
+\newcommand{\regretAlgFlopFitWide}{2.3}
+% regretAlgFlopFitWideWorst: idem: worst case in %
+\newcommand{\regretAlgFlopFitWideWorst}{19}
+% regretAlgFlopFitWidePerfect: idem: picks equal to the measured best
+\newcommand{\regretAlgFlopFitWidePerfect}{6 of 8}
+% regretAlgFlopFitTwo: regret CSV, column for 'algflopfit', W=4: (geo-mean regret - 1) in %
+\newcommand{\regretAlgFlopFitTwo}{6.3}
+% regretAlgFlopFitTwoWorst: idem: worst case in %
+\newcommand{\regretAlgFlopFitTwoWorst}{52}
+% regretAlgFlopFitTwoPerfect: idem: picks equal to the measured best
+\newcommand{\regretAlgFlopFitTwoPerfect}{5 of 8}
+% regretTileFlopFitWide: regret CSV, column for 'tileflopfit', W=8: (geo-mean regret - 1) in %
+\newcommand{\regretTileFlopFitWide}{8.2}
+% regretTileFlopFitWideWorst: idem: worst case in %
+\newcommand{\regretTileFlopFitWideWorst}{38}
+% regretTileFlopFitWidePerfect: idem: picks equal to the measured best
+\newcommand{\regretTileFlopFitWidePerfect}{5 of 8}
+% regretTileFlopFitTwo: regret CSV, column for 'tileflopfit', W=4: (geo-mean regret - 1) in %
+\newcommand{\regretTileFlopFitTwo}{12.2}
+% regretTileFlopFitTwoWorst: idem: worst case in %
+\newcommand{\regretTileFlopFitTwoWorst}{28}
+% regretTileFlopFitTwoPerfect: idem: picks equal to the measured best
+\newcommand{\regretTileFlopFitTwoPerfect}{0 of 8}
+% regretTileVtwoGccWide: regret CSV, column for 'tilevtwogcc', W=8: (geo-mean regret - 1) in %
+\newcommand{\regretTileVtwoGccWide}{0.0}
+% regretTileVtwoGccWideWorst: idem: worst case in %
+\newcommand{\regretTileVtwoGccWideWorst}{0}
+% regretTileVtwoGccWidePerfect: idem: picks equal to the measured best
+\newcommand{\regretTileVtwoGccWidePerfect}{8 of 8}
+% regretTileVtwoGccTwo: regret CSV, column for 'tilevtwogcc', W=4: (geo-mean regret - 1) in %
+\newcommand{\regretTileVtwoGccTwo}{5.8}
+% regretTileVtwoGccTwoWorst: idem: worst case in %
+\newcommand{\regretTileVtwoGccTwoWorst}{27}
+% regretTileVtwoGccTwoPerfect: idem: picks equal to the measured best
+\newcommand{\regretTileVtwoGccTwoPerfect}{4 of 8}
+% regretAlgVtwoGccWide: regret CSV, column for 'algvtwogcc', W=8: (geo-mean regret - 1) in %
+\newcommand{\regretAlgVtwoGccWide}{3.2}
+% regretAlgVtwoGccWideWorst: idem: worst case in %
+\newcommand{\regretAlgVtwoGccWideWorst}{14}
+% regretAlgVtwoGccWidePerfect: idem: picks equal to the measured best
+\newcommand{\regretAlgVtwoGccWidePerfect}{5 of 8}
+% regretAlgVtwoGccTwo: regret CSV, column for 'algvtwogcc', W=4: (geo-mean regret - 1) in %
+\newcommand{\regretAlgVtwoGccTwo}{0.0}
+% regretAlgVtwoGccTwoWorst: idem: worst case in %
+\newcommand{\regretAlgVtwoGccTwoWorst}{0}
+% regretAlgVtwoGccTwoPerfect: idem: picks equal to the measured best
+\newcommand{\regretAlgVtwoGccTwoPerfect}{8 of 8}
 % genSpills: audit_gen.csv: spill stores, clang, skylake-avx512, gen_d8_10x9_q4k4
 \newcommand{\genSpills}{11}
 % tplSpills: audit.csv: spill stores, clang, skylake-avx512, fx8_p8 (template)
@@ -401,6 +461,14 @@ $p$ & even-odd/direct [95\% CI] & $P$(eo faster) & even-odd/direct [95\% CI] & $
 \newcommand{\ablVtwoGccNoneWide}{3.2}
 % ablVtwoGccNoneWideCI: boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=none, W=8 (95% CI)
 \newcommand{\ablVtwoGccNoneWideCI}{0.0--16.1}
+% ablFlopFitNoneTwo: boot_ablation_dev.csv: total selection regret (loss %), FLOPfit, drop=none, W=4
+\newcommand{\ablFlopFitNoneTwo}{19.2}
+% ablFlopFitNoneTwoCI: boot_ablation_dev.csv: total selection regret (loss %), FLOPfit, drop=none, W=4 (95% CI)
+\newcommand{\ablFlopFitNoneTwoCI}{2.6--69.4}
+% ablFlopFitNoneWide: boot_ablation_dev.csv: total selection regret (loss %), FLOPfit, drop=none, W=8
+\newcommand{\ablFlopFitNoneWide}{10.7}
+% ablFlopFitNoneWideCI: boot_ablation_dev.csv: total selection regret (loss %), FLOPfit, drop=none, W=8 (95% CI)
+\newcommand{\ablFlopFitNoneWideCI}{2.6--18.4}
 % ablVoneNoLatTwo: boot_ablation_dev.csv: total selection regret (loss %), v1, drop=latency, W=4
 \newcommand{\ablVoneNoLatTwo}{25.5}
 % ablVoneNoLatTwoCI: boot_ablation_dev.csv: total selection regret (loss %), v1, drop=latency, W=4 (95% CI)
@@ -477,6 +545,8 @@ $p$ & even-odd/direct [95\% CI] & $P$(eo faster) & even-odd/direct [95\% CI] & $
 \newcommand{\tuneModelVoneTwo}{19.0}
 % tuneModelVtwoClangTwo: boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v2 clang (no timing), W=4, 0 kernel timings
 \newcommand{\tuneModelVtwoClangTwo}{8.0}
+% tuneFlopFitTwo: boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), FLOP + register-fit (no timing), W=4, 0 kernel timings
+\newcommand{\tuneFlopFitTwo}{21.6}
 % tuneVoneTopTwoTwo: boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v1 top-2 timed, W=4, 16 kernel timings
 \newcommand{\tuneVoneTopTwoTwo}{17.7}
 % tuneVoneTopThreeTwo: boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v1 top-3 timed, W=4, 24 kernel timings
@@ -491,6 +561,8 @@ $p$ & even-odd/direct [95\% CI] & $P$(eo faster) & even-odd/direct [95\% CI] & $
 \newcommand{\tuneModelVoneWide}{3.0}
 % tuneModelVtwoClangWide: boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v2 clang (no timing), W=8, 0 kernel timings
 \newcommand{\tuneModelVtwoClangWide}{6.3}
+% tuneFlopFitWide: boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), FLOP + register-fit (no timing), W=8, 0 kernel timings
+\newcommand{\tuneFlopFitWide}{10.9}
 % tuneVoneTopTwoWide: boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v1 top-2 timed, W=8, 16 kernel timings
 \newcommand{\tuneVoneTopTwoWide}{4.6}
 % tuneVoneTopThreeWide: boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v1 top-3 timed, W=8, 24 kernel timings
@@ -511,6 +583,8 @@ $p$ & even-odd/direct [95\% CI] & $P$(eo faster) & even-odd/direct [95\% CI] & $
 \newcommand{\regretQuadFlopAlgTwo}{\textcolor{red}{[missing: no trackj\_quad\_regret.csv (Shakti Track J bench + analysis)]}}
 % regretQuadFixedTwo: MISSING (no trackj_quad_regret.csv (Shakti Track J bench + analysis))
 \newcommand{\regretQuadFixedTwo}{\textcolor{red}{[missing: no trackj\_quad\_regret.csv (Shakti Track J bench + analysis)]}}
+% regretQuadFlopFitTwo: MISSING (no trackj_quad_regret.csv (Shakti Track J bench + analysis))
+\newcommand{\regretQuadFlopFitTwo}{\textcolor{red}{[missing: no trackj\_quad\_regret.csv (Shakti Track J bench + analysis)]}}
 % regretQuadModelWide: MISSING (no trackj_quad_regret.csv (Shakti Track J bench + analysis))
 \newcommand{\regretQuadModelWide}{\textcolor{red}{[missing: no trackj\_quad\_regret.csv (Shakti Track J bench + analysis)]}}
 % regretQuadModelAlgWide: MISSING (no trackj_quad_regret.csv (Shakti Track J bench + analysis))
@@ -521,6 +595,8 @@ $p$ & even-odd/direct [95\% CI] & $P$(eo faster) & even-odd/direct [95\% CI] & $
 \newcommand{\regretQuadFlopAlgWide}{\textcolor{red}{[missing: no trackj\_quad\_regret.csv (Shakti Track J bench + analysis)]}}
 % regretQuadFixedWide: MISSING (no trackj_quad_regret.csv (Shakti Track J bench + analysis))
 \newcommand{\regretQuadFixedWide}{\textcolor{red}{[missing: no trackj\_quad\_regret.csv (Shakti Track J bench + analysis)]}}
+% regretQuadFlopFitWide: MISSING (no trackj_quad_regret.csv (Shakti Track J bench + analysis))
+\newcommand{\regretQuadFlopFitWide}{\textcolor{red}{[missing: no trackj\_quad\_regret.csv (Shakti Track J bench + analysis)]}}
 % quadPoints: MISSING (no trackj_quad_regret.csv)
 \newcommand{\quadPoints}{\textcolor{red}{[missing: no trackj\_quad\_regret.csv]}}
 % scaleEffFortyRange: MISSING (no trackj_scale.csv with 40-copy BP3 rows (Shakti tj_scale))
