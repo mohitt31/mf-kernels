@@ -14,6 +14,12 @@ compiler spills). v2 keeps v1's structure and changes two things:
 2. A deterministic tie-break: among candidates within 1% of the cheapest, fewer live
    vector registers, then fewer instructions per FMA.
 
+Track F: the audited loop is matched to the main body in tiers (exact FMA count; an integer
+multiple = partially unrolled body, counts scaled per body; a set of loops whose FMA counts
+add up to the body = a body the compiler split; else FMA-weighted per-FMA rates over all hot
+loops), derivative kernels and W = 8 kernels are audited too, and MATCH_STATS counts which
+tier every evaluation used.
+
 Commands
   python3 model_v2.py calibrate [--march native]   # audit the fair-comparison configs, p = 1..8
   python3 model_v2.py regret    [--machine dev_goldencove]
@@ -38,41 +44,53 @@ def calib_path(march):
     return os.path.join(RES, f"audit_v2_{march}.csv")
 
 
+def tmpl_name(fair, NQ, ND, deriv):
+    return f"t_{fair}_{NQ}x{ND}_{'d' if deriv else 'v'}"
+
+
 def cmd_calibrate(args):
     import audit as au
+    sys.path.insert(0, os.path.join(HERE, "..", "gen"))
+    import emit
     lines = ['#include "fixed.hpp"', "using namespace mfg;", '#define A extern "C" __attribute__((noinline))']
+    sig = "(const double* S, const double* u, double* v, int no, int ni)"
     for W, cfgs in FAIR.items():
         guard = "__AVX512F__" if W == 8 else "__AVX2__"
         lines.append(f"#if defined({guard})")
-        for p in range(1, 9):
-            nq, nd = p + 2, p + 1
+        for NQ, ND in emit.SHAPES:
             for name, (alg, QB, KB) in cfgs.items():
-                fn = f"audit_v2_{name}_p{p}"
-                body = (f"contract_fx<{W}, {nq}, {nd}, {QB}, {KB}>(S, u, v, no, ni);" if alg == "direct" else
-                        f"contract_eo_fx<{W}, {nq}, {nd}, {QB}, {KB}, false>(S, u, v, no, ni);")
-                lines.append(f"A void {fn}(const double* S, const double* u, double* v, int no, int ni) {{ {body} }}")
+                for deriv in ((False,) if alg == "direct" else (False, True)):
+                    fn = tmpl_name(name, NQ, ND, deriv)
+                    body = (f"contract_fx<{W}, {NQ}, {ND}, {QB}, {KB}>(S, u, v, no, ni);" if alg == "direct" else
+                            f"contract_eo_fx<{W}, {NQ}, {ND}, {QB}, {KB}, {'true' if deriv else 'false'}>(S, u, v, no, ni);")
+                    lines.append(f"A void audit_v2_{fn}{sig} {{ {body} }}")
         lines.append("#endif")
-    if args.with_gen:   # mf-gen emitted AVX2 kernels, all 16 shapes
-        sys.path.insert(0, os.path.join(HERE, "..", "gen"))
-        import emit
+    if args.with_gen:   # mf-gen emitted kernels, all 16 shapes, W = 4 and (AVX-512) W = 8
         lines.insert(1, '#include "gen/gen_kernels.hpp"')
-        lines.append("#if defined(__AVX2__)")
-        for alg, W, QB, KB, bmem in emit.CONFIGS:
-            if W != 4:
+        for Wg, guard in ((4, "__AVX2__"), (8, "__AVX512F__")):
+            if Wg == 8 and args.no_w8:
                 continue
-            for NQ, ND in emit.SHAPES:
-                nm = emit.dname(W, NQ, ND, QB, KB, bmem) if alg == "d" else emit.ename(W, NQ, ND, QB, KB, False)
-                lines.append(f"A void audit_v2_{nm}(const double* S, const double* u, double* v, int no, int ni) {{ gen::{nm}(S, u, v, no, ni); }}")
-        # track D: spill-aware even-odd schedules ("r": budgeted residency, "x": X/Y in two passes)
-        for W2, QB, KB in getattr(emit, "EO2_CONFIGS", []):
-            if W2 != 4:
-                continue
-            for NQ, ND in emit.SHAPES:
-                for sched in ("r", "x"):
-                    nm = emit.ename(W2, NQ, ND, QB, KB, False, sched)
-                    lines.append(f"A void audit_v2_{nm}(const double* S, const double* u, double* v, int no, int ni) {{ gen::{nm}(S, u, v, no, ni); }}")
-        lines.append("#endif")
-    tmp = tempfile.mkdtemp(prefix="v2cal-", dir=next((os.path.join(ROOT, d) for d in ("build_D", "build_A") if os.path.isdir(os.path.join(ROOT, d))), None))
+            lines.append(f"#if defined({guard})")
+            names = []
+            for alg, W, QB, KB, bmem in emit.CONFIGS:
+                if W != Wg or bmem:
+                    continue
+                for NQ, ND in emit.SHAPES:
+                    if alg == "d":
+                        names.append(emit.dname(W, NQ, ND, QB, KB, bmem))
+                    else:
+                        names += [emit.ename(W, NQ, ND, QB, KB, dv) for dv in (False, True)]
+            for W2, QB, KB in getattr(emit, "EO2_CONFIGS", []):
+                if W2 != Wg:
+                    continue
+                for NQ, ND in emit.SHAPES:
+                    for sched in ("r", "x"):
+                        names += [emit.ename(W2, NQ, ND, QB, KB, dv, sched) for dv in (False, True)]
+            for nm in names:
+                lines.append(f"A void audit_v2_{nm}{sig} {{ gen::{nm}(S, u, v, no, ni); }}")
+            lines.append("#endif")
+    build = next((os.path.join(ROOT, d) for d in ("build_F", "build_D", "build_A") if os.path.isdir(os.path.join(ROOT, d))), None)
+    tmp = tempfile.mkdtemp(prefix="v2cal-", dir=build)
     tu = os.path.join(tmp, "v2_tu.cpp")
     open(tu, "w").write("\n".join(lines) + "\n")
     rows = []
@@ -96,7 +114,7 @@ def cmd_calibrate(args):
     out = calib_path(args.march)
     keys = ["compiler", "march", "kernel", "loop", "N_INST", "N_FMA", "N_LD", "N_ST", "N_SH", "N_ADD", "A_chains", "spill_st", "spill_ld"]
     with open(out, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=keys); w.writeheader()
+        w = csv.DictWriter(f, fieldnames=keys, lineterminator="\n"); w.writeheader()
         for r in rows:
             w.writerow({k: r.get(k, "") for k in keys})
     print(f"wrote {len(rows)} loop rows for {len({(r['compiler'], r['kernel']) for r in rows})} compiled kernels -> {out}")
@@ -122,50 +140,152 @@ def main_body(alg, W, NQ, ND, QB, KB):
     return (2 * HD + od) * QB * KB
 
 
-def audited_body_cycles(rows, n_fma, mach, mode):
+MATCH_STATS = defaultdict(int)   # tier -> number of body evaluations (exact, multiple, split, rate, none)
+
+
+def _loop_counts(r, scale=1.0):
+    n_st = int(r["N_ST"]) * scale
+    return {"fma": int(r["N_FMA"]) * scale, "load": int(r["N_LD"]) * scale, "add": int(r["N_ADD"]) * scale,
+            "shuf": int(r["N_SH"]) * scale, "store_data": n_st, "store_addr_simple": n_st, "inst": int(r["N_INST"]) * scale}
+
+
+def _unique_loops(rows):
+    seen, out = set(), []
     for r in rows:
+        key = tuple(r[k] for k in ("N_INST", "N_FMA", "N_LD", "N_ST", "N_SH", "N_ADD", "A_chains"))
+        if int(r["N_FMA"]) > 0 and key not in seen:
+            seen.add(key); out.append(r)
+    return out
+
+
+def match_body(rows, n_fma, mach, mode, max_k=8):
+    """Cycles of one main body of n_fma FMAs from the audited loops, and the tier used.
+    exact    : a loop with exactly n_fma FMAs
+    multiple : a loop with k * n_fma FMAs (partially unrolled body): its time / k
+    split    : 2-4 distinct loops whose FMA counts add up to n_fma (the compiler split the body)
+    rate     : FMA-weighted per-FMA counts and chain density over all hot loops
+    none     : no audited loop with FMAs"""
+    loops = _unique_loops(rows or [])
+    if not loops or n_fma <= 0:
+        return None, "none"
+    T = lambda r, sc=1.0: core_cycles(_loop_counts(r, sc), max(1e-9, int(r["A_chains"]) * sc) if int(r["A_chains"]) else 1, mach, mode)[0]
+    for r in loops:
         if int(r["N_FMA"]) == n_fma:
-            counts = {"fma": n_fma, "load": int(r["N_LD"]), "add": int(r["N_ADD"]), "shuf": int(r["N_SH"]),
-                      "store_data": int(r["N_ST"]), "store_addr_simple": int(r["N_ST"]), "inst": int(r["N_INST"])}
-            A = max(1, int(r["A_chains"]))
-            T, _, _, _ = core_cycles(counts, A, mach, mode)
-            return T
-    return None
+            return T(r), "exact"
+    for r in loops:
+        nf = int(r["N_FMA"])
+        if nf % n_fma == 0 and 2 <= nf // n_fma <= max_k:
+            return T(r, 1.0 / (nf // n_fma)), "multiple"
+    import itertools
+    for size in (2, 3, 4):
+        for combo in itertools.combinations(loops[:12], size):
+            if sum(int(r["N_FMA"]) for r in combo) == n_fma:
+                return sum(T(r) for r in combo), "split"
+    tot = sum(int(r["N_FMA"]) for r in loops)
+    agg = {k: sum(_loop_counts(r)[k] for r in loops) * n_fma / tot for k in ("fma", "load", "add", "shuf", "store_data", "store_addr_simple", "inst")}
+    A = max(1.0, sum(int(r["A_chains"]) for r in loops) * n_fma / tot)
+    return core_cycles(agg, A, mach, mode)[0], "rate"
 
 
-def cost_v2(alg, W, NQ, ND, QB, KB, n_out, n_in, mach, cal_rows):
-    """returns (cycles, calibrated?)"""
+def audited_body_cycles(rows, n_fma, mach, mode, exact_only=False):
+    """Back-compatible: cycles of the main body, or None. exact_only reproduces the pre-track-F matcher."""
+    t, tier = match_body(rows, n_fma, mach, mode)
+    if exact_only and tier != "exact":
+        t, tier = None, "none"
+    MATCH_STATS[tier] += 1
+    return t
+
+
+def sweep_bodies(alg, W, NQ, ND, QB, KB, mach, deriv=False, sched=""):
+    """The FMA bodies of one spectator block (all q-blocks), as v1 models them:
+    list of (n_fma, v1_cycles). sched "x": each q-block is two bodies (X, then Y)."""
+    mode = v1.mode_of(W)
+    R = mach["isa_modes"][mode]["R"]
+    out = []
+    if alg == "direct":
+        for q0 in range(0, NQ, QB):
+            nqb = min(QB, NQ - q0)
+            sp = v1.spill_extra(nqb * KB + KB + 1, R)
+            it = v1.body(fma=nqb * KB, load=KB + nqb + sp, other=3)
+            out.append((ND * nqb * KB, ND * core_cycles(it, nqb * KB, mach, mode)[0]))
+        return out
+    HQ, HD, od = NQ // 2, ND // 2, ND % 2
+    NI = HD + od
+    eo_live = 2 * NI * KB
+    for q0 in range(0, HQ, QB):
+        nqb = min(QB, HQ - q0)
+        sp = v1.spill_extra(eo_live + 2 * nqb * KB + 3, R)
+        frac = min(1.0, sp / eo_live) if eo_live else 0.0
+        n_terms = (2 * HD + od) * nqb * KB
+        blk = v1.body(fma=n_terms, load=(2 * HD + od) * nqb + frac * n_terms, other=3 * NI)
+        T = core_cycles(blk, 2 * nqb * KB, mach, mode)[0]
+        if sched == "x":
+            nx = (HD if deriv else HD + od) * nqb * KB
+            out += [(nx, T * nx / n_terms), (n_terms - nx, T * (n_terms - nx) / n_terms)]
+        else:
+            out.append((n_terms, T))
+    return out
+
+
+def sweep_cycles(rows, bodies, mach, mode, allow_rate=True, exact_only=False):
+    """Audited cycles of one spectator block's FMA bodies, and the tier used.
+    First the whole sweep as one loop (a fully unrolled q-loop), then body by body."""
+    if not rows:
+        MATCH_STATS["none"] += 1
+        return None, "none"
+    total = sum(nf for nf, _ in bodies)
+    if not exact_only and len(bodies) > 1:
+        t, tier = match_body(rows, total, mach, mode)
+        if tier in ("exact", "multiple"):
+            MATCH_STATS["sweep-" + tier] += 1
+            return t, "sweep-" + tier
+    acc, tiers = 0.0, []
+    for nf, _ in bodies:
+        t, tier = match_body(rows, nf, mach, mode)
+        if exact_only and tier != "exact":
+            tier = "none"
+        if tier == "rate" and not allow_rate:
+            tier = "none"
+        if tier == "none":
+            MATCH_STATS["none"] += 1
+            return None, "none"
+        acc += t
+        tiers.append(tier)
+    worst = max(tiers, key=["exact", "multiple", "split", "rate"].index)
+    MATCH_STATS[worst] += 1
+    return acc, worst
+
+
+LAST_BODY = {}   # (T_audited, T_v1) of the sweep bodies of the last calibrated cost_v2 call
+
+
+def cost_v2(alg, W, NQ, ND, QB, KB, n_out, n_in, mach, cal_rows, deriv=False, exact_only=False,
+            allow_rate=False, sched="", uncal_scale=1.0):
+    """returns (cycles, calibrated?). v1's per-block FMA-body time is replaced by the audited one;
+    everything else (pre-combine, recombine, epilogues, tails outside the sweep) stays v1.
+    sched "x": X and Y bodies separately, plus the second pass's read-modify-write of the outputs.
+    uncal_scale: for a kernel with no audited body, v1's body time is multiplied by this (the median
+    audited/v1 body ratio of the calibrated candidates), so audited and un-audited candidates are
+    compared on the same footing instead of v1's optimism winning by default."""
     mode = v1.mode_of(W)
     if alg == "direct":
-        base = v1.contract_fx(W, NQ, ND, QB, KB, n_out, n_in, mach)
+        base = v1.contract_fx(W, NQ, ND, QB, KB, n_out, n_in, mach).cyc
     else:
-        base = v1.contract_eo_fx(W, NQ, ND, QB, KB, n_out, n_in, False, mach)
-    nf = main_body(alg, W, NQ, ND, QB, KB)
-    T_aud = audited_body_cycles(cal_rows, nf, mach, mode) if cal_rows else None
-    if T_aud is None:
-        return base.cyc, False
-    # replace v1's main-body time by the audited one, block for block
+        base = v1.contract_eo_fx(W, NQ, ND, QB, KB, n_out, n_in, deriv, mach).cyc
     n_spec = n_out * n_in
-    if alg == "direct":
-        n_rep = (n_spec // KB) * (NQ // QB)
-        R = mach["isa_modes"][mode]["R"]
-        sp = v1.spill_extra(QB * KB + KB + 1, R)
-        it = v1.body(fma=QB * KB, load=KB + QB + sp, other=3)
-        T_v1, _, _, _ = core_cycles(it, QB * KB, mach, mode)
-        T_v1 *= ND
-    else:
-        HQ = NQ // 2
-        n_rep = -(-n_spec // KB) * (HQ // QB)
-        HD, od = ND // 2, ND % 2
-        NI = HD + od
-        R = mach["isa_modes"][mode]["R"]
-        eo_live = 2 * NI * KB
-        sp = v1.spill_extra(eo_live + 2 * QB * KB + 3, R)
-        frac = min(1.0, sp / eo_live) if eo_live else 0.0
-        n_terms = (2 * HD + od) * QB * KB
-        blk = v1.body(fma=n_terms, load=(2 * HD + od) * QB + frac * n_terms, other=3 * NI)
-        T_v1, _, _, _ = core_cycles(blk, 2 * QB * KB, mach, mode)
-    return base.cyc - n_rep * T_v1 + n_rep * T_aud, True
+    n_blk = n_spec // KB if alg == "direct" else -(-n_spec // KB)
+    bodies = sweep_bodies(alg, W, NQ, ND, QB, KB, mach, deriv, sched)
+    extra = 0.0
+    if sched == "x":   # second pass: load v, add/sub, store v, per output pair, per q-block
+        for q0 in range(0, NQ // 2, QB):
+            nqb = min(QB, NQ // 2 - q0)
+            extra += core_cycles(v1.body(load=2 * nqb * KB, add=2 * nqb * KB, store=2 * nqb * KB), 1e9, mach, mode)[0]
+    T_aud, tier = sweep_cycles(cal_rows, bodies, mach, mode, allow_rate, exact_only)
+    T_v1 = sum(t for _, t in bodies)
+    if T_aud is None:
+        return base + n_blk * (extra + (uncal_scale - 1.0) * T_v1), False
+    LAST_BODY["t"] = (T_aud, T_v1)
+    return base - n_blk * T_v1 + n_blk * (T_aud + extra), True
 
 
 def live_regs(alg, ND, QB, KB):
@@ -189,6 +309,26 @@ def cmd_regret(args):
         comp = "clang++" if "clang" in os.path.basename(path) else "g++"
         for r in csv.DictReader(open(path)):
             meas[(int(r["W"]), int(r["p"]))][r["kernel"]].append(float(r["gflops"]))
+    # median audited/v1 body ratio per (compiler, W, alg) over the FAIR tiles (model quantities only,
+    # no timings): un-audited candidates are charged v1 x this ratio (opt-in, --scale; it hurts W = 8,
+    # because an audited even-odd loop also carries pre-combine work that v1 charges separately)
+    scales = {}
+    if args.scale:
+        for comp in ("g++", "clang++"):
+            cal = load_calibration(args.march, comp)
+            for W in (4, 8):
+                rat = defaultdict(list)
+                for p in range(1, 9):
+                    for (nq, nd) in ((p + 2, p + 1), (p + 1, p + 2)):
+                        for nm, (a, q, k) in FAIR[W].items():
+                            _, ok = cost_v2(a, W, nq, nd, q, k, nq * nd, 1, mach, cal.get(tmpl_name(nm, nq, nd, False)),
+                                            exact_only=args.exact_only, allow_rate=args.rate)
+                            if ok:
+                                rat[a].append(LAST_BODY["t"][0] / LAST_BODY["t"][1])
+                scales[(comp, W)] = {a: statistics.median(v) for a, v in rat.items()}
+        MATCH_STATS.clear()
+        print("un-audited body scale (median audited/v1):",
+              "; ".join(f"{c} W{W}: " + ", ".join(f"{a} {x:.2f}" for a, x in d.items()) for (c, W), d in scales.items()))
     rows, summary, coverage = [], defaultdict(list), [0, 0]
     for W in (4, 8):
         names = FAIR[W]
@@ -205,9 +345,12 @@ def cmd_regret(args):
             res = {"v1": best / m[pick_v1]}
             for comp in ("g++", "clang++"):
                 cal = load_calibration(args.march, comp)
+                sc = scales[(comp, W)] if (comp, W) in scales else {}
                 c2 = {}
                 for nm, (a, q, k) in names.items():
-                    c2[nm], ok = cost_v2(a, W, nq, nd, q, k, nq * nd, 1, mach, cal.get(f"{nm}_p{p}"))
+                    rows_k = cal.get(tmpl_name(nm, nq, nd, False)) or cal.get(f"{nm}_p{p}")
+                    c2[nm], ok = cost_v2(a, W, nq, nd, q, k, nq * nd, 1, mach, rows_k, exact_only=args.exact_only,
+                                         allow_rate=args.rate, uncal_scale=sc.get(a, 1.0))
                     coverage[0] += ok; coverage[1] += 1
                 inv = {names[nm]: nm for nm in names}
                 pk = pick(list(names.values()), {names[nm]: c for nm, c in c2.items()}, nd)
@@ -216,7 +359,8 @@ def cmd_regret(args):
             for k, v in res.items():
                 summary[(k, W)].append(v)
     print(f"selection regret (measured best / measured chosen), machine={mach['name']}, calibration march={args.march}")
-    print(f"main-body calibration coverage: {coverage[0]}/{coverage[1]} candidate evaluations")
+    print(f"main-body calibration coverage: {coverage[0]}/{coverage[1]} candidate evaluations"
+          f" ({'exact-match only' if args.exact_only else ('tiered + rate' if args.rate else 'tiered')}); tiers: {dict(MATCH_STATS)}")
     print(f"{'W':>2} {'p':>2} {'v1 pick':12} {'best':12} {'v1':>6} {'v2 g++':>7} {'v2 clang':>8}")
     for r in rows:
         print(f"{r[0]:>2} {r[1]:>2} {r[2]:12} {r[3]:12} {r[4]:6.2f} {r[5]:7.2f} {r[6]:8.2f}")
@@ -225,7 +369,8 @@ def cmd_regret(args):
             v = summary[(k, W)]
             if v:
                 print(f"W={W} {k:10}: geo-mean {statistics.geometric_mean(v):.3f}, worst {max(v):.2f}, perfect {sum(x < 1.0001 for x in v)}/{len(v)}")
-    out = os.path.join(RES, "model_v2_regret_dev.csv")
+    tag = ("exact" if args.exact_only else "rate" if args.rate else "tiered") + ("_scaled" if args.scale else "")
+    out = os.path.join(RES, f"model_v2f_{tag}_regret_dev.csv")
     with open(out, "w", newline="") as f:
         w = csv.writer(f); w.writerow(["W", "p", "v1_pick", "measured_best", "regret_v1", "regret_v2_gcc_cal", "regret_v2_clang_cal"]); w.writerows(rows)
     print(f"wrote {out}")
@@ -235,7 +380,11 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("calibrate"); c.add_argument("--march", default="native"); c.add_argument("--with-gen", action="store_true")
+    c.add_argument("--no-w8", action="store_true", help="skip the W = 8 emitted kernels")
     r = sub.add_parser("regret"); r.add_argument("--machine", default="dev_goldencove"); r.add_argument("--march", default="native")
+    r.add_argument("--exact-only", action="store_true", help="pre-track-F matcher (exact FMA count only)")
+    r.add_argument("--rate", action="store_true", help="also use the per-FMA-rate tier (crude; off by default)")
+    r.add_argument("--scale", action="store_true", help="charge un-audited candidates v1 x median audited/v1 ratio")
     args = ap.parse_args()
     {"calibrate": cmd_calibrate, "regret": cmd_regret}[args.cmd](args)
 

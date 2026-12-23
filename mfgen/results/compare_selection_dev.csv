@@ -1,0 +1,17 @@
+W,p,measured_best,pick_v1,regret_v1,pick_v2_g++,regret_v2_g++,pick_v2_clang,regret_v2_clang,pick_Kempf,regret_Kempf,pick_FLOP,regret_FLOP
+4,1,fx4_q4k2,fx4_q4k2,1.0,eofx4_q2k2,1.536,fx4_q4k2,1.0,eofx4_q2k2,1.536,fx4_q2k4,1.019
+4,2,fx4_q4k2,eofx4_q2k2,1.624,fx4_q2k4,1.271,fx4_q4k2,1.0,eofx4_q2k2,1.624,eofx4_q1k4,1.521
+4,3,fx4_q2k4,eofx4_q1k4,1.065,fx4_q4k2,1.088,fx4_q2k4,1.0,eofx4_q2k2,1.152,eofx4_q1k4,1.065
+4,4,fx4_q4k2,fx4_q2k4,1.11,fx4_q4k2,1.0,fx4_q2k4,1.11,eofx4_q2k2,1.054,eofx4_q1k4,1.006
+4,5,eofx4_q1k4,eofx4_q1k4,1.0,fx4_q2k4,1.136,fx4_q2k4,1.136,eofx4_q2k2,1.117,eofx4_q1k4,1.0
+4,6,eofx4_q1k4,eofx4_q2k2,1.244,eofx4_q2k2,1.244,eofx4_q2k2,1.244,eofx4_q2k2,1.244,eofx4_q1k4,1.0
+4,7,eofx4_q1k4,eofx4_q2k2,1.285,eofx4_q2k2,1.285,eofx4_q2k2,1.285,eofx4_q2k2,1.285,eofx4_q1k4,1.0
+4,8,eofx4_q1k4,eofx4_q2k2,1.139,eofx4_q2k2,1.139,eofx4_q2k2,1.139,eofx4_q2k2,1.139,eofx4_q1k4,1.0
+8,1,fx8_q4k4,fx8_q4k4,1.0,eofx8_q2k4,1.866,fx8_q4k4,1.0,eofx8_q4k2,1.533,fx8_q4k4,1.0
+8,2,fx8_q4k4,fx8_q4k4,1.0,fx8_q4k4,1.0,fx8_q4k4,1.0,eofx8_q4k2,1.637,eofx8_q2k4,1.186
+8,3,eofx8_q2k4,eofx8_q2k4,1.0,eofx8_q2k4,1.0,eofx8_q2k4,1.0,eofx8_q4k2,1.209,eofx8_q2k4,1.0
+8,4,eofx8_q2k4,eofx8_q4k2,1.122,fx8_q4k4,1.111,fx8_q4k4,1.111,eofx8_q4k2,1.122,eofx8_q2k4,1.0
+8,5,eofx8_q4k2,eofx8_q4k2,1.0,eofx8_q4k2,1.0,eofx8_q4k2,1.0,eofx8_q4k2,1.0,eofx8_q2k4,1.134
+8,6,fx8_q4k4,eofx8_q4k2,1.013,fx8_q4k4,1.0,fx8_q4k4,1.0,eofx8_q4k2,1.013,eofx8_q2k4,1.104
+8,7,eofx8_q4k2,eofx8_q2k4,1.087,eofx8_q4k2,1.0,eofx8_q4k2,1.0,eofx8_q4k2,1.0,eofx8_q2k4,1.087
+8,8,eofx8_q4k2,eofx8_q4k2,1.0,fx8_q4k4,1.194,eofx8_q4k2,1.0,eofx8_q4k2,1.0,eofx8_q2k4,1.159
