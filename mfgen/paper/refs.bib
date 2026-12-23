@@ -1,6 +1,6 @@
 % Bibliography for the mf-gen paper draft.
-% Every entry below was written from memory: run a citation check (DOI / Crossref)
-% on all of them before submission. Entries marked TODO are incomplete on purpose.
+% All 16 entries checked against Crossref on 2026-12-23 (title, first author, year, venue, volume/pages;
+% no retraction, correction or expression-of-concern notice listed for any of them).
 
 @article{orszag1980,
   author  = {Orszag, Steven A.},
@@ -9,7 +9,8 @@
   volume  = {37},
   number  = {1},
   pages   = {70--92},
-  year    = {1980}
+  year    = {1980},
+  doi     = {10.1016/0021-9991(80)90005-4}
 }
 
 @article{solomonoff1992,
@@ -19,14 +20,17 @@
   volume  = {98},
   number  = {1},
   pages   = {174--177},
-  year    = {1992}
+  year    = {1992},
+  doi     = {10.1016/0021-9991(92)90182-X}
 }
 
 @book{kopriva2009,
   author    = {Kopriva, David A.},
   title     = {Implementing Spectral Methods for Partial Differential Equations},
+  series    = {Scientific Computation},
   publisher = {Springer},
-  year      = {2009}
+  year      = {2009},
+  doi       = {10.1007/978-90-481-2261-5}
 }
 
 @article{kronbichler2012,
@@ -35,7 +39,8 @@
   journal = {Computers \& Fluids},
   volume  = {63},
   pages   = {135--147},
-  year    = {2012}
+  year    = {2012},
+  doi     = {10.1016/j.compfluid.2012.04.012}
 }
 
 @article{kronbichler2019,
@@ -44,7 +49,9 @@
   journal = {ACM Transactions on Mathematical Software},
   volume  = {45},
   number  = {3},
-  year    = {2019}
+  pages   = {1--40},
+  year    = {2019},
+  doi     = {10.1145/3325864}
 }
 
 @article{kempf2020,
@@ -53,7 +60,9 @@
   journal = {ACM Transactions on Mathematical Software},
   volume  = {47},
   number  = {1},
-  year    = {2020}
+  pages   = {1--31},
+  year    = {2020},
+  doi     = {10.1145/3424144}
 }
 
 @article{sun2020,
@@ -62,62 +71,81 @@
   journal = {The International Journal of High Performance Computing Applications},
   volume  = {34},
   number  = {6},
-  year    = {2020}
+  pages   = {629--644},
+  year    = {2020},
+  doi     = {10.1177/1094342020945005}
 }
 
-@misc{chang2026,
-  title  = {TODO: title and authors of arXiv:2601.08374 (MFEM elasticity kernels on x86 and ARM)},
-  note   = {arXiv:2601.08374},
-  year   = {2026}
+@article{chang2026,
+  author  = {Chang, Dali and Zhang, Chong and Zhang, Kaiqi and Yang, Mingguan and Li, Huiyuan and Kong, Weiqiang},
+  title   = {Shifting the Sweet Spot: High-Performance Matrix-Free Method for High-Order Elasticity},
+  journal = {ACM Transactions on Architecture and Code Optimization},
+  volume  = {23},
+  number  = {4},
+  pages   = {1--23},
+  year    = {2026},
+  doi     = {10.1145/3844725},
+  note    = {arXiv:2601.08374}
 }
 
 @article{fischer2020,
-  author  = {Fischer, Paul and others},
+  author  = {Fischer, Paul and Min, Misun and Rathnayake, Thilina and others},
   title   = {Scalability of high-performance {PDE} solvers},
   journal = {The International Journal of High Performance Computing Applications},
   volume  = {34},
   number  = {5},
-  year    = {2020}
+  pages   = {562--586},
+  year    = {2020},
+  doi     = {10.1177/1094342020915762}
 }
 
 @article{brown2021,
-  author  = {Brown, Jed and others},
+  author  = {Brown, Jed and Abdelfattah, Ahmad and Barra, Valeria and others},
   title   = {{libCEED}: Fast algebra for high-order element-based discretizations},
   journal = {Journal of Open Source Software},
   volume  = {6},
   number  = {63},
   pages   = {2945},
-  year    = {2021}
+  year    = {2021},
+  doi     = {10.21105/joss.02945}
 }
 
 @article{anderson2021,
-  author  = {Anderson, Robert and others},
+  author  = {Anderson, Robert and Andrej, Julian and Barker, Andrew and others},
   title   = {{MFEM}: A modular finite element methods library},
   journal = {Computers \& Mathematics with Applications},
   volume  = {81},
   pages   = {42--74},
-  year    = {2021}
+  year    = {2021},
+  doi     = {10.1016/j.camwa.2020.06.009}
 }
 
 @inproceedings{treibig2010,
   author    = {Treibig, Jan and Hager, Georg},
   title     = {Introducing a performance model for bandwidth-limited loop kernels},
   booktitle = {Parallel Processing and Applied Mathematics (PPAM 2009)},
-  year      = {2010}
+  series    = {Lecture Notes in Computer Science},
+  pages     = {615--624},
+  year      = {2010},
+  doi       = {10.1007/978-3-642-14390-8_64}
 }
 
 @inproceedings{stengel2015,
   author    = {Stengel, Holger and Treibig, Jan and Hager, Georg and Wellein, Gerhard},
   title     = {Quantifying performance bottlenecks of stencil computations using the {E}xecution-{C}ache-{M}emory model},
   booktitle = {Proceedings of the 29th ACM International Conference on Supercomputing (ICS)},
-  year      = {2015}
+  pages     = {207--216},
+  year      = {2015},
+  doi       = {10.1145/2751205.2751240}
 }
 
 @inproceedings{laukemann2018,
   author    = {Laukemann, Jan and Hammer, Julian and Hofmann, Johannes and Hager, Georg and Wellein, Gerhard},
   title     = {Automated instruction stream throughput prediction for {I}ntel and {AMD} microarchitectures},
-  booktitle = {IEEE/ACM Performance Modeling, Benchmarking and Simulation of High Performance Computer Systems (PMBS)},
-  year      = {2018}
+  booktitle = {2018 IEEE/ACM Performance Modeling, Benchmarking and Simulation of High Performance Computer Systems (PMBS)},
+  pages     = {121--131},
+  year      = {2018},
+  doi       = {10.1109/PMBS.2018.8641578}
 }
 
 @article{williams2009,
@@ -127,12 +155,15 @@
   volume  = {52},
   number  = {4},
   pages   = {65--76},
-  year    = {2009}
+  year    = {2009},
+  doi     = {10.1145/1498765.1498785}
 }
 
 @inproceedings{hoefler2015,
   author    = {Hoefler, Torsten and Belli, Roberto},
   title     = {Scientific benchmarking of parallel computing systems: Twelve ways to tell the masses when reporting performance results},
-  booktitle = {Proceedings of SC15},
-  year      = {2015}
+  booktitle = {Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC15)},
+  pages     = {1--12},
+  year      = {2015},
+  doi       = {10.1145/2807591.2807644}
 }
