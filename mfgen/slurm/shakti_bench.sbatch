@@ -73,5 +73,8 @@ taskset -c 0 build_shakti/layout_ext_$MFG_CC --reps 15 --csv "$OUT/layout_ext.cs
 # 4) full BP1/BP3 operator, every rep as a row (section 6.6 schema)
 $CXX $FLAGS512 $INC mfgen/bench/bench_op.cpp -o build_shakti/bench_op_$MFG_CC
 taskset -c 0 build_shakti/bench_op_$MFG_CC --target 2000000 --reps 31 --csv "$OUT/bench_op.csv"
+# 4b) same, line-contiguous gather/scatter, and the element op alone (G/G^T share), best variants only
+taskset -c 0 build_shakti/bench_op_$MFG_CC --variant fx_t4q2k4,fx_eo4q2k2 --gs line --target 2000000 --reps 31 --csv "$OUT/bench_op_gsline.csv"
+MFG_SKIP_GS=1 taskset -c 0 build_shakti/bench_op_$MFG_CC --variant fx_t4q2k4,fx_eo4q2k2 --no-check --target 2000000 --reps 31 --csv "$OUT/bench_op_nogs.csv"
 
 echo "done -> $OUT"

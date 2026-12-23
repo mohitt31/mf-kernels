@@ -420,14 +420,74 @@ def cmd_validate(args):
     print(f"\nwrote {out}")
 
 
+# --------------------------------------------------- count check vs the audit
+# Which loop body did the audit pick, and do the model's per-body counts match it?
+# (blueprint 2.2: the model's FLOP/load/store counts must equal the compiled code's)
+AUDIT_SHAPES = {   # audit name -> (kind, W, NQ, ND, QB_or_KBX, KB)
+    "fx4_p8": ("fx", 4, 10, 9, 2, 4), "fx4_p4": ("fx", 4, 6, 5, 2, 4), "fx8_p8": ("fx", 8, 10, 9, 4, 4),
+    "eofx4_p8": ("eo", 4, 10, 9, 2, 2), "eofx4_p4": ("eo", 4, 6, 5, 2, 2), "eofx8_p8": ("eo", 8, 10, 9, 4, 2),
+    "wx4_bcast_p6": ("wb", 4, 8, 7, 4, 0), "wx4_perm_p6": ("wp", 4, 8, 7, 4, 0),
+    "wx8_bcast_p6": ("wb", 8, 8, 7, 4, 0), "wx8_perm_p6": ("wp", 8, 8, 7, 4, 0),
+}
+
+
+def loop_candidates(kind, W, NQ, ND, A, B):
+    """(label, fma, loads, stores) of every loop body the source can produce."""
+    c = []
+    if kind == "fx":
+        QB, KB = A, B
+        c.append(("q-block (main)", ND * QB * KB, ND * (KB + QB), QB * KB))
+        if NQ % QB:
+            r = NQ % QB; c.append(("q-block (q tail)", ND * r * KB, ND * (KB + r), r * KB))
+        c.append(("spectator tail", ND * NQ, ND * (1 + NQ), NQ))
+        c.append(("all q-blocks unrolled", ND * NQ * KB, ND * (KB + NQ), NQ * KB))
+    elif kind == "eo":
+        QB, KB = A, B
+        HQ, HD, od = NQ // 2, ND // 2, ND % 2
+        t = 2 * HD + od
+        c.append(("q-block (main)", t * QB * KB, t * QB, 2 * QB * KB))
+        if HQ % QB:
+            r = HQ % QB; c.append(("q-block (tail)", t * r * KB, t * r, 2 * r * KB))
+        c.append(("all q-blocks unrolled", t * HQ * KB, t * HQ + KB * (2 * HD + od), 2 * HQ * KB))
+    else:
+        KBX = A; NQB, NDB = padw(NQ, W) // W, padw(ND, W) // W
+        ld = ND * NQB + (KBX * NDB if kind == "wp" else ND * KBX)
+        c.append(("line block (main)", ND * KBX * NQB, ld, KBX * NQB))
+        c.append(("line tail", ND * NQB, ND * (1 + NQB), NQB))
+    return c
+
+
+def cmd_counts(args):
+    rows = []
+    print(f"{'compiler':8} {'kernel':14} {'N_FMA':>5} {'matched loop body':24} {'ld pred':>7} {'ld audit':>8} {'spill st/ld':>11}")
+    for r in csv.DictReader(open(args.audit)):
+        if r["target"] != "skylake-avx512" or r["kernel"] not in AUDIT_SHAPES:
+            continue
+        kind, W, NQ, ND, A, B = AUDIT_SHAPES[r["kernel"]]
+        nf = int(r["N_FMA"] or 0)
+        cands = loop_candidates(kind, W, NQ, ND, A, B)
+        m = next((x for x in cands if x[1] == nf), None)
+        lab = m[0] if m else "UNMATCHED"
+        ldp = m[2] if m else ""
+        print(f"{r['compiler']:8} {r['kernel']:14} {nf:5} {lab:24} {ldp!s:>7} {r['N_LD']:>8} {r['spill_st'] + '/' + r['spill_ld']:>11}")
+        rows.append([r["compiler"], r["kernel"], nf, lab, ldp, r["N_LD"], r["spill_st"], r["spill_ld"]])
+    n = len(rows); main = sum(1 for x in rows if "main" in x[3]); un = sum(1 for x in rows if x[3] == "UNMATCHED")
+    print(f"\n{n} audited loops: {main} are the main body, {n - main - un} a tail/unrolled variant, {un} unmatched")
+    out = os.path.join(RES, "model_v1_counts.csv")
+    with open(out, "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["compiler", "kernel", "N_FMA", "matched_body", "loads_pred", "loads_audit", "spill_st", "spill_ld"]); w.writerows(rows)
+    print(f"wrote {out}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("predict"); a.add_argument("--machine", default="skylake_gold6148"); a.add_argument("--pmax", type=int, default=8)
     a.add_argument("--l2bw", type=float, help="override L1_L2_bytes_per_cycle")
     b = sub.add_parser("validate"); b.add_argument("--machine", default="dev_goldencove")
+    c = sub.add_parser("counts"); c.add_argument("--audit", default=os.path.join(RES, "audit.csv"))
     args = ap.parse_args()
-    {"predict": cmd_predict, "validate": cmd_validate}[args.cmd](args)
+    {"predict": cmd_predict, "validate": cmd_validate, "counts": cmd_counts}[args.cmd](args)
 
 
 if __name__ == "__main__":

@@ -35,6 +35,7 @@
 #include "tiled.hpp"
 #include "operator_fused.hpp"
 #include "fixed.hpp"
+#include "gather.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -107,6 +108,7 @@ int main(int argc, char** argv){
   const char* var_sel="all";
   int pmin=1, pmax=8;
   bool check=true;
+  const char* gs_sel="base";   // base | idx | line : element restriction G / G^T implementation
   for(int a=1;a<argc;++a){
     if(!strcmp(argv[a],"--target")&&a+1<argc) target=atol(argv[++a]);
     else if(!strcmp(argv[a],"--reps")&&a+1<argc) reps=atoi(argv[++a]);
@@ -116,6 +118,7 @@ int main(int argc, char** argv){
     else if(!strcmp(argv[a],"--pmin")&&a+1<argc) pmin=atoi(argv[++a]);
     else if(!strcmp(argv[a],"--pmax")&&a+1<argc) pmax=atoi(argv[++a]);
     else if(!strcmp(argv[a],"--no-check")) check=false;
+    else if(!strcmp(argv[a],"--gs")&&a+1<argc) gs_sel=argv[++a];
   }
   std::vector<Variant> variants={
     {"naive",   K_naive,  K_naive},
@@ -174,8 +177,14 @@ int main(int argc, char** argv){
         }
       }
       // global vectors + element scratch
-      std::vector<double> ug(mesh.ndofs), vg(mesh.ndofs);
-      for(auto& x:ug) x=dist(rng);
+      // padded by GS_PAD zeros: inactive lanes of the last batch read/write there (no branches)
+      std::vector<double> ug(mesh.ndofs + mfg::GS_PAD, 0.0), vg(mesh.ndofs + mfg::GS_PAD, 0.0);
+      for(long j=0;j<mesh.ndofs;++j) ug[j]=dist(rng);
+      int gs_mode = !strcmp(gs_sel,"line")? 2 : (!strcmp(gs_sel,"idx")? 1 : 0);
+      mfg::Restriction<lanes> R;
+      if(gs_mode) R.build(mesh.emap.data(), nelem, nd, mesh.ndofs);
+      R.pf = getenv("MFG_GS_PF") ? atoi(getenv("MFG_GS_PF")) : 0;   // prefetch distance (batches) for --gs line
+      const bool line_ok = R.line_contiguous;
       auto ue=make_aligned<double>((size_t)nd3*lanes);
       auto ve=make_aligned<double>((size_t)nd3*lanes);
       auto t1=make_aligned<double>((size_t)nq3*lanes),t2=make_aligned<double>((size_t)nq3*lanes);
@@ -193,7 +202,9 @@ int main(int argc, char** argv){
           long e0=(long)b*lanes;
           int act=(int)std::min((long)lanes,nelem-e0);
           // gather
-          if(!skip_gs) for(int j=0;j<nd3;++j)for(int l=0;l<lanes;++l){
+          if(!skip_gs && gs_mode==2 && line_ok) R.gather_line(b, ug.data(), ue.get());
+          else if(!skip_gs && gs_mode>=1) R.gather_idx(b, ug.data(), ue.get());
+          else if(!skip_gs) for(int j=0;j<nd3;++j)for(int l=0;l<lanes;++l){
             long e=e0+l; double val=0.0;
             if(l<act) val=ug[mesh.emap[(size_t)e*nd3+j]];
             ue[(size_t)j*lanes+l]=val;
@@ -216,7 +227,9 @@ int main(int argc, char** argv){
                      ue.get(),ve.get(),qd6.data(),t1.get(),t2.get(),
                      Gx.get(),Gy.get(),Gz.get(),acc.get(),nq,nd);
           // scatter-add
-          if(!skip_gs) for(int l=0;l<act;++l){ long e=e0+l;
+          if(!skip_gs && gs_mode==2 && line_ok) R.scatter_line(b, ve.get(), vg.data());
+          else if(!skip_gs && gs_mode>=1) R.scatter_idx(b, ve.get(), vg.data());
+          else if(!skip_gs) for(int l=0;l<act;++l){ long e=e0+l;
             for(int j=0;j<nd3;++j) vg[mesh.emap[(size_t)e*nd3+j]]+=ve[(size_t)j*lanes+l];
           }
         }
@@ -224,11 +237,11 @@ int main(int argc, char** argv){
       double fl_cell = is_bp1? bp1_flops_per_cell(nq,nd) : bp3_flops_per_cell(nq,nd);
       double flops = fl_cell*(double)nelem;
       std::vector<double> vref;
-      if(check){ apply(variants[0]); vref=vg; }
+      if(check){ const int keep=gs_mode; gs_mode=0; apply(variants[0]); vref=vg; gs_mode=keep; }  // reference always uses the plain G
       for(size_t vi=0; vi<variants.size(); ++vi){
         apply(variants[vi]); // warmup
         double relerr=0.0;
-        if(check){ double nrm=0; for(size_t j=0;j<vg.size();++j){ relerr=std::max(relerr,std::abs(vg[j]-vref[j])); nrm=std::max(nrm,std::abs(vref[j])); } relerr/= (nrm>0? nrm:1.0); }
+        if(check){ double nrm=0; for(long j=0;j<mesh.ndofs;++j){ relerr=std::max(relerr,std::abs(vg[j]-vref[j])); nrm=std::max(nrm,std::abs(vref[j])); } relerr/= (nrm>0? nrm:1.0); }
         std::vector<double> ts; ts.reserve(reps);
         for(int r=0;r<reps;++r){ double a=now_s(); apply(variants[vi]); ts.push_back(now_s()-a); }
         std::sort(ts.begin(),ts.end());
@@ -245,13 +258,14 @@ int main(int argc, char** argv){
           const char* tile=!strncmp(vn,"t4_",3)? vn+3 : (!strcmp(vn,"blocked")?"q2k1":
                            (!strcmp(vn,"fused_eo4")?"q2k2": (!strncmp(vn,"fused_t4",8)? vn+8 :
                            (!strncmp(vn,"fx_t4",5)? vn+5 : (!strncmp(vn,"fx_eo4",6)? vn+6 : "q1k1")))));
-          const char* layout=(strncmp(vn,"fused",5) && strncmp(vn,"fx_",3))? "cross_element_transposed" : "cross_element_strided";
+          std::string layout=(strncmp(vn,"fused",5) && strncmp(vn,"fx_",3))? "cross_element_transposed" : "cross_element_strided";
+          layout += gs_mode==2? (line_ok? "+gs_line" : "+gs_idx") : (gs_mode==1? "+gs_idx" : "+gs_base");
           // NOTE: ts is sorted; rows carry every rep (order irrelevant for bootstrap)
           for(int r=0;r<(int)ts.size();++r)
             fprintf(f,"%ld,%s,%s,%s,%s,%s,avx2,%s,\"%s\",%s,%s,%s,%s,%d,%d,%s,affine,%ld,%ld,1,1,%s,%d,%.6e,%.6e,%.4f,%.3e\n",
               tstamp,envs("MFG_GIT_SHA","unknown"),envs("MFG_JOB_ID","local"),envs("MFG_ALLOC_ID","0"),
               envs("MFG_NODE","local"),envs("MFG_ARCH","unknown"),envs("MFG_COMPILER","unknown"),envs("MFG_FLAGS",""),
-              vn,layout,eo,tile,p,nq,opname,nelem,mesh.ndofs,envs("MFG_BINDING","unknown"),r,ts[r],
+              vn,layout.c_str(),eo,tile,p,nq,opname,nelem,mesh.ndofs,envs("MFG_BINDING","unknown"),r,ts[r],
               mesh.ndofs/ts[r],flops/ts[r]*1e-9,relerr);
         }
       }

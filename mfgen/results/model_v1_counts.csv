@@ -1,0 +1,21 @@
+compiler,kernel,N_FMA,matched_body,loads_pred,loads_audit,spill_st,spill_ld
+g++,eofx4_p4,10,q-block (tail),5,13,9,0
+g++,eofx4_p8,36,q-block (main),18,20,25,0
+g++,eofx8_p8,90,all q-blocks unrolled,63,121,58,25
+g++,fx4_p4,40,q-block (main),30,10,0,0
+g++,fx4_p8,72,q-block (main),54,46,14,0
+g++,fx8_p8,144,q-block (main),72,124,92,22
+g++,wx4_bcast_p6,56,line block (main),42,28,0,0
+g++,wx4_perm_p6,56,line block (main),22,87,0,0
+g++,wx8_bcast_p6,28,line block (main),35,28,0,0
+g++,wx8_perm_p6,28,line block (main),11,38,0,0
+clang++,eofx4_p4,10,q-block (tail),5,12,9,0
+clang++,eofx4_p8,22,UNMATCHED,,15,15,0
+clang++,eofx8_p8,44,UNMATCHED,,47,25,10
+clang++,fx4_p4,40,q-block (main),30,39,0,5
+clang++,fx4_p8,90,spectator tail,99,108,0,0
+clang++,fx8_p8,144,q-block (main),72,135,38,41
+clang++,wx4_bcast_p6,56,line block (main),42,42,0,0
+clang++,wx4_perm_p6,56,line block (main),22,51,0,0
+clang++,wx8_bcast_p6,28,line block (main),35,35,0,0
+clang++,wx8_perm_p6,28,line block (main),11,12,0,0
