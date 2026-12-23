@@ -1,0 +1,63 @@
+# apple_m4_v1n.yaml - machine file for model v1n (model/model_v1n.py), track I, 23 Dec 2026.
+# Identical in-core numbers to apple_m4.yaml (frozen with model v1, results/frozen_pred_m4_v1.*), copied here
+# so that file stays untouched, plus the NEON within-element terms v1n reads (`within_forms` below).
+# Every value carries its source; "assumed" means carried over from the M1 P-core (Firestorm) or not measured.
+# Apple M4 P-core (NEON, 128-bit vectors, 2 doubles per register, 32 registers).
+# HELD-OUT architecture: predictions frozen (results/frozen_pred_m4_v1.*) before any run.
+# Most per-instruction facts are MEASURED ON THE M1 P-CORE (Firestorm) by Dougall Johnson and
+# carried over to M4 as ASSUMED until heldout/run_m4.sh (neon_microbench) measures them.
+# Sources:
+#   [D1] dougallj.github.io/applecpu/firestorm.html: 4 FP/SIMD units (u11-u14); 4 load/store
+#        units, loads on u8-u10, stores on u7-u8
+#   [D2] dougallj.github.io/applecpu/firestorm-simd.html: FMLA (vector 2D) lat 4, tput 0.25 (4/cycle),
+#        u11-14; FMLA (by element 2D) same; FADD (vector 2D) lat 3, tput 0.25; DUP (element 2D)
+#        lat 2, tput 0.25; LD1R (2D) tput 0.333 on load units
+#   [J1] scalable.uni-jena.de/opt/sme/micro.html: M4 P-core NEON FMLA FP32 ~107 GFLOPS (no FP64,
+#        no clock given); single-core read bandwidth drops above ~8 MiB footprint
+#   [E1] eclecticlight.co "Inside M4 chips: P cores" (2024-11-11): P-core clock up to ~4.5 GHz
+name: apple_m4_v1n
+isa_modes:
+  neon:
+    W: 2
+    R: 32
+    ports:
+      fma:   [v0, v1, v2, v3]   # 4 FP/SIMD units (verified on M1 [D1],[D2]; assumed for M4)
+      add:   [v0, v1, v2, v3]   # (verified on M1 [D2]; assumed for M4)
+      shuf:  [v0, v1, v2, v3]   # DUP/EXT on u11-14 (verified on M1 [D2]; assumed for M4)
+      load:  [l0, l1, l2]       # 3 load units; LD1R 3/cycle (verified on M1 [D1],[D2]; assumed for M4)
+      store_data: [s0, s1]      # 2 store-capable units (verified on M1 [D1]; assumed for M4)
+      store_addr_simple:  [s0, s1]
+      store_addr_indexed: [s0, s1]
+    bcast_mem_folds_into_fma: false
+    fma_by_element: true        # fmla v.2d, v.2d, v.d[i]: lat 4, 4/cycle (verified on M1 [D2])
+latency:
+  fma: 4          # verified on M1 [D2]; assumed for M4 (neon_microbench measures it)
+  shuf: 2         # DUP element (verified on M1 [D2]); assumed for M4
+issue_width_fused: 8   # assumed (decode width); front end rarely binding here
+dsb_uops: null
+lsd_enabled: null
+caches:
+  L1d_bytes: 131072        # assumed (128 KB P-core L1D, widely reported; not verified here)
+  L2_bytes: 16777216       # assumed (16 MB shared per P cluster); [J1] sees a drop above ~8 MiB per core
+  L3_bytes_per_core: null
+  L1_L2_bytes_per_cycle: 64  # assumed; measure before any layout comparison
+measured:
+  f_scalar_hz: null        # [E1] gives up to ~4.5 GHz nominal; neon_microbench estimates it
+  f_neon_hz: null
+  stream_triad_1core_Bps: null
+
+# ---- v1n: NEON within-element lane-broadcast forms (heldout/within_neon.hpp), per (line, node) ----
+# uops charged per (line, node) in passx_within, besides the NQB coefficient loads and the KB*NQB FMAs:
+#   bcast : ld1r {v.2d}           -> 1 load       LD1R 2D on the load units, 3/cycle (M1 [D2]; assumed M4)
+#   scalar: ldr d + fmla v.d[0]    -> 1 load       scalar load on the load units (M1 [D1]); the by-element FMLA is
+#                                                 one FMA uop at full rate (M1 [D2]; assumed M4)
+#   perm  : dup v.2d, v.d[i]       -> 1 shuf       DUP (element) on the four FP/SIMD units u11-u14, i.e. the FMA
+#                                                 pipes (M1 [D2]; assumed M4): it competes with the FMLAs
+#   lane  : fmla v.2d, v.2d, v.d[i]-> nothing     the broadcast is part of the FMA (M1 [D2]: same lat/tput as
+#                                                 vector FMLA; assumed M4); lines are loaded once per block
+# perm and lane also load each line once per block (KB * NDB vector loads).
+within_forms:
+  bcast:  {load: 1, shuf: 0}
+  scalar: {load: 1, shuf: 0}
+  perm:   {load: 0, shuf: 1, line_loads: true}
+  lane:   {load: 0, shuf: 0, line_loads: true}
