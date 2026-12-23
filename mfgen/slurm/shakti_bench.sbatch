@@ -3,7 +3,7 @@
 # for one compiler, with every row tagged for the hierarchical bootstrap (alloc_id = job id).
 #
 # Submit 3+ times (different nodes) per compiler to get allocation-level variance:
-#   for c in gcc icx; do for r in 1 2 3; do sbatch --export=ALL,MFG_CC=$c mfgen/slurm/shakti_bench.sbatch; done; done
+#   for c in gcc icx clang; do for r in 1 2 3; do sbatch --export=ALL,MFG_CC=$c mfgen/slurm/shakti_bench.sbatch; done; done
 #
 #SBATCH -J mfgen-p1
 # partition: given on the command line by run_all_shakti.sh (-p from shakti.conf)
@@ -23,7 +23,12 @@ SHAKTI_MODULES_GCC="$SHAKTI_GCC_MODULE"; SHAKTI_MODULES_ICX="$SHAKTI_ICX_MODULE"
 MFG_CC="${MFG_CC:-gcc}"
 
 module purge
-if [ "$MFG_CC" = "icx" ]; then module load $SHAKTI_MODULES_ICX; CXX=icpx; else module load $SHAKTI_MODULES_GCC; CXX=g++; fi
+case "$MFG_CC" in
+  icx)   module load $SHAKTI_MODULES_ICX; CXX=icpx ;;
+  clang) module load $SHAKTI_GCC_MODULE $SHAKTI_CLANG_MODULE; CXX=clang++ ;;   # gcc module first: libstdc++ for clang
+  gcc)   module load $SHAKTI_MODULES_GCC; CXX=g++ ;;
+  *) echo "unknown MFG_CC=$MFG_CC (gcc, icx or clang)" >&2; exit 2 ;;
+esac
 
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"

@@ -1,0 +1,23 @@
+# trackj.conf - OPTIONAL overrides for the Track J scripts. You normally need no trackj.conf at all:
+# site values (partition, account, QOS, modules, N_ALLOC, nominal clock) come from shakti.conf, the one
+# place for site values. Copy this to mfgen/slurm/trackj.conf only to override something below.
+
+WALLTIME_SHORT="02:00:00"
+WALLTIME_LONG="06:00:00"
+
+# Compiler drivers per name used in COMPILERS lists
+CXX_gcc="g++"
+CXX_icx="icpx"
+CXX_clang="clang++"
+
+# Builds compared for the effective-clock run (name:flags). AVX-512 code lowers the
+# core clock on Skylake-SP (license levels 1/2); the clock run measures by how much.
+CLOCK_BUILDS="avx512:-march=skylake-avx512 avx2:-march=skylake-avx512 -mprefer-vector-width=256 -mno-avx512f"
+
+# Where perf lives; leave as perf if it is on PATH.
+PERF="${PERF:-perf}"
+
+# Overrides of shakti.conf values (uncomment to use):
+# NALLOC=5
+# MODULE_CLANG="llvm/17"
+# NOMINAL_GHZ="2.4"

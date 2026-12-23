@@ -1,0 +1,40 @@
+#!/bin/bash
+# shakti_calibrate.sbatch - compile-only audit on the Shakti toolchain (no timing).
+# Model v2 replaces model v1's body cost by the audited cost of the compiled loop; its calibration
+# must come from the compilers that build the measured kernels. This job loads every compiler in
+# COMPILERS at once, then:
+#   - model_v2.py calibrate --march skylake-avx512 --with-gen  -> audit_v2_skylake-avx512.csv
+#     (one row set per compiler found on PATH: g++, clang++, icpx)
+#   - audit.py (FMA / load / spill counts and llvm-mca of the hot loops) -> audit_skylake.csv
+# Both are copied into the run folder. Runs first in run_all_shakti.sh, with no dependency.
+#SBATCH -J mfgen-calibrate
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 4
+#SBATCH -t 01:00:00
+#SBATCH -o logs/%x-%j.out
+set -euo pipefail
+ROOT="$(git -C "${SLURM_SUBMIT_DIR:-$PWD}" rev-parse --show-toplevel)"
+source "${MFG_CONF:-$ROOT/mfgen/slurm/shakti.conf}"
+cd "$ROOT"
+RUN="${MFG_OUTROOT:-mfgen/results/shakti/calibrate_local}"
+mkdir -p "$RUN"
+module purge 2>/dev/null || true
+for c in $COMPILERS; do
+  case "$c" in
+    gcc)   m="$SHAKTI_GCC_MODULE" ;;
+    icx)   m="$SHAKTI_ICX_MODULE" ;;
+    clang) m="$SHAKTI_GCC_MODULE $SHAKTI_CLANG_MODULE" ;;
+    *) echo "unknown compiler $c" >&2; exit 2 ;;
+  esac
+  # shellcheck disable=SC2086
+  module load $m 2>/dev/null || echo "WARNING: module load $m failed; $c will be missing from the calibration"
+done
+if [ -n "${SHAKTI_PYTHON_MODULE:-}" ]; then module load $SHAKTI_PYTHON_MODULE; fi
+{ date; hostname; module list 2>&1; for x in g++ clang++ icpx llvm-mca; do command -v $x && $x --version | head -1; done; } \
+  > "$RUN/calibrate_env.txt" 2>&1
+python3 mfgen/model/model_v2.py calibrate --march skylake-avx512 --with-gen 2>&1 | tee "$RUN/calibrate.log"
+cp mfgen/results/audit_v2_skylake-avx512.csv "$RUN/"
+python3 mfgen/audit/audit.py --no-neon --out "$RUN/audit_skylake.csv" --keep-asm "$RUN/asm_audit" \
+  2>&1 | tee "$RUN/audit.log" || echo "WARNING: audit.py failed (calibration above is still usable)"
+if [ -n "${MFG_MARKER:-}" ]; then touch "$MFG_MARKER"; fi
