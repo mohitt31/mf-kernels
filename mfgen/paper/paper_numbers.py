@@ -288,9 +288,13 @@ def build(res, machine):
                 if v:
                     out[(key, W)] = (geo(v), max(v), sum(x < 1.0001 for x in v), len(v))
         return out
-    rg = regret_file("mfgen_regret_dev.csv", [("regret_model", "v1"), ("regret_flop_rule", "flop"), ("regret_fixed_default", "fixed")])
-    rg.update(regret_file("model_v2_regret_dev.csv", [("regret_v2_gcc_cal", "vtwogcc"), ("regret_v2_clang_cal", "vtwoclang")]))
-    rg.update(regret_file("kempf_regret_dev.csv", [("regret_kempf", "kempf")]))
+    # one source for every selection rule: gen/compare_selection.py (same measured kernels, same candidates).
+    # "flop" is the honest no-timing rule (fewest FLOPs per call, ties -> larger tile); the older
+    # mfgen_regret_dev.csv column "regret_flop_rule" was "always even-odd with the measured-best tile",
+    # which uses timings and is not a FLOP rule, so it is no longer used. v2 = track F default matcher (tiered).
+    rg = regret_file("compare_selection_dev.csv", [("regret_v1", "v1"), ("regret_FLOP", "flop"), ("regret_v2_g++", "vtwogcc"),
+                                                    ("regret_v2_clang", "vtwoclang"), ("regret_Kempf", "kempf")])
+    rg.update(regret_file("mfgen_regret_dev.csv", [("regret_fixed_default", "fixed")]))
     names = {"v1": "Vone", "flop": "Flop", "fixed": "Fixed", "vtwogcc": "VtwoGcc", "vtwoclang": "VtwoClang", "kempf": "Kempf"}
     for key, nm in names.items():
         for W, w in ((8, "Wide"), (4, "Two")):

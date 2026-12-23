@@ -240,10 +240,10 @@
    "value": "54"
   },
   "regretFlopTwo": {
-   "raw": 1.1215238207751088,
+   "raw": 1.0654458284142707,
    "source": "regret CSV, column for 'flop', W=4: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "12.2"
+   "value": "6.5"
   },
   "regretFlopTwoPerfect": {
    "source": "idem: picks equal to the measured best",
@@ -253,23 +253,23 @@
   "regretFlopTwoWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "54"
+   "value": "52"
   },
   "regretFlopWide": {
-   "raw": 1.0793307150132232,
+   "raw": 1.0814276629046335,
    "source": "regret CSV, column for 'flop', W=8: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "7.9"
+   "value": "8.1"
   },
   "regretFlopWidePerfect": {
    "source": "idem: picks equal to the measured best",
    "static": false,
-   "value": "5 of 8"
+   "value": "3 of 8"
   },
   "regretFlopWideWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "53"
+   "value": "19"
   },
   "regretKempfTwo": {
    "raw": 1.255152056446149,
@@ -336,15 +336,15 @@
    "value": "12"
   },
   "regretVtwoClangTwo": {
-   "raw": 1.1268976750675246,
+   "raw": 1.109477675091438,
    "source": "regret CSV, column for 'vtwoclang', W=4: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "12.7"
+   "value": "10.9"
   },
   "regretVtwoClangTwoPerfect": {
    "source": "idem: picks equal to the measured best",
    "static": false,
-   "value": "2 of 8"
+   "value": "3 of 8"
   },
   "regretVtwoClangTwoWorst": {
    "source": "idem: worst case in %",
@@ -352,10 +352,10 @@
    "value": "28"
   },
   "regretVtwoClangWide": {
-   "raw": 1.0144931223258995,
+   "raw": 1.0132445054701065,
    "source": "regret CSV, column for 'vtwoclang', W=8: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "1.4"
+   "value": "1.3"
   },
   "regretVtwoClangWidePerfect": {
    "source": "idem: picks equal to the measured best",
@@ -365,13 +365,13 @@
   "regretVtwoClangWideWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "12"
+   "value": "11"
   },
   "regretVtwoGccTwo": {
-   "raw": 1.1611883679803632,
+   "raw": 1.2032306968942912,
    "source": "regret CSV, column for 'vtwogcc', W=4: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "16.1"
+   "value": "20.3"
   },
   "regretVtwoGccTwoPerfect": {
    "source": "idem: picks equal to the measured best",
@@ -381,23 +381,23 @@
   "regretVtwoGccTwoWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "28"
+   "value": "54"
   },
   "regretVtwoGccWide": {
-   "raw": 1.0789596212416488,
+   "raw": 1.1199632009881364,
    "source": "regret CSV, column for 'vtwogcc', W=8: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "7.9"
+   "value": "12.0"
   },
   "regretVtwoGccWidePerfect": {
    "source": "idem: picks equal to the measured best",
    "static": false,
-   "value": "6 of 8"
+   "value": "5 of 8"
   },
   "regretVtwoGccWideWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "64"
+   "value": "87"
   },
   "tplMca": {
    "source": "audit.csv: llvm-mca cycles/iter, fx8_p8",
