@@ -1,29 +1,41 @@
-# AMD EPYC 7763 (Zen 3). HELD-OUT architecture: descriptor comes only from
-# microbenchmarks; predictions are frozen before any kernel is timed on it.
+# AMD EPYC 7763 (Zen 3 "Milan"). HELD-OUT architecture: model predictions for it are
+# frozen (results/frozen_pred_zen3_v1.*) before any kernel is timed on it.
+# Same Milan core in Azure Dasv5 (7763), AWS c6a (7R13), GCP c2d/t2d (7B13).
+# status tags: verified = from a source below; assumed = to be measured (heldout/run_zen3.sh).
+# Sources:
+#   [U1] uops.info VFMADD231PD (YMM,YMM,YMM), ZEN3 row: lat 4, tput 0.50, 1*FP01
+#   [U2] uops.info VPERMPD (YMM,YMM,I8), ZEN3 row: lat 6, 2 uops = 1*FP01 + 1*FP12
+#   [U3] uops.info VPERMPS (YMM,YMM,YMM), ZEN3 row: 2 uops, 2*FP01
+#   [U4] uops.info VBROADCASTSD (YMM,M64), ZEN3 row: 1 uop on a load port, tput 0.50
+#   [S1] SemiAccurate, "A long look at AMD's Zen 3 core and chips" (2020-11-07): 2 Mul + 2 Add
+#        FP pipes, FMAC 5 -> 4 cycles, 3 loads/cycle (two 256-bit), 2 stores/cycle (one 256-bit),
+#        L1D 32 KB, L2 512 KB, 32 MB L3 per 8-core CCX
 name: zen3_epyc7763
 isa_modes:
   avx2:
     W: 4
     R: 16
     ports:
-      fma:   [fp0, fp1]      # 2 x 256-bit FMA (verified: WikiChip)
-      add:   [fp2, fp3]      # assumed (FADD pipes); verify with microbench
-      shuf:  [fp1, fp2]      # assumed; verify
-      load:  [ld0, ld1]      # 3 loads/cycle but max 2 x 256-bit (verified: SemiAccurate)
-      store_data: [st0]      # max 1 x 256-bit store/cycle (verified)
+      fma:   [fp0, fp1]      # 2 x 256-bit FMA (verified [U1], [S1])
+      add:   [fp2, fp3]      # FADD pipes (verified as "2 Add pipes" [S1]; pipe names assumed)
+      shuf:  [fp0, fp1]      # FIRST uop of a lane-crossing permute competes with FMA (verified [U2],[U3])
+      shuf2: [fp1, fp2]      # second uop of vpermpd ymm,imm (verified [U2]); model v1 ignores this class
+      load:  [ld0, ld1]      # 3 loads/cycle but at most two 256-bit (verified [S1]); vbroadcastsd = 1 load uop [U4]
+      store_data: [st0]      # at most one 256-bit store per cycle (verified [S1])
       store_addr_simple:  [st0]
       store_addr_indexed: [st0]
     bcast_mem_folds_into_fma: false
 latency:
-  fma: 4          # verified (TechPowerUp: 4-cycle FMAC)
-  shuf: 1         # assumed
-issue_width_fused: 6   # assumed (6 macro-ops dispatched/cycle); front-end rarely binding
-dsb_uops: 4096         # assumed (op cache 4K); measure
+  fma: 4          # verified [U1], [S1]
+  shuf: 6         # vpermpd ymm,imm (verified [U2]); 3 for vpermps [U3]
+issue_width_fused: 6   # assumed (6 macro-ops dispatched/cycle); front end rarely binding here
+dsb_uops: 4096         # assumed (4K-entry op cache); measure with the dsb microbench
 lsd_enabled: false
 caches:
-  L1d_bytes: 32768
-  L2_bytes: 524288
-  L3_bytes_per_core: 4194304
+  L1d_bytes: 32768       # verified [S1]
+  L2_bytes: 524288       # verified [S1]
+  L3_bytes_per_core: 4194304   # 32 MB per 8-core CCX (verified [S1]); per-core share assumed
+  L1_L2_bytes_per_cycle: 32    # assumed (32 B/cycle L2->L1 fill); measure before comparing layout
 measured:
   f_scalar_hz: null
   f_avx2_hz: null
