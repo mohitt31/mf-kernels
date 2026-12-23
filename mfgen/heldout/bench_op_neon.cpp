@@ -19,6 +19,8 @@
 //
 // Usage: bench_op_neon [--target N] [--reps R] [--op bp1|bp3|both] [--pmin a] [--pmax b]
 //                      [--variant list] [--csv path] [--no-check]
+#include "eo_basis.hpp"
+#include "provenance.hpp"
 #include "numerics.hpp"
 #include "tiled.hpp"
 #include "operator_fused.hpp"
@@ -144,6 +146,7 @@ int main(int argc, char** argv) {
       std::vector<double> B, dB, qx, qw, nodes; num::build_B(p, B, dB, qx, qw, nodes);
       std::vector<double> Bt(nd * nq), dBt(nd * nq);
       for (int i = 0; i < nd; ++i) for (int q = 0; q < nq; ++q) { Bt[i * nq + q] = B[q * nd + i]; dBt[i * nq + q] = dB[q * nd + i]; }
+      mfg::eo_extend(B, nq, nd); mfg::eo_extend(dB, nq, nd); mfg::eo_extend(Bt, nd, nq); mfg::eo_extend(dBt, nd, nq);   // setup, once
       std::vector<double> qd1((size_t)nq3 * W), qd6((size_t)nq3 * 6 * W);
       const double detJ = std::pow(mesh.h * 0.5, 3), mscale = mesh.h * 0.5;
       for (int q1 = 0; q1 < nq; ++q1) for (int q2 = 0; q2 < nq; ++q2) for (int q3 = 0; q3 < nq; ++q3) {
@@ -198,8 +201,8 @@ int main(int argc, char** argv) {
         if (f)
           for (int r = 0; r < (int)ts.size(); ++r)
             fprintf(f, "%ld,%s,%s,%s,%s,%s,neon,%s,\"%s\",%s,cross_element_strided,%s,%s,%d,%d,%s,affine,%ld,%ld,1,1,%s,%d,%.6e,%.6e,%.4f,%.3e\n",
-                    tstamp, envs("MFG_GIT_SHA", "unknown"), envs("MFG_JOB_ID", "local"), envs("MFG_ALLOC_ID", "0"),
-                    envs("MFG_NODE", "local"), envs("MFG_ARCH", "unknown"), envs("MFG_COMPILER", "unknown"), envs("MFG_FLAGS", ""),
+                    tstamp, mfg::prov::git().c_str(), envs("MFG_JOB_ID", "local"), envs("MFG_ALLOC_ID", "0"),
+                    mfg::prov::node().c_str(), mfg::prov::cpu().c_str(), mfg::prov::compiler().c_str(), mfg::prov::flags().c_str(),
                     V.name, V.eo, V.tile, p, nq, opname, nelem, mesh.ndofs, envs("MFG_BINDING", "unknown"), r, ts[r],
                     mesh.ndofs / ts[r], flops / ts[r] * 1e-9, relerr);
       }

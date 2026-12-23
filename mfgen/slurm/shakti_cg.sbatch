@@ -33,6 +33,8 @@ BUILD="build_shakti/job_${SLURM_JOB_ID:-local}"; mkdir -p "$BUILD"
 OUT="${MFG_OUTROOT:-mfgen/results/shakti}/cg_${MFG_CC}_${SLURM_JOB_ID:-local}"
 mkdir -p "$OUT"
 { date; hostname; module list 2>&1; lscpu; $CXX --version; git rev-parse --short HEAD; } > "$OUT/env.txt" 2>&1
+export MFG_GIT_SHA="$(git rev-parse --short=12 HEAD)" MFG_NODE="$(hostname)" MFG_ARCH="skylake_gold6148" \
+       MFG_COMPILER="$($CXX --version | head -1 | tr ',' ' ')"   # provenance columns (provenance.hpp)
 
 INC="-Iinclude/mfk -Ibenchmarks/mfem-comparison/include -Imfgen/kernels -Imfgen/kernels/gen"
 $CXX -O3 -march=skylake-avx512 -std=c++17 -DNDEBUG $INC mfgen/bench/cg_bp3.cpp -o "$BUILD/cg_bp3_$MFG_CC"

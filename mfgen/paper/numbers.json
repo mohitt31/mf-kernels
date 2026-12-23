@@ -103,162 +103,162 @@
   "ablVtwoClangNoLatTwo": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=latency, W=4",
    "static": false,
-   "value": "6.0"
+   "value": "3.1"
   },
   "ablVtwoClangNoLatTwoCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=latency, W=4 (95% CI)",
    "static": false,
-   "value": "0.7--23.0"
+   "value": "1.8--23.6"
   },
   "ablVtwoClangNoLatWide": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=latency, W=8",
    "static": false,
-   "value": "6.0"
+   "value": "4.6"
   },
   "ablVtwoClangNoLatWideCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=latency, W=8 (95% CI)",
    "static": false,
-   "value": "2.1--12.7"
+   "value": "3.0--8.7"
   },
   "ablVtwoClangNoSpillTwo": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=spill, W=4",
    "static": false,
-   "value": "6.0"
+   "value": "3.1"
   },
   "ablVtwoClangNoSpillTwoCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=spill, W=4 (95% CI)",
    "static": false,
-   "value": "0.7--23.0"
+   "value": "1.8--23.6"
   },
   "ablVtwoClangNoSpillWide": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=spill, W=8",
    "static": false,
-   "value": "6.0"
+   "value": "4.6"
   },
   "ablVtwoClangNoSpillWideCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=spill, W=8 (95% CI)",
    "static": false,
-   "value": "2.1--12.7"
+   "value": "3.0--8.7"
   },
   "ablVtwoClangNoTieTwo": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=tiebreak, W=4",
    "static": false,
-   "value": "6.0"
+   "value": "2.1"
   },
   "ablVtwoClangNoTieTwoCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=tiebreak, W=4 (95% CI)",
    "static": false,
-   "value": "0.7--23.0"
+   "value": "0.7--21.6"
   },
   "ablVtwoClangNoTieWide": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=tiebreak, W=8",
    "static": false,
-   "value": "8.3"
+   "value": "4.6"
   },
   "ablVtwoClangNoTieWideCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=tiebreak, W=8 (95% CI)",
    "static": false,
-   "value": "4.9--13.9"
+   "value": "3.0--8.7"
   },
   "ablVtwoClangNoneTwo": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=4",
    "static": false,
-   "value": "6.0"
+   "value": "3.1"
   },
   "ablVtwoClangNoneTwoCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=4 (95% CI)",
    "static": false,
-   "value": "0.7--23.0"
+   "value": "1.8--23.6"
   },
   "ablVtwoClangNoneWide": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=8",
    "static": false,
-   "value": "6.0"
+   "value": "4.6"
   },
   "ablVtwoClangNoneWideCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 clang, drop=none, W=8 (95% CI)",
    "static": false,
-   "value": "2.1--12.7"
+   "value": "3.0--8.7"
   },
   "ablVtwoGccNoLatTwo": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=latency, W=4",
    "static": false,
-   "value": "5.8"
+   "value": "7.0"
   },
   "ablVtwoGccNoLatTwoCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=latency, W=4 (95% CI)",
    "static": false,
-   "value": "3.0--34.4"
+   "value": "0.4--33.1"
   },
   "ablVtwoGccNoLatWide": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=latency, W=8",
    "static": false,
-   "value": "3.2"
+   "value": "5.1"
   },
   "ablVtwoGccNoLatWideCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=latency, W=8 (95% CI)",
    "static": false,
-   "value": "0.0--16.1"
+   "value": "1.7--11.2"
   },
   "ablVtwoGccNoSpillTwo": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=spill, W=4",
    "static": false,
-   "value": "5.8"
+   "value": "6.7"
   },
   "ablVtwoGccNoSpillTwoCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=spill, W=4 (95% CI)",
    "static": false,
-   "value": "3.0--34.4"
+   "value": "0.1--33.3"
   },
   "ablVtwoGccNoSpillWide": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=spill, W=8",
    "static": false,
-   "value": "3.2"
+   "value": "10.9"
   },
   "ablVtwoGccNoSpillWideCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=spill, W=8 (95% CI)",
    "static": false,
-   "value": "0.0--16.1"
+   "value": "3.0--19.3"
   },
   "ablVtwoGccNoTieTwo": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=tiebreak, W=4",
    "static": false,
-   "value": "4.7"
+   "value": "10.0"
   },
   "ablVtwoGccNoTieTwoCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=tiebreak, W=4 (95% CI)",
    "static": false,
-   "value": "2.8--30.4"
+   "value": "2.7--31.8"
   },
   "ablVtwoGccNoTieWide": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=tiebreak, W=8",
    "static": false,
-   "value": "4.4"
+   "value": "11.5"
   },
   "ablVtwoGccNoTieWideCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=tiebreak, W=8 (95% CI)",
    "static": false,
-   "value": "1.4--13.4"
+   "value": "6.1--19.5"
   },
   "ablVtwoGccNoneTwo": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=none, W=4",
    "static": false,
-   "value": "5.8"
+   "value": "6.7"
   },
   "ablVtwoGccNoneTwoCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=none, W=4 (95% CI)",
    "static": false,
-   "value": "3.0--34.4"
+   "value": "0.1--33.3"
   },
   "ablVtwoGccNoneWide": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=none, W=8",
    "static": false,
-   "value": "3.2"
+   "value": "10.9"
   },
   "ablVtwoGccNoneWideCI": {
    "source": "boot_ablation_dev.csv: total selection regret (loss %), v2 g++, drop=none, W=8 (95% CI)",
    "static": false,
-   "value": "0.0--16.1"
+   "value": "3.0--19.3"
   },
   "bpThreeEightBlocked": {
    "source": "bench_op_dev_fx.csv: BP3 p=8 blocked GFLOP/s (median over reps)",
@@ -641,7 +641,7 @@
   "gccUnrollSpills": {
    "source": "unroll_spills.csv (audit/unroll_spills.py): g++ spill stores, emitted AVX-512 direct p=8 relying on '#pragma GCC unroll 1' only",
    "static": false,
-   "value": "228"
+   "value": "217"
   },
   "genMca": {
    "source": "audit_gen.csv: llvm-mca cycles/iter, same kernel",
@@ -990,22 +990,22 @@
   "pcAlwaysDirectModelClangTwoLodo": {
    "source": "percomp_regret_dev.csv: always direct|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "31.8--45.6"
+   "value": "31.5--45.2"
   },
   "pcAlwaysDirectModelClangTwoRange": {
    "source": "percomp_regret_dev.csv: always direct|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "10.5--43.8"
+   "value": "18.9--38.7"
   },
   "pcAlwaysDirectModelClangTwoTile": {
    "source": "percomp_regret_dev.csv: always direct|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "10.8"
+   "value": "10.5"
   },
   "pcAlwaysDirectModelClangTwoTotal": {
    "source": "percomp_regret_dev.csv: always direct|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "38.9"
+   "value": "38.6"
   },
   "pcAlwaysDirectModelClangWideAlg": {
    "source": "percomp_regret_dev.csv: always direct|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -1040,22 +1040,22 @@
   "pcAlwaysDirectModelGccTwoLodo": {
    "source": "percomp_regret_dev.csv: always direct|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "20.9--35.7"
+   "value": "23.7--38.9"
   },
   "pcAlwaysDirectModelGccTwoRange": {
    "source": "percomp_regret_dev.csv: always direct|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "14.6--41.3"
+   "value": "21.4--39.4"
   },
   "pcAlwaysDirectModelGccTwoTile": {
    "source": "percomp_regret_dev.csv: always direct|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "9.7"
+   "value": "11.9"
   },
   "pcAlwaysDirectModelGccTwoTotal": {
    "source": "percomp_regret_dev.csv: always direct|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "30.6"
+   "value": "33.3"
   },
   "pcAlwaysDirectModelGccWideAlg": {
    "source": "percomp_regret_dev.csv: always direct|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -1290,22 +1290,22 @@
   "pcAlwaysEoModelClangTwoLodo": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "13.3--19.8"
+   "value": "12.6--20.9"
   },
   "pcAlwaysEoModelClangTwoRange": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "4.8--28.4"
+   "value": "8.7--33.8"
   },
   "pcAlwaysEoModelClangTwoTile": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "15.0"
+   "value": "16.0"
   },
   "pcAlwaysEoModelClangTwoTotal": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "17.1"
+   "value": "18.1"
   },
   "pcAlwaysEoModelClangWideAlg": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -1315,22 +1315,22 @@
   "pcAlwaysEoModelClangWideLodo": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "14.3--20.0"
+   "value": "5.0--8.2"
   },
   "pcAlwaysEoModelClangWideRange": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "8.7--28.1"
+   "value": "4.0--16.0"
   },
   "pcAlwaysEoModelClangWideTile": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "15.0"
+   "value": "5.0"
   },
   "pcAlwaysEoModelClangWideTotal": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "17.3"
+   "value": "7.1"
   },
   "pcAlwaysEoModelGccTwoAlg": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
@@ -1340,22 +1340,22 @@
   "pcAlwaysEoModelGccTwoLodo": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "22.8--33.8"
+   "value": "35.4--47.6"
   },
   "pcAlwaysEoModelGccTwoRange": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "14.9--46.3"
+   "value": "9.3--79.0"
   },
   "pcAlwaysEoModelGccTwoTile": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "12.6"
+   "value": "22.7"
   },
   "pcAlwaysEoModelGccTwoTotal": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "29.0"
+   "value": "40.5"
   },
   "pcAlwaysEoModelGccWideAlg": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -1365,22 +1365,22 @@
   "pcAlwaysEoModelGccWideLodo": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "13.3--24.2"
+   "value": "20.0--31.5"
   },
   "pcAlwaysEoModelGccWideRange": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "1.8--25.9"
+   "value": "6.4--34.8"
   },
   "pcAlwaysEoModelGccWideTile": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "1.6"
+   "value": "6.9"
   },
   "pcAlwaysEoModelGccWideTotal": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "20.9"
+   "value": "27.1"
   },
   "pcAlwaysEoModelPooledTwoAlg": {
    "source": "percomp_regret_dev.csv: always even-odd|model scored on pooled runs (6 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
@@ -1740,22 +1740,22 @@
   "pcBestLodoModelClangTwoLodo": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "15.3--21.8"
+   "value": "10.4--18.6"
   },
   "pcBestLodoModelClangTwoRange": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "3.8--26.2"
+   "value": "6.2--28.8"
   },
   "pcBestLodoModelClangTwoTile": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "15.7"
+   "value": "13.0"
   },
   "pcBestLodoModelClangTwoTotal": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "18.8"
+   "value": "16.1"
   },
   "pcBestLodoModelClangWideAlg": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -1765,22 +1765,22 @@
   "pcBestLodoModelClangWideLodo": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "14.3--20.0"
+   "value": "5.0--8.2"
   },
   "pcBestLodoModelClangWideRange": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "8.7--13.4"
+   "value": "4.0--9.0"
   },
   "pcBestLodoModelClangWideTile": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "15.0"
+   "value": "5.0"
   },
   "pcBestLodoModelClangWideTotal": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "17.3"
+   "value": "7.1"
   },
   "pcBestLodoModelGccTwoAlg": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
@@ -1790,22 +1790,22 @@
   "pcBestLodoModelGccTwoLodo": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "11.7--21.7"
+   "value": "17.9--28.4"
   },
   "pcBestLodoModelGccTwoRange": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "2.1--20.2"
+   "value": "5.6--29.8"
   },
   "pcBestLodoModelGccTwoTile": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "14.0"
+   "value": "19.5"
   },
   "pcBestLodoModelGccTwoTotal": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "18.7"
+   "value": "24.4"
   },
   "pcBestLodoModelGccWideAlg": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -1815,22 +1815,22 @@
   "pcBestLodoModelGccWideLodo": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "0.6--2.4"
+   "value": "4.7--7.1"
   },
   "pcBestLodoModelGccWideRange": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "2.4--4.0"
+   "value": "6.2--10.3"
   },
   "pcBestLodoModelGccWideTile": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "1.6"
+   "value": "5.7"
   },
   "pcBestLodoModelGccWideTotal": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "2.1"
+   "value": "6.2"
   },
   "pcBestLodoModelPooledTwoAlg": {
    "source": "percomp_regret_dev.csv: best LODO|model scored on pooled runs (6 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
@@ -2010,17 +2010,17 @@
   "pcBestLoroModelClangTwoRange": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "1.6--23.3"
+   "value": "3.9--25.8"
   },
   "pcBestLoroModelClangTwoTile": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "8.5"
+   "value": "10.2"
   },
   "pcBestLoroModelClangTwoTotal": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "9.4"
+   "value": "11.1"
   },
   "pcBestLoroModelClangWideAlg": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -2030,17 +2030,17 @@
   "pcBestLoroModelClangWideRange": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "10.0--17.4"
+   "value": "4.9--11.0"
   },
   "pcBestLoroModelClangWideTile": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "8.6"
+   "value": "3.6"
   },
   "pcBestLoroModelClangWideTotal": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "12.8"
+   "value": "7.6"
   },
   "pcBestLoroModelGccTwoAlg": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
@@ -2050,17 +2050,17 @@
   "pcBestLoroModelGccTwoRange": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "2.4--17.2"
+   "value": "4.9--30.9"
   },
   "pcBestLoroModelGccTwoTile": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "6.2"
+   "value": "10.9"
   },
   "pcBestLoroModelGccTwoTotal": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "11.8"
+   "value": "16.7"
   },
   "pcBestLoroModelGccWideAlg": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -2070,17 +2070,17 @@
   "pcBestLoroModelGccWideRange": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "3.4--9.3"
+   "value": "6.9--13.3"
   },
   "pcBestLoroModelGccWideTile": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "1.7"
+   "value": "6.2"
   },
   "pcBestLoroModelGccWideTotal": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "5.5"
+   "value": "10.1"
   },
   "pcBestLoroModelPooledTwoAlg": {
    "source": "percomp_regret_dev.csv: best LORO|model scored on pooled runs (6 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
@@ -2130,22 +2130,22 @@
   "pcBestModelClangTwoLodo": {
    "source": "percomp_regret_dev.csv: best|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "13.0--19.4"
+   "value": "8.2--16.2"
   },
   "pcBestModelClangTwoRange": {
    "source": "percomp_regret_dev.csv: best|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "2.2--23.3"
+   "value": "5.0--25.8"
   },
   "pcBestModelClangTwoTile": {
    "source": "percomp_regret_dev.csv: best|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "15.7"
+   "value": "13.0"
   },
   "pcBestModelClangTwoTotal": {
    "source": "percomp_regret_dev.csv: best|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "16.7"
+   "value": "14.1"
   },
   "pcBestModelClangWideAlg": {
    "source": "percomp_regret_dev.csv: best|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -2155,22 +2155,22 @@
   "pcBestModelClangWideLodo": {
    "source": "percomp_regret_dev.csv: best|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "14.3--20.0"
+   "value": "5.0--8.2"
   },
   "pcBestModelClangWideRange": {
    "source": "percomp_regret_dev.csv: best|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "5.1--13.4"
+   "value": "4.0--5.1"
   },
   "pcBestModelClangWideTile": {
    "source": "percomp_regret_dev.csv: best|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "15.0"
+   "value": "5.0"
   },
   "pcBestModelClangWideTotal": {
    "source": "percomp_regret_dev.csv: best|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "17.3"
+   "value": "7.1"
   },
   "pcBestModelGccTwoAlg": {
    "source": "percomp_regret_dev.csv: best|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
@@ -2180,22 +2180,22 @@
   "pcBestModelGccTwoLodo": {
    "source": "percomp_regret_dev.csv: best|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "8.3--15.6"
+   "value": "14.1--22.0"
   },
   "pcBestModelGccTwoRange": {
    "source": "percomp_regret_dev.csv: best|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "1.0--14.5"
+   "value": "4.9--23.6"
   },
   "pcBestModelGccTwoTile": {
    "source": "percomp_regret_dev.csv: best|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "13.5"
+   "value": "19.0"
   },
   "pcBestModelGccTwoTotal": {
    "source": "percomp_regret_dev.csv: best|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "13.5"
+   "value": "19.0"
   },
   "pcBestModelGccWideAlg": {
    "source": "percomp_regret_dev.csv: best|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -2205,22 +2205,22 @@
   "pcBestModelGccWideLodo": {
    "source": "percomp_regret_dev.csv: best|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "0.0--1.8"
+   "value": "4.0--6.5"
   },
   "pcBestModelGccWideRange": {
    "source": "percomp_regret_dev.csv: best|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "1.3--2.5"
+   "value": "5.0--8.7"
   },
   "pcBestModelGccWideTile": {
    "source": "percomp_regret_dev.csv: best|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "1.6"
+   "value": "5.7"
   },
   "pcBestModelGccWideTotal": {
    "source": "percomp_regret_dev.csv: best|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "1.6"
+   "value": "5.7"
   },
   "pcBestModelPooledTwoAlg": {
    "source": "percomp_regret_dev.csv: best|model scored on pooled runs (6 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
@@ -3025,7 +3025,7 @@
   "pcHitsVtwoOwnClangTwo": {
    "source": "percomp_hits_dev.csv: three-way winner calls (tie margin results/PREREG_v2.md), v2 own, clang++ runs, W=4",
    "static": false,
-   "value": "7/8"
+   "value": "6/8"
   },
   "pcHitsVtwoOwnClangWide": {
    "source": "percomp_hits_dev.csv: three-way winner calls (tie margin results/PREREG_v2.md), v2 own, clang++ runs, W=8",
@@ -3035,12 +3035,12 @@
   "pcHitsVtwoOwnGccTwo": {
    "source": "percomp_hits_dev.csv: three-way winner calls (tie margin results/PREREG_v2.md), v2 own, g++ runs, W=4",
    "static": false,
-   "value": "6/8"
+   "value": "5/8"
   },
   "pcHitsVtwoOwnGccWide": {
    "source": "percomp_hits_dev.csv: three-way winner calls (tie margin results/PREREG_v2.md), v2 own, g++ runs, W=8",
    "static": false,
-   "value": "6/8"
+   "value": "3/8"
   },
   "pcKempfClangTwoAlg": {
    "source": "percomp_regret_dev.csv: Kempf scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
@@ -3350,22 +3350,22 @@
   "pcThrDealiiModelClangTwoLodo": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "15.3--21.8"
+   "value": "10.4--18.6"
   },
   "pcThrDealiiModelClangTwoRange": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "6.4--26.2"
+   "value": "6.9--28.8"
   },
   "pcThrDealiiModelClangTwoTile": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "15.7"
+   "value": "13.0"
   },
   "pcThrDealiiModelClangTwoTotal": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "18.8"
+   "value": "16.1"
   },
   "pcThrDealiiModelClangWideAlg": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -3375,22 +3375,22 @@
   "pcThrDealiiModelClangWideLodo": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "9.9--15.4"
+   "value": "5.7--8.9"
   },
   "pcThrDealiiModelClangWideRange": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "8.4--17.4"
+   "value": "4.2--11.0"
   },
   "pcThrDealiiModelClangWideTile": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "10.5"
+   "value": "5.0"
   },
   "pcThrDealiiModelClangWideTotal": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "13.3"
+   "value": "7.7"
   },
   "pcThrDealiiModelGccTwoAlg": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
@@ -3400,22 +3400,22 @@
   "pcThrDealiiModelGccTwoLodo": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "16.6--27.1"
+   "value": "26.9--38.3"
   },
   "pcThrDealiiModelGccTwoRange": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "11.2--30.6"
+   "value": "7.8--61.9"
   },
   "pcThrDealiiModelGccTwoTile": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "14.0"
+   "value": "22.7"
   },
   "pcThrDealiiModelGccTwoTotal": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "23.3"
+   "value": "32.8"
   },
   "pcThrDealiiModelGccWideAlg": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -3425,22 +3425,22 @@
   "pcThrDealiiModelGccWideLodo": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "3.9--13.9"
+   "value": "10.0--20.6"
   },
   "pcThrDealiiModelGccWideRange": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "2.4--16.1"
+   "value": "7.1--24.3"
   },
   "pcThrDealiiModelGccWideTile": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "1.6"
+   "value": "6.9"
   },
   "pcThrDealiiModelGccWideTotal": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "12.1"
+   "value": "17.8"
   },
   "pcThrDealiiModelPooledTwoAlg": {
    "source": "percomp_regret_dev.csv: thr p>=2 (deal.II)|model scored on pooled runs (6 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
@@ -3650,22 +3650,22 @@
   "pcThrLibceedModelClangTwoLodo": {
    "source": "percomp_regret_dev.csv: thr p>=9 (libCEED)|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "31.8--45.6"
+   "value": "31.5--45.2"
   },
   "pcThrLibceedModelClangTwoRange": {
    "source": "percomp_regret_dev.csv: thr p>=9 (libCEED)|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "10.5--43.8"
+   "value": "18.9--38.7"
   },
   "pcThrLibceedModelClangTwoTile": {
    "source": "percomp_regret_dev.csv: thr p>=9 (libCEED)|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "10.8"
+   "value": "10.5"
   },
   "pcThrLibceedModelClangTwoTotal": {
    "source": "percomp_regret_dev.csv: thr p>=9 (libCEED)|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "38.9"
+   "value": "38.6"
   },
   "pcThrLibceedModelClangWideAlg": {
    "source": "percomp_regret_dev.csv: thr p>=9 (libCEED)|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -3700,22 +3700,22 @@
   "pcThrLibceedModelGccTwoLodo": {
    "source": "percomp_regret_dev.csv: thr p>=9 (libCEED)|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "20.9--35.7"
+   "value": "23.7--38.9"
   },
   "pcThrLibceedModelGccTwoRange": {
    "source": "percomp_regret_dev.csv: thr p>=9 (libCEED)|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "14.6--41.3"
+   "value": "21.4--39.4"
   },
   "pcThrLibceedModelGccTwoTile": {
    "source": "percomp_regret_dev.csv: thr p>=9 (libCEED)|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "9.7"
+   "value": "11.9"
   },
   "pcThrLibceedModelGccTwoTotal": {
    "source": "percomp_regret_dev.csv: thr p>=9 (libCEED)|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "30.6"
+   "value": "33.3"
   },
   "pcThrLibceedModelGccWideAlg": {
    "source": "percomp_regret_dev.csv: thr p>=9 (libCEED)|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -3950,22 +3950,22 @@
   "pcThrThreeModelClangTwoLodo": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "13.0--19.4"
+   "value": "8.2--16.2"
   },
   "pcThrThreeModelClangTwoRange": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "1.6--23.3"
+   "value": "3.9--25.8"
   },
   "pcThrThreeModelClangTwoTile": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "15.7"
+   "value": "13.0"
   },
   "pcThrThreeModelClangTwoTotal": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "16.7"
+   "value": "14.1"
   },
   "pcThrThreeModelClangWideAlg": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -3975,22 +3975,22 @@
   "pcThrThreeModelClangWideLodo": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "10.4--15.9"
+   "value": "6.2--9.4"
   },
   "pcThrThreeModelClangWideRange": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "10.0--14.4"
+   "value": "4.9--8.2"
   },
   "pcThrThreeModelClangWideTile": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "10.5"
+   "value": "5.0"
   },
   "pcThrThreeModelClangWideTotal": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "13.8"
+   "value": "8.1"
   },
   "pcThrThreeModelGccTwoAlg": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
@@ -4000,22 +4000,22 @@
   "pcThrThreeModelGccTwoLodo": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "11.7--21.7"
+   "value": "17.9--28.4"
   },
   "pcThrThreeModelGccTwoRange": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "3.1--27.4"
+   "value": "5.6--43.2"
   },
   "pcThrThreeModelGccTwoTile": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "14.0"
+   "value": "19.5"
   },
   "pcThrThreeModelGccTwoTotal": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "18.7"
+   "value": "24.4"
   },
   "pcThrThreeModelGccWideAlg": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -4025,22 +4025,22 @@
   "pcThrThreeModelGccWideLodo": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "2.1--3.9"
+   "value": "7.1--10.0"
   },
   "pcThrThreeModelGccWideRange": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "2.2--6.4"
+   "value": "6.9--13.7"
   },
   "pcThrThreeModelGccWideTile": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "1.6"
+   "value": "6.8"
   },
   "pcThrThreeModelGccWideTotal": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "3.4"
+   "value": "8.7"
   },
   "pcThrThreeModelPooledTwoAlg": {
    "source": "percomp_regret_dev.csv: thr p>=3|model scored on pooled runs (6 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
@@ -4245,17 +4245,17 @@
   "pcVtwoClangCalPooledTwoAlg": {
    "source": "percomp_regret_dev.csv: v2[clang++] scored on pooled runs (6 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
    "static": false,
-   "value": "0.8"
+   "value": "0.1"
   },
   "pcVtwoClangCalPooledTwoTile": {
    "source": "percomp_regret_dev.csv: v2[clang++] scored on pooled runs (6 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "5.2"
+   "value": "3.1"
   },
   "pcVtwoClangCalPooledTwoTotal": {
    "source": "percomp_regret_dev.csv: v2[clang++] scored on pooled runs (6 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "6.0"
+   "value": "3.1"
   },
   "pcVtwoClangCalPooledWideAlg": {
    "source": "percomp_regret_dev.csv: v2[clang++] scored on pooled runs (6 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -4265,17 +4265,17 @@
   "pcVtwoClangCalPooledWideTile": {
    "source": "percomp_regret_dev.csv: v2[clang++] scored on pooled runs (6 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "5.8"
+   "value": "4.4"
   },
   "pcVtwoClangCalPooledWideTotal": {
    "source": "percomp_regret_dev.csv: v2[clang++] scored on pooled runs (6 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "6.0"
+   "value": "4.6"
   },
   "pcVtwoGccCalPooledTwoAlg": {
    "source": "percomp_regret_dev.csv: v2[g++] scored on pooled runs (6 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
    "static": false,
-   "value": "0.0"
+   "value": "0.9"
   },
   "pcVtwoGccCalPooledTwoTile": {
    "source": "percomp_regret_dev.csv: v2[g++] scored on pooled runs (6 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
@@ -4285,97 +4285,97 @@
   "pcVtwoGccCalPooledTwoTotal": {
    "source": "percomp_regret_dev.csv: v2[g++] scored on pooled runs (6 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "5.8"
+   "value": "6.7"
   },
   "pcVtwoGccCalPooledWideAlg": {
    "source": "percomp_regret_dev.csv: v2[g++] scored on pooled runs (6 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
    "static": false,
-   "value": "3.2"
+   "value": "5.6"
   },
   "pcVtwoGccCalPooledWideTile": {
    "source": "percomp_regret_dev.csv: v2[g++] scored on pooled runs (6 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "0.0"
+   "value": "5.0"
   },
   "pcVtwoGccCalPooledWideTotal": {
    "source": "percomp_regret_dev.csv: v2[g++] scored on pooled runs (6 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "3.2"
+   "value": "10.9"
   },
   "pcVtwoOtherClangTwoAlg": {
    "source": "percomp_regret_dev.csv: v2 other scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
    "static": false,
-   "value": "9.2"
+   "value": "0.9"
   },
   "pcVtwoOtherClangTwoLodo": {
    "source": "percomp_regret_dev.csv: v2 other scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "27.0--38.3"
+   "value": "2.9--8.2"
   },
   "pcVtwoOtherClangTwoRange": {
    "source": "percomp_regret_dev.csv: v2 other scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "13.5--44.6"
+   "value": "2.9--12.6"
   },
   "pcVtwoOtherClangTwoTile": {
    "source": "percomp_regret_dev.csv: v2 other scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "21.6"
+   "value": "6.2"
   },
   "pcVtwoOtherClangTwoTotal": {
    "source": "percomp_regret_dev.csv: v2 other scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "32.8"
+   "value": "7.2"
   },
   "pcVtwoOtherClangWideAlg": {
    "source": "percomp_regret_dev.csv: v2 other scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
    "static": false,
-   "value": "12.3"
+   "value": "2.4"
   },
   "pcVtwoOtherClangWideLodo": {
    "source": "percomp_regret_dev.csv: v2 other scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "6.6--14.2"
+   "value": "11.7--17.2"
   },
   "pcVtwoOtherClangWideRange": {
    "source": "percomp_regret_dev.csv: v2 other scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "5.2--21.3"
+   "value": "10.0--22.2"
   },
   "pcVtwoOtherClangWideTile": {
    "source": "percomp_regret_dev.csv: v2 other scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "0.0"
+   "value": "12.2"
   },
   "pcVtwoOtherClangWideTotal": {
    "source": "percomp_regret_dev.csv: v2 other scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "12.3"
+   "value": "14.9"
   },
   "pcVtwoOtherGccTwoAlg": {
    "source": "percomp_regret_dev.csv: v2 other scored on g++ runs (3 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
    "static": false,
-   "value": "5.1"
+   "value": "0.0"
   },
   "pcVtwoOtherGccTwoLodo": {
    "source": "percomp_regret_dev.csv: v2 other scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "13.8--23.9"
+   "value": "4.8--11.9"
   },
   "pcVtwoOtherGccTwoRange": {
    "source": "percomp_regret_dev.csv: v2 other scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "17.2--29.2"
+   "value": "10.3--20.6"
   },
   "pcVtwoOtherGccTwoTile": {
    "source": "percomp_regret_dev.csv: v2 other scored on g++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "14.8"
+   "value": "10.4"
   },
   "pcVtwoOtherGccTwoTotal": {
    "source": "percomp_regret_dev.csv: v2 other scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "20.7"
+   "value": "10.4"
   },
   "pcVtwoOtherGccWideAlg": {
    "source": "percomp_regret_dev.csv: v2 other scored on g++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -4385,47 +4385,47 @@
   "pcVtwoOtherGccWideLodo": {
    "source": "percomp_regret_dev.csv: v2 other scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "2.1--4.5"
+   "value": "5.2--8.1"
   },
   "pcVtwoOtherGccWideRange": {
    "source": "percomp_regret_dev.csv: v2 other scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "2.5--7.2"
+   "value": "5.4--10.9"
   },
   "pcVtwoOtherGccWideTile": {
    "source": "percomp_regret_dev.csv: v2 other scored on g++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "2.1"
+   "value": "5.1"
   },
   "pcVtwoOtherGccWideTotal": {
    "source": "percomp_regret_dev.csv: v2 other scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "3.9"
+   "value": "7.0"
   },
   "pcVtwoOwnClangTwoAlg": {
    "source": "percomp_regret_dev.csv: v2 own scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
    "static": false,
-   "value": "3.4"
+   "value": "6.6"
   },
   "pcVtwoOwnClangTwoLodo": {
    "source": "percomp_regret_dev.csv: v2 own scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "12.1--18.5"
+   "value": "16.2--26.5"
   },
   "pcVtwoOwnClangTwoRange": {
    "source": "percomp_regret_dev.csv: v2 own scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "0.0--18.6"
+   "value": "5.1--32.1"
   },
   "pcVtwoOwnClangTwoTile": {
    "source": "percomp_regret_dev.csv: v2 own scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "12.2"
+   "value": "15.2"
   },
   "pcVtwoOwnClangTwoTotal": {
    "source": "percomp_regret_dev.csv: v2 own scored on clang++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "16.0"
+   "value": "22.8"
   },
   "pcVtwoOwnClangWideAlg": {
    "source": "percomp_regret_dev.csv: v2 own scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
@@ -4435,92 +4435,92 @@
   "pcVtwoOwnClangWideLodo": {
    "source": "percomp_regret_dev.csv: v2 own scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "8.5--13.9"
+   "value": "6.2--9.4"
   },
   "pcVtwoOwnClangWideRange": {
    "source": "percomp_regret_dev.csv: v2 own scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "6.7--13.4"
+   "value": "4.9--8.2"
   },
   "pcVtwoOwnClangWideTile": {
    "source": "percomp_regret_dev.csv: v2 own scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "8.9"
+   "value": "5.0"
   },
   "pcVtwoOwnClangWideTotal": {
    "source": "percomp_regret_dev.csv: v2 own scored on clang++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "12.1"
+   "value": "8.1"
   },
   "pcVtwoOwnGccTwoAlg": {
    "source": "percomp_regret_dev.csv: v2 own scored on g++ runs (3 runs), W=4, geo-mean p=1..8, alg regret (% loss)",
    "static": false,
-   "value": "0.9"
+   "value": "4.2"
   },
   "pcVtwoOwnGccTwoLodo": {
    "source": "percomp_regret_dev.csv: v2 own scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "2.4--5.7"
+   "value": "19.7--30.4"
   },
   "pcVtwoOwnGccTwoRange": {
    "source": "percomp_regret_dev.csv: v2 own scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "5.8--7.5"
+   "value": "10.9--47.5"
   },
   "pcVtwoOwnGccTwoTile": {
    "source": "percomp_regret_dev.csv: v2 own scored on g++ runs (3 runs), W=4, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "4.0"
+   "value": "21.1"
   },
   "pcVtwoOwnGccTwoTotal": {
    "source": "percomp_regret_dev.csv: v2 own scored on g++ runs (3 runs), W=4, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "4.9"
+   "value": "26.2"
   },
   "pcVtwoOwnGccWideAlg": {
    "source": "percomp_regret_dev.csv: v2 own scored on g++ runs (3 runs), W=8, geo-mean p=1..8, alg regret (% loss)",
    "static": false,
-   "value": "0.0"
+   "value": "9.8"
   },
   "pcVtwoOwnGccWideLodo": {
    "source": "percomp_regret_dev.csv: v2 own scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret with one degree left out: min--max over the 8 choices",
    "static": false,
-   "value": "0.0"
+   "value": "4.3--13.7"
   },
   "pcVtwoOwnGccWideRange": {
    "source": "percomp_regret_dev.csv: v2 own scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret: min--max over single runs (n < 10: range, not a CI)",
    "static": false,
-   "value": "0.0--2.0"
+   "value": "1.9--16.0"
   },
   "pcVtwoOwnGccWideTile": {
    "source": "percomp_regret_dev.csv: v2 own scored on g++ runs (3 runs), W=8, geo-mean p=1..8, tile regret (% loss)",
    "static": false,
-   "value": "0.0"
+   "value": "1.9"
   },
   "pcVtwoOwnGccWideTotal": {
    "source": "percomp_regret_dev.csv: v2 own scored on g++ runs (3 runs), W=8, geo-mean p=1..8, total regret (% loss)",
    "static": false,
-   "value": "0.0"
+   "value": "11.9"
   },
   "pdAlwaysDirectAnyClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "22.0"
+   "value": "18.8"
   },
   "pdAlwaysDirectAnyClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[9.4, 22.5]"
+   "value": "[6.6, 20.8]"
   },
   "pdAlwaysDirectAnyClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "22.6"
+   "value": "15.7"
   },
   "pdAlwaysDirectAnyClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[16.4, 34.1]"
+   "value": "[2.9, 25.0]"
   },
   "pdAlwaysDirectAnyClangWideAlg": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -4535,72 +4535,72 @@
   "pdAlwaysDirectAnyClangWideTotal": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "7.8"
+   "value": "11.8"
   },
   "pdAlwaysDirectAnyClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-3.2, 23.9]"
+   "value": "[1.9, 28.3]"
   },
   "pdAlwaysDirectAnyGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "18.2"
+   "value": "14.9"
   },
   "pdAlwaysDirectAnyGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[5.2, 18.1]"
+   "value": "[0.6, 15.7]"
   },
   "pdAlwaysDirectAnyGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "27.8"
+   "value": "6.6"
   },
   "pdAlwaysDirectAnyGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[14.2, 27.7]"
+   "value": "[-12.9, 10.2]"
   },
   "pdAlwaysDirectAnyGccWideAlg": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "11.7"
+   "value": "1.9"
   },
   "pdAlwaysDirectAnyGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[7.4, 18.1]"
+   "value": "[-3.6, 9.5]"
   },
   "pdAlwaysDirectAnyGccWideTotal": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "11.7"
+   "value": "-0.2"
   },
   "pdAlwaysDirectAnyGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (always direct|any) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[7.4, 18.1]"
+   "value": "[-6.8, 7.8]"
   },
   "pdAlwaysDirectModelClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "22.0"
+   "value": "18.8"
   },
   "pdAlwaysDirectModelClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[9.4, 22.5]"
+   "value": "[6.6, 20.8]"
   },
   "pdAlwaysDirectModelClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "22.9"
+   "value": "15.8"
   },
   "pdAlwaysDirectModelClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[4.1, 36.3]"
+   "value": "[-2.1, 22.0]"
   },
   "pdAlwaysDirectModelClangWideAlg": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -4615,72 +4615,72 @@
   "pdAlwaysDirectModelClangWideTotal": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "7.8"
+   "value": "11.8"
   },
   "pdAlwaysDirectModelClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-3.2, 23.9]"
+   "value": "[1.9, 28.3]"
   },
   "pdAlwaysDirectModelGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "18.2"
+   "value": "14.9"
   },
   "pdAlwaysDirectModelGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[5.2, 18.1]"
+   "value": "[0.6, 15.7]"
   },
   "pdAlwaysDirectModelGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "25.7"
+   "value": "7.1"
   },
   "pdAlwaysDirectModelGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[7.7, 35.4]"
+   "value": "[-17.9, 10.4]"
   },
   "pdAlwaysDirectModelGccWideAlg": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "11.7"
+   "value": "1.9"
   },
   "pdAlwaysDirectModelGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[7.4, 18.1]"
+   "value": "[-3.6, 9.5]"
   },
   "pdAlwaysDirectModelGccWideTotal": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "11.7"
+   "value": "-0.2"
   },
   "pdAlwaysDirectModelGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (always direct|model) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[7.4, 18.1]"
+   "value": "[-6.8, 7.8]"
   },
   "pdAlwaysEoAnyClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-1.6"
+   "value": "-4.8"
   },
   "pdAlwaysEoAnyClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.6, 12.1]"
+   "value": "[-4.8, 9.4]"
   },
   "pdAlwaysEoAnyClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "3.8"
+   "value": "-3.0"
   },
   "pdAlwaysEoAnyClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.2, 15.5]"
+   "value": "[-9.4, 10.4]"
   },
   "pdAlwaysEoAnyClangWideAlg": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -4695,72 +4695,72 @@
   "pdAlwaysEoAnyClangWideTotal": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "0.6"
+   "value": "4.5"
   },
   "pdAlwaysEoAnyClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.3, 10.3]"
+   "value": "[3.1, 15.5]"
   },
   "pdAlwaysEoAnyGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "13.6"
+   "value": "10.3"
   },
   "pdAlwaysEoAnyGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[3.0, 18.6]"
+   "value": "[5.6, 13.7]"
   },
   "pdAlwaysEoAnyGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "30.6"
+   "value": "9.3"
   },
   "pdAlwaysEoAnyGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[13.6, 54.3]"
+   "value": "[9.6, 14.4]"
   },
   "pdAlwaysEoAnyGccWideAlg": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "18.9"
+   "value": "9.1"
   },
   "pdAlwaysEoAnyGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.6, 20.3]"
+   "value": "[0.2, 9.3]"
   },
   "pdAlwaysEoAnyGccWideTotal": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "26.2"
+   "value": "14.2"
   },
   "pdAlwaysEoAnyGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|any) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[5.2, 30.1]"
+   "value": "[5.3, 14.1]"
   },
   "pdAlwaysEoModelClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-1.6"
+   "value": "-4.8"
   },
   "pdAlwaysEoModelClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.6, 12.1]"
+   "value": "[-4.8, 9.4]"
   },
   "pdAlwaysEoModelClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "1.1"
+   "value": "-4.8"
   },
   "pdAlwaysEoModelClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-2.7, 12.4]"
+   "value": "[-8.0, 12.2]"
   },
   "pdAlwaysEoModelClangWideAlg": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -4775,72 +4775,72 @@
   "pdAlwaysEoModelClangWideTotal": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "5.2"
+   "value": "-1.0"
   },
   "pdAlwaysEoModelClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-2.8, 14.7]"
+   "value": "[-0.9, 7.8]"
   },
   "pdAlwaysEoModelGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "13.6"
+   "value": "10.3"
   },
   "pdAlwaysEoModelGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[3.0, 18.6]"
+   "value": "[5.6, 13.7]"
   },
   "pdAlwaysEoModelGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "24.1"
+   "value": "14.4"
   },
   "pdAlwaysEoModelGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[8.0, 38.7]"
+   "value": "[-1.6, 31.5]"
   },
   "pdAlwaysEoModelGccWideAlg": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "18.9"
+   "value": "9.1"
   },
   "pdAlwaysEoModelGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.6, 20.3]"
+   "value": "[0.2, 9.3]"
   },
   "pdAlwaysEoModelGccWideTotal": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "20.9"
+   "value": "15.2"
   },
   "pdAlwaysEoModelGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (always even-odd|model) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.2, 25.3]"
+   "value": "[4.5, 19.2]"
   },
   "pdBestAnyClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-2.5"
+   "value": "-5.7"
   },
   "pdBestAnyClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-2.5, 1.2]"
+   "value": "[-5.7, -1.6]"
   },
   "pdBestAnyClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "1.9"
+   "value": "-5.0"
   },
   "pdBestAnyClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.8, 8.0]"
+   "value": "[-10.0, 2.9]"
   },
   "pdBestAnyClangWideAlg": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -4855,72 +4855,72 @@
   "pdBestAnyClangWideTotal": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "0.6"
+   "value": "4.5"
   },
   "pdBestAnyClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-9.3, 2.5]"
+   "value": "[-4.1, 4.3]"
   },
   "pdBestAnyGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-0.9"
+   "value": "-4.2"
   },
   "pdBestAnyGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-3.3, -1.3]"
+   "value": "[-6.2, -0.7]"
   },
   "pdBestAnyGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "11.7"
+   "value": "-9.5"
   },
   "pdBestAnyGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[3.6, 19.2]"
+   "value": "[-20.7, -0.4]"
   },
   "pdBestAnyGccWideAlg": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "0.0"
+   "value": "-9.8"
   },
   "pdBestAnyGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.6, 0.0]"
+   "value": "[-12.4, 0.2]"
   },
   "pdBestAnyGccWideTotal": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "3.9"
+   "value": "-8.0"
   },
   "pdBestAnyGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (best|any) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[2.9, 5.2]"
+   "value": "[-11.8, 5.3]"
   },
   "pdBestLodoAnyClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-0.7"
+   "value": "-3.9"
   },
   "pdBestLodoAnyClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.7, 2.8]"
+   "value": "[-3.9, 0.6]"
   },
   "pdBestLodoAnyClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "3.4"
+   "value": "-3.5"
   },
   "pdBestLodoAnyClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.7, 8.9]"
+   "value": "[-9.8, 3.8]"
   },
   "pdBestLodoAnyClangWideAlg": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -4935,72 +4935,72 @@
   "pdBestLodoAnyClangWideTotal": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "0.6"
+   "value": "4.5"
   },
   "pdBestLodoAnyClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-4.8, 2.5]"
+   "value": "[0.4, 4.3]"
   },
   "pdBestLodoAnyGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "3.3"
+   "value": "0.0"
   },
   "pdBestLodoAnyGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-2.6, 2.4]"
+   "value": "[-5.2, 0.0]"
   },
   "pdBestLodoAnyGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "16.8"
+   "value": "-4.4"
   },
   "pdBestLodoAnyGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[5.5, 20.8]"
+   "value": "[-21.8, 1.5]"
   },
   "pdBestLodoAnyGccWideAlg": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "0.5"
+   "value": "-9.3"
   },
   "pdBestLodoAnyGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.9, 1.2]"
+   "value": "[-11.0, 0.8]"
   },
   "pdBestLodoAnyGccWideTotal": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "5.3"
+   "value": "-6.6"
   },
   "pdBestLodoAnyGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (best LODO|any) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[4.9, 6.4]"
+   "value": "[-9.6, 4.9]"
   },
   "pdBestLodoModelClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-0.7"
+   "value": "-3.9"
   },
   "pdBestLodoModelClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.7, 2.8]"
+   "value": "[-3.9, 0.6]"
   },
   "pdBestLodoModelClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "2.8"
+   "value": "-6.8"
   },
   "pdBestLodoModelClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.1, 7.7]"
+   "value": "[-9.8, 1.1]"
   },
   "pdBestLodoModelClangWideAlg": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -5015,72 +5015,72 @@
   "pdBestLodoModelClangWideTotal": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "5.2"
+   "value": "-1.0"
   },
   "pdBestLodoModelClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-4.2, 6.7]"
+   "value": "[-0.9, 2.0]"
   },
   "pdBestLodoModelGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "3.3"
+   "value": "0.0"
   },
   "pdBestLodoModelGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-2.6, 2.4]"
+   "value": "[-5.2, 0.0]"
   },
   "pdBestLodoModelGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "13.8"
+   "value": "-1.7"
   },
   "pdBestLodoModelGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-5.5, 14.4]"
+   "value": "[-23.1, -1.8]"
   },
   "pdBestLodoModelGccWideAlg": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "0.5"
+   "value": "-9.3"
   },
   "pdBestLodoModelGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.9, 1.2]"
+   "value": "[-11.0, 0.8]"
   },
   "pdBestLodoModelGccWideTotal": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "2.1"
+   "value": "-5.7"
   },
   "pdBestLodoModelGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (best LODO|model) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[0.5, 2.6]"
+   "value": "[-9.8, 5.2]"
   },
   "pdBestModelClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-2.5"
+   "value": "-5.7"
   },
   "pdBestModelClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-2.5, 1.2]"
+   "value": "[-5.7, -1.6]"
   },
   "pdBestModelClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "0.8"
+   "value": "-8.8"
   },
   "pdBestModelClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-3.0, 4.7]"
+   "value": "[-11.7, 0.9]"
   },
   "pdBestModelClangWideAlg": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -5095,72 +5095,72 @@
   "pdBestModelClangWideTotal": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "5.2"
+   "value": "-1.0"
   },
   "pdBestModelClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-8.3, 6.7]"
+   "value": "[-3.1, -0.9]"
   },
   "pdBestModelGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-0.9"
+   "value": "-4.2"
   },
   "pdBestModelGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-3.3, -1.3]"
+   "value": "[-6.2, -0.7]"
   },
   "pdBestModelGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "8.6"
+   "value": "-7.1"
   },
   "pdBestModelGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-6.5, 8.7]"
+   "value": "[-36.5, -6.0]"
   },
   "pdBestModelGccWideAlg": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "0.0"
+   "value": "-9.8"
   },
   "pdBestModelGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.6, 0.0]"
+   "value": "[-12.4, 0.2]"
   },
   "pdBestModelGccWideTotal": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "1.6"
+   "value": "-6.3"
   },
   "pdBestModelGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (best|model) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.2, 1.3]"
+   "value": "[-11.0, 4.5]"
   },
   "pdFlopAnyClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-0.7"
+   "value": "-3.9"
   },
   "pdFlopAnyClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.7, 8.4]"
+   "value": "[-3.9, 5.6]"
   },
   "pdFlopAnyClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "3.4"
+   "value": "-3.5"
   },
   "pdFlopAnyClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.7, 11.5]"
+   "value": "[-9.8, 6.4]"
   },
   "pdFlopAnyClangWideAlg": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -5175,72 +5175,72 @@
   "pdFlopAnyClangWideTotal": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "-1.0"
+   "value": "2.9"
   },
   "pdFlopAnyClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-3.9, 2.4]"
+   "value": "[0.5, 7.6]"
   },
   "pdFlopAnyGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "7.3"
+   "value": "4.0"
   },
   "pdFlopAnyGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.5, 7.6]"
+   "value": "[2.1, 4.0]"
   },
   "pdFlopAnyGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "22.4"
+   "value": "1.1"
   },
   "pdFlopAnyGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[8.2, 39.1]"
+   "value": "[-0.8, 4.2]"
   },
   "pdFlopAnyGccWideAlg": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "10.2"
+   "value": "0.4"
   },
   "pdFlopAnyGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.9, 10.7]"
+   "value": "[-3.4, 0.8]"
   },
   "pdFlopAnyGccWideTotal": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "16.1"
+   "value": "4.2"
   },
   "pdFlopAnyGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (FLOP (any tile)) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[4.9, 18.4]"
+   "value": "[2.5, 4.9]"
   },
   "pdFlopFitClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-0.7"
+   "value": "-3.9"
   },
   "pdFlopFitClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.7, 8.4]"
+   "value": "[-3.9, 5.6]"
   },
   "pdFlopFitClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "-13.3"
+   "value": "-20.1"
   },
   "pdFlopFitClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-14.8, 12.6]"
+   "value": "[-28.3, 7.5]"
   },
   "pdFlopFitClangWideAlg": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -5255,72 +5255,72 @@
   "pdFlopFitClangWideTotal": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "2.7"
+   "value": "6.6"
   },
   "pdFlopFitClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.4, 8.3]"
+   "value": "[3.0, 13.5]"
   },
   "pdFlopFitGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "7.3"
+   "value": "4.0"
   },
   "pdFlopFitGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.5, 7.6]"
+   "value": "[2.1, 4.0]"
   },
   "pdFlopFitGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "44.8"
+   "value": "23.6"
   },
   "pdFlopFitGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.9, 87.5]"
+   "value": "[-5.9, 47.5]"
   },
   "pdFlopFitGccWideAlg": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "10.2"
+   "value": "0.4"
   },
   "pdFlopFitGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.9, 10.7]"
+   "value": "[-3.4, 0.8]"
   },
   "pdFlopFitGccWideTotal": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "10.3"
+   "value": "-1.6"
   },
   "pdFlopFitGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (FLOPfit) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.9, 13.8]"
+   "value": "[-2.4, -0.9]"
   },
   "pdFlopNameClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-0.7"
+   "value": "-3.9"
   },
   "pdFlopNameClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.7, 8.4]"
+   "value": "[-3.9, 5.6]"
   },
   "pdFlopNameClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "21.9"
+   "value": "15.1"
   },
   "pdFlopNameClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[2.3, 38.5]"
+   "value": "[-6.9, 25.0]"
   },
   "pdFlopNameClangWideAlg": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -5335,72 +5335,72 @@
   "pdFlopNameClangWideTotal": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "-4.6"
+   "value": "-0.7"
   },
   "pdFlopNameClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-6.4, -1.3]"
+   "value": "[-2.0, 2.0]"
   },
   "pdFlopNameGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "7.3"
+   "value": "4.0"
   },
   "pdFlopNameGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.5, 7.6]"
+   "value": "[2.1, 4.0]"
   },
   "pdFlopNameGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "4.5"
+   "value": "-16.7"
   },
   "pdFlopNameGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[1.3, 16.9]"
+   "value": "[-38.6, 12.9]"
   },
   "pdFlopNameGccWideAlg": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "10.2"
+   "value": "0.4"
   },
   "pdFlopNameGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.9, 10.7]"
+   "value": "[-3.4, 0.8]"
   },
   "pdFlopNameGccWideTotal": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "22.2"
+   "value": "10.3"
   },
   "pdFlopNameGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (FLOP) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[11.0, 23.2]"
+   "value": "[7.2, 11.1]"
   },
   "pdKempfClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-1.6"
+   "value": "-4.8"
   },
   "pdKempfClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.6, 12.1]"
+   "value": "[-4.8, 9.4]"
   },
   "pdKempfClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "-14.2"
+   "value": "-21.1"
   },
   "pdKempfClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-14.4, 14.5]"
+   "value": "[-27.9, 9.4]"
   },
   "pdKempfClangWideAlg": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -5415,72 +5415,72 @@
   "pdKempfClangWideTotal": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "6.7"
+   "value": "10.6"
   },
   "pdKempfClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.1, 19.5]"
+   "value": "[3.3, 24.7]"
   },
   "pdKempfGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "13.6"
+   "value": "10.3"
   },
   "pdKempfGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[3.0, 18.6]"
+   "value": "[5.6, 13.7]"
   },
   "pdKempfGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "51.7"
+   "value": "30.5"
   },
   "pdKempfGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[1.6, 110.9]"
+   "value": "[-2.4, 71.0]"
   },
   "pdKempfGccWideAlg": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "18.9"
+   "value": "9.1"
   },
   "pdKempfGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.6, 20.3]"
+   "value": "[0.2, 9.3]"
   },
   "pdKempfGccWideTotal": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "19.0"
+   "value": "7.1"
   },
   "pdKempfGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (Kempf) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.6, 23.7]"
+   "value": "[-1.5, 7.7]"
   },
   "pdThrDealiiAnyClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-0.7"
+   "value": "-3.9"
   },
   "pdThrDealiiAnyClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.7, 8.4]"
+   "value": "[-3.9, 5.6]"
   },
   "pdThrDealiiAnyClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "3.4"
+   "value": "-3.5"
   },
   "pdThrDealiiAnyClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.7, 11.5]"
+   "value": "[-9.8, 6.4]"
   },
   "pdThrDealiiAnyClangWideAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -5495,72 +5495,72 @@
   "pdThrDealiiAnyClangWideTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "-1.0"
+   "value": "2.9"
   },
   "pdThrDealiiAnyClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-3.9, 2.4]"
+   "value": "[0.5, 7.6]"
   },
   "pdThrDealiiAnyGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "7.3"
+   "value": "4.0"
   },
   "pdThrDealiiAnyGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.5, 7.6]"
+   "value": "[2.1, 4.0]"
   },
   "pdThrDealiiAnyGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "22.4"
+   "value": "1.1"
   },
   "pdThrDealiiAnyGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[8.2, 39.1]"
+   "value": "[-0.8, 4.2]"
   },
   "pdThrDealiiAnyGccWideAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "10.2"
+   "value": "0.4"
   },
   "pdThrDealiiAnyGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.9, 10.7]"
+   "value": "[-3.4, 0.8]"
   },
   "pdThrDealiiAnyGccWideTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "16.1"
+   "value": "4.2"
   },
   "pdThrDealiiAnyGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|any) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[4.9, 18.4]"
+   "value": "[2.5, 4.9]"
   },
   "pdThrDealiiModelClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-0.7"
+   "value": "-3.9"
   },
   "pdThrDealiiModelClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.7, 8.4]"
+   "value": "[-3.9, 5.6]"
   },
   "pdThrDealiiModelClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "2.8"
+   "value": "-6.8"
   },
   "pdThrDealiiModelClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.1, 8.7]"
+   "value": "[-9.8, 6.0]"
   },
   "pdThrDealiiModelClangWideAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -5575,72 +5575,72 @@
   "pdThrDealiiModelClangWideTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "1.3"
+   "value": "-0.4"
   },
   "pdThrDealiiModelClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-3.1, 3.9]"
+   "value": "[-2.8, 2.8]"
   },
   "pdThrDealiiModelGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "7.3"
+   "value": "4.0"
   },
   "pdThrDealiiModelGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.5, 7.6]"
+   "value": "[2.1, 4.0]"
   },
   "pdThrDealiiModelGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "18.4"
+   "value": "6.7"
   },
   "pdThrDealiiModelGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[4.3, 23.0]"
+   "value": "[-3.1, 14.4]"
   },
   "pdThrDealiiModelGccWideAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "10.2"
+   "value": "0.4"
   },
   "pdThrDealiiModelGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.9, 10.7]"
+   "value": "[-3.4, 0.8]"
   },
   "pdThrDealiiModelGccWideTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "12.1"
+   "value": "5.9"
   },
   "pdThrDealiiModelGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=2 (deal.II)|model) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[0.5, 15.3]"
+   "value": "[0.2, 8.7]"
   },
   "pdThrLibceedAnyClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "22.0"
+   "value": "18.8"
   },
   "pdThrLibceedAnyClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[9.4, 22.5]"
+   "value": "[6.6, 20.8]"
   },
   "pdThrLibceedAnyClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "22.6"
+   "value": "15.7"
   },
   "pdThrLibceedAnyClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[16.4, 34.1]"
+   "value": "[2.9, 25.0]"
   },
   "pdThrLibceedAnyClangWideAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -5655,72 +5655,72 @@
   "pdThrLibceedAnyClangWideTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "7.8"
+   "value": "11.8"
   },
   "pdThrLibceedAnyClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-3.2, 23.9]"
+   "value": "[1.9, 28.3]"
   },
   "pdThrLibceedAnyGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "18.2"
+   "value": "14.9"
   },
   "pdThrLibceedAnyGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[5.2, 18.1]"
+   "value": "[0.6, 15.7]"
   },
   "pdThrLibceedAnyGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "27.8"
+   "value": "6.6"
   },
   "pdThrLibceedAnyGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[14.2, 27.7]"
+   "value": "[-12.9, 10.2]"
   },
   "pdThrLibceedAnyGccWideAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "11.7"
+   "value": "1.9"
   },
   "pdThrLibceedAnyGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[7.4, 18.1]"
+   "value": "[-3.6, 9.5]"
   },
   "pdThrLibceedAnyGccWideTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "11.7"
+   "value": "-0.2"
   },
   "pdThrLibceedAnyGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|any) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[7.4, 18.1]"
+   "value": "[-6.8, 7.8]"
   },
   "pdThrLibceedModelClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "22.0"
+   "value": "18.8"
   },
   "pdThrLibceedModelClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[9.4, 22.5]"
+   "value": "[6.6, 20.8]"
   },
   "pdThrLibceedModelClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "22.9"
+   "value": "15.8"
   },
   "pdThrLibceedModelClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[4.1, 36.3]"
+   "value": "[-2.1, 22.0]"
   },
   "pdThrLibceedModelClangWideAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -5735,72 +5735,72 @@
   "pdThrLibceedModelClangWideTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "7.8"
+   "value": "11.8"
   },
   "pdThrLibceedModelClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-3.2, 23.9]"
+   "value": "[1.9, 28.3]"
   },
   "pdThrLibceedModelGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "18.2"
+   "value": "14.9"
   },
   "pdThrLibceedModelGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[5.2, 18.1]"
+   "value": "[0.6, 15.7]"
   },
   "pdThrLibceedModelGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "25.7"
+   "value": "7.1"
   },
   "pdThrLibceedModelGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[7.7, 35.4]"
+   "value": "[-17.9, 10.4]"
   },
   "pdThrLibceedModelGccWideAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "11.7"
+   "value": "1.9"
   },
   "pdThrLibceedModelGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[7.4, 18.1]"
+   "value": "[-3.6, 9.5]"
   },
   "pdThrLibceedModelGccWideTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "11.7"
+   "value": "-0.2"
   },
   "pdThrLibceedModelGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=9 (libCEED)|model) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[7.4, 18.1]"
+   "value": "[-6.8, 7.8]"
   },
   "pdThrThreeAnyClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-2.5"
+   "value": "-5.7"
   },
   "pdThrThreeAnyClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-2.5, 1.6]"
+   "value": "[-5.7, -1.2]"
   },
   "pdThrThreeAnyClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "1.9"
+   "value": "-5.0"
   },
   "pdThrThreeAnyClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.8, 7.5]"
+   "value": "[-10.0, 2.5]"
   },
   "pdThrThreeAnyClangWideAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -5815,72 +5815,72 @@
   "pdThrThreeAnyClangWideTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "-3.0"
+   "value": "0.9"
   },
   "pdThrThreeAnyClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-3.9, -1.2]"
+   "value": "[0.5, 1.9]"
   },
   "pdThrThreeAnyGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "3.3"
+   "value": "0.0"
   },
   "pdThrThreeAnyGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-2.6, 4.9]"
+   "value": "[0.0, 0.0]"
   },
   "pdThrThreeAnyGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "16.8"
+   "value": "-4.4"
   },
   "pdThrThreeAnyGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[5.5, 30.7]"
+   "value": "[-9.2, 1.5]"
   },
   "pdThrThreeAnyGccWideAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "1.8"
+   "value": "-8.0"
   },
   "pdThrThreeAnyGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.1, 2.2]"
+   "value": "[-8.8, 0.6]"
   },
   "pdThrThreeAnyGccWideTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "7.2"
+   "value": "-4.7"
   },
   "pdThrThreeAnyGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|any) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[4.5, 9.2]"
+   "value": "[-7.1, 4.6]"
   },
   "pdThrThreeModelClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "-2.5"
+   "value": "-5.7"
   },
   "pdThrThreeModelClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-2.5, 1.6]"
+   "value": "[-5.7, -1.2]"
   },
   "pdThrThreeModelClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "0.8"
+   "value": "-8.8"
   },
   "pdThrThreeModelClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-3.0, 4.7]"
+   "value": "[-11.7, -1.2]"
   },
   "pdThrThreeModelClangWideAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -5895,72 +5895,72 @@
   "pdThrThreeModelClangWideTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "1.7"
+   "value": "0.0"
   },
   "pdThrThreeModelClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-0.1, 3.3]"
+   "value": "[0.0, 0.0]"
   },
   "pdThrThreeModelGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "3.3"
+   "value": "0.0"
   },
   "pdThrThreeModelGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-2.6, 4.9]"
+   "value": "[0.0, 0.0]"
   },
   "pdThrThreeModelGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "13.8"
+   "value": "-1.7"
   },
   "pdThrThreeModelGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-3.9, 19.9]"
+   "value": "[-5.3, -1.8]"
   },
   "pdThrThreeModelGccWideAlg": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "1.8"
+   "value": "-8.0"
   },
   "pdThrThreeModelGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.1, 2.2]"
+   "value": "[-8.8, 0.6]"
   },
   "pdThrThreeModelGccWideTotal": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "3.4"
+   "value": "-3.2"
   },
   "pdThrThreeModelGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (thr p>=3|model) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[0.2, 6.4]"
+   "value": "[-8.8, 5.0]"
   },
   "pdVoneClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "1.8"
+   "value": "-1.4"
   },
   "pdVoneClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[1.8, 6.7]"
+   "value": "[-1.4, 4.0]"
   },
   "pdVoneClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "0.7"
+   "value": "-6.1"
   },
   "pdVoneClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-5.9, 8.4]"
+   "value": "[-19.4, 3.4]"
   },
   "pdVoneClangWideAlg": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
@@ -5975,132 +5975,132 @@
   "pdVoneClangWideTotal": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "-5.7"
+   "value": "-1.8"
   },
   "pdVoneClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-7.0, -3.3]"
+   "value": "[-1.8, -1.5]"
   },
   "pdVoneGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "8.3"
+   "value": "5.0"
   },
   "pdVoneGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[2.9, 8.4]"
+   "value": "[0.9, 6.0]"
   },
   "pdVoneGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "31.9"
+   "value": "10.7"
   },
   "pdVoneGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[9.2, 54.5]"
+   "value": "[5.2, 17.4]"
   },
   "pdVoneGccWideAlg": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "1.8"
+   "value": "-8.0"
   },
   "pdVoneGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.1, 2.2]"
+   "value": "[-8.8, 0.6]"
   },
   "pdVoneGccWideTotal": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "4.9"
+   "value": "-7.1"
   },
   "pdVoneGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (v1) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[1.7, 6.2]"
+   "value": "[-12.2, 1.8]"
   },
   "pdVtwoOtherClangTwoAlg": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), clang++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "5.8"
+   "value": "-5.7"
   },
   "pdVtwoOtherClangTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), clang++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[1.2, 5.8]"
+   "value": "[-5.7, -1.2]"
   },
   "pdVtwoOtherClangTwoTotal": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), clang++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "16.8"
+   "value": "-15.7"
   },
   "pdVtwoOtherClangTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), clang++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[13.5, 26.0]"
+   "value": "[-19.4, -2.2]"
   },
   "pdVtwoOtherClangWideAlg": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), clang++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "9.4"
+   "value": "-0.5"
   },
   "pdVtwoOtherClangWideAlgRange": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), clang++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[3.2, 16.4]"
+   "value": "[-0.5, 4.7]"
   },
   "pdVtwoOtherClangWideTotal": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), clang++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "0.3"
+   "value": "6.8"
   },
   "pdVtwoOtherClangWideTotalRange": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), clang++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-6.9, 9.9]"
+   "value": "[3.0, 14.0]"
   },
   "pdVtwoOtherGccTwoAlg": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), g++ runs, W=4, percentage points, alg regret (point)",
    "static": false,
-   "value": "4.2"
+   "value": "-4.2"
   },
   "pdVtwoOtherGccTwoAlgRange": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), g++ runs, W=4, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[0.7, 4.3]"
+   "value": "[-4.2, -0.7]"
   },
   "pdVtwoOtherGccTwoTotal": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), g++ runs, W=4, percentage points, total regret (point)",
    "static": false,
-   "value": "15.7"
+   "value": "-15.8"
   },
   "pdVtwoOtherGccTwoTotalRange": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), g++ runs, W=4, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[10.3, 21.7]"
+   "value": "[-26.9, -0.7]"
   },
   "pdVtwoOtherGccWideAlg": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), g++ runs, W=8, percentage points, alg regret (point)",
    "static": false,
-   "value": "1.8"
+   "value": "-8.0"
   },
   "pdVtwoOtherGccWideAlgRange": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), g++ runs, W=8, percentage points, alg regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[-1.1, 2.2]"
+   "value": "[-8.8, 0.6]"
   },
   "pdVtwoOtherGccWideTotal": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), g++ runs, W=8, percentage points, total regret (point)",
    "static": false,
-   "value": "3.9"
+   "value": "-4.9"
   },
   "pdVtwoOtherGccWideTotalRange": {
    "source": "percomp_paired_dev.csv: (v2 other) minus (v2 own), g++ runs, W=8, percentage points, total regret: min--max over single runs (n < 10)",
    "static": false,
-   "value": "[0.5, 7.2]"
+   "value": "[-10.1, 3.5]"
   },
   "permMedianTwo": {
    "source": "layout*.csv: median over p=1..8 of the per-p median perm/bcast speed, W=4 (poster bar)",
@@ -6250,10 +6250,10 @@
    "value": "1"
   },
   "regretAlgVtwoClangTwo": {
-   "raw": 1.007902914363672,
+   "raw": 1.0007480386011214,
    "source": "regret CSV, column for 'algvtwoclang', W=4: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "0.8"
+   "value": "0.1"
   },
   "regretAlgVtwoClangTwoPerfect": {
    "source": "idem: picks equal to the measured best",
@@ -6263,7 +6263,7 @@
   "regretAlgVtwoClangTwoWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "6"
+   "value": "1"
   },
   "regretAlgVtwoClangWide": {
    "raw": 1.0016158322106206,
@@ -6282,36 +6282,36 @@
    "value": "1"
   },
   "regretAlgVtwoGccTwo": {
-   "raw": 1.0,
+   "raw": 1.0086568646497989,
    "source": "regret CSV, column for 'algvtwogcc', W=4: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "0.0"
+   "value": "0.9"
   },
   "regretAlgVtwoGccTwoPerfect": {
    "source": "idem: picks equal to the measured best",
    "static": false,
-   "value": "8 of 8"
+   "value": "6 of 8"
   },
   "regretAlgVtwoGccTwoWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "0"
+   "value": "6"
   },
   "regretAlgVtwoGccWide": {
-   "raw": 1.031753958006883,
+   "raw": 1.0565594774161668,
    "source": "regret CSV, column for 'algvtwogcc', W=8: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "3.2"
+   "value": "5.7"
   },
   "regretAlgVtwoGccWidePerfect": {
    "source": "idem: picks equal to the measured best",
    "static": false,
-   "value": "5 of 8"
+   "value": "6 of 8"
   },
   "regretAlgVtwoGccWideWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "14"
+   "value": "53"
   },
   "regretFixedTwo": {
    "raw": 1.139017313369956,
@@ -6618,10 +6618,10 @@
    "value": "12"
   },
   "regretTileVtwoClangTwo": {
-   "raw": 1.0514686474687756,
+   "raw": 1.0306955924701469,
    "source": "regret CSV, column for 'tilevtwoclang', W=4: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "5.1"
+   "value": "3.1"
   },
   "regretTileVtwoClangTwoPerfect": {
    "source": "idem: picks equal to the measured best",
@@ -6631,13 +6631,13 @@
   "regretTileVtwoClangTwoWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "24"
+   "value": "12"
   },
   "regretTileVtwoClangWide": {
-   "raw": 1.0581879803961056,
+   "raw": 1.0442109176435341,
    "source": "regret CSV, column for 'tilevtwoclang', W=8: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "5.8"
+   "value": "4.4"
   },
   "regretTileVtwoClangWidePerfect": {
    "source": "idem: picks equal to the measured best",
@@ -6647,10 +6647,10 @@
   "regretTileVtwoClangWideWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "21"
+   "value": "16"
   },
   "regretTileVtwoGccTwo": {
-   "raw": 1.058340035985451,
+   "raw": 1.0584802575693695,
    "source": "regret CSV, column for 'tilevtwogcc', W=4: (geo-mean regret - 1) in %",
    "static": false,
    "value": "5.8"
@@ -6663,23 +6663,23 @@
   "regretTileVtwoGccTwoWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "27"
+   "value": "24"
   },
   "regretTileVtwoGccWide": {
-   "raw": 1.0,
+   "raw": 1.0497384084902606,
    "source": "regret CSV, column for 'tilevtwogcc', W=8: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "0.0"
+   "value": "5.0"
   },
   "regretTileVtwoGccWidePerfect": {
    "source": "idem: picks equal to the measured best",
    "static": false,
-   "value": "8 of 8"
+   "value": "5 of 8"
   },
   "regretTileVtwoGccWideWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "0"
+   "value": "21"
   },
   "regretVoneTwo": {
    "raw": 1.1693330653542795,
@@ -6714,10 +6714,10 @@
    "value": "12"
   },
   "regretVtwoClangTwo": {
-   "raw": 1.0597403724680046,
+   "raw": 1.031431367615185,
    "source": "regret CSV, column for 'vtwoclang', W=4: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "6.0"
+   "value": "3.1"
   },
   "regretVtwoClangTwoPerfect": {
    "source": "idem: picks equal to the measured best",
@@ -6727,13 +6727,13 @@
   "regretVtwoClangTwoWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "24"
+   "value": "12"
   },
   "regretVtwoClangWide": {
-   "raw": 1.0598978346197212,
+   "raw": 1.0458981872789443,
    "source": "regret CSV, column for 'vtwoclang', W=8: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "6.0"
+   "value": "4.6"
   },
   "regretVtwoClangWidePerfect": {
    "source": "idem: picks equal to the measured best",
@@ -6743,13 +6743,13 @@
   "regretVtwoClangWideWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "21"
+   "value": "16"
   },
   "regretVtwoGccTwo": {
-   "raw": 1.058340035985451,
+   "raw": 1.0675686955459245,
    "source": "regret CSV, column for 'vtwogcc', W=4: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "5.8"
+   "value": "6.8"
   },
   "regretVtwoGccTwoPerfect": {
    "source": "idem: picks equal to the measured best",
@@ -6759,23 +6759,23 @@
   "regretVtwoGccTwoWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "27"
+   "value": "24"
   },
   "regretVtwoGccWide": {
-   "raw": 1.031753958006883,
+   "raw": 1.1091110642981483,
    "source": "regret CSV, column for 'vtwogcc', W=8: (geo-mean regret - 1) in %",
    "static": false,
-   "value": "3.2"
+   "value": "10.9"
   },
   "regretVtwoGccWidePerfect": {
    "source": "idem: picks equal to the measured best",
    "static": false,
-   "value": "5 of 8"
+   "value": "3 of 8"
   },
   "regretVtwoGccWideWorst": {
    "source": "idem: worst case in %",
    "static": false,
-   "value": "14"
+   "value": "53"
   },
   "scaleEffFortyRange": {
    "source": "no trackj_scale.csv with 40-copy BP3 rows (Shakti tj_scale)",
@@ -6794,7 +6794,7 @@
   "tplUnrollSpills": {
    "source": "unroll_spills.csv (audit/unroll_spills.py): g++ spill stores, template AVX-512 direct p=8 with the q-block loop unrolled",
    "static": false,
-   "value": "229"
+   "value": "70"
   },
   "tuneAllClangTwo": {
    "source": "boot_autotune_dev_clang.csv: held-out loss % within Clang runs (tuned on one run, scored on the others), time all (autotuner), W=4, 32 kernel timings",
@@ -6899,12 +6899,12 @@
   "tuneModelVtwoClangTwo": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v2 clang (no timing), W=4, 0 kernel timings",
    "static": false,
-   "value": "8.0"
+   "value": "5.5"
   },
   "tuneModelVtwoClangWide": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v2 clang (no timing), W=8, 0 kernel timings",
    "static": false,
-   "value": "6.3"
+   "value": "4.9"
   },
   "tuneModelVtwoGccGccTwo": {
    "source": "boot_autotune_dev_gcc.csv: held-out loss % within Gcc runs (tuned on one run, scored on the others), model v2 g++ (no timing), W=4, 0 kernel timings",
@@ -6919,12 +6919,12 @@
   "tuneModelVtwoGccTwo": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v2 g++ (no timing), W=4, 0 kernel timings",
    "static": false,
-   "value": "8.1"
+   "value": "8.9"
   },
   "tuneModelVtwoGccWide": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), model v2 g++ (no timing), W=8, 0 kernel timings",
    "static": false,
-   "value": "3.5"
+   "value": "11.2"
   },
   "tuneVoneTopThreeClangTwo": {
    "source": "boot_autotune_dev_clang.csv: held-out loss % within Clang runs (tuned on one run, scored on the others), v1 top-3 timed, W=4, 24 kernel timings",
@@ -6999,7 +6999,7 @@
   "tuneVtwoClangTopThreeTwo": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 clang top-3 timed, W=4, 24 kernel timings",
    "static": false,
-   "value": "13.4"
+   "value": "13.1"
   },
   "tuneVtwoClangTopThreeWide": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 clang top-3 timed, W=8, 24 kernel timings",
@@ -7019,12 +7019,12 @@
   "tuneVtwoClangTopTwoTwo": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 clang top-2 timed, W=4, 16 kernel timings",
    "static": false,
-   "value": "12.0"
+   "value": "11.8"
   },
   "tuneVtwoClangTopTwoWide": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 clang top-2 timed, W=8, 16 kernel timings",
    "static": false,
-   "value": "5.7"
+   "value": "5.6"
   },
   "tuneVtwoGccTopThreeGccTwo": {
    "source": "boot_autotune_dev_gcc.csv: held-out loss % within Gcc runs (tuned on one run, scored on the others), v2 g++ top-3 timed, W=4, 24 kernel timings",
@@ -7039,7 +7039,7 @@
   "tuneVtwoGccTopThreeTwo": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 g++ top-3 timed, W=4, 24 kernel timings",
    "static": false,
-   "value": "14.4"
+   "value": "13.5"
   },
   "tuneVtwoGccTopThreeWide": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 g++ top-3 timed, W=8, 24 kernel timings",
@@ -7059,12 +7059,12 @@
   "tuneVtwoGccTopTwoTwo": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 g++ top-2 timed, W=4, 16 kernel timings",
    "static": false,
-   "value": "10.7"
+   "value": "13.8"
   },
   "tuneVtwoGccTopTwoWide": {
    "source": "boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), v2 g++ top-2 timed, W=8, 16 kernel timings",
    "static": false,
-   "value": "5.2"
+   "value": "3.5"
   },
   "withinWinPRange": {
    "source": "layout*.csv: degrees where the W=8 median within/cross speed ratio is >1",

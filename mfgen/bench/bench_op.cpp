@@ -27,6 +27,8 @@
 // count. CSV columns are stable for plots.py.
 //
 // Build: see scripts/build.sh. Run pinned: taskset -c 0 ./bench_bp ... (run.sh).
+#include "eo_basis.hpp"
+#include "provenance.hpp"
 #include "numerics.hpp"
 #include "apply_1d.hpp"
 #include "evenodd_rect.hpp"
@@ -177,6 +179,8 @@ int main(int argc, char** argv){
       std::vector<double> Dc,Dct; mfg::build_colloc_D(qx,Dc,Dct);   // collocation derivative on the Gauss points
       std::vector<double> Bt(nd*nq),dBt(nd*nq);
       for(int i=0;i<nd;++i)for(int q=0;q<nq;++q){Bt[i*nq+q]=B[q*nd+i];dBt[i*nq+q]=dB[q*nd+i];}
+      // even-odd coefficient tables, once per basis matrix (setup, not per call)
+      mfg::eo_extend(B,nq,nd); mfg::eo_extend(dB,nq,nd); mfg::eo_extend(Bt,nd,nq); mfg::eo_extend(dBt,nd,nq);
       // quad data (Cartesian, constant per element). detJ=(h/2)^3, diag metric w*(h/2).
       std::vector<double> qd1(nq3*lanes), qd6(nq3*6*lanes);
       double detJ=std::pow(mesh.h*0.5,3), mscale=mesh.h*0.5;
@@ -284,8 +288,8 @@ int main(int argc, char** argv){
           // NOTE: ts is sorted; rows carry every rep (order irrelevant for bootstrap)
           for(int r=0;r<(int)ts.size();++r)
             fprintf(f,"%ld,%s,%s,%s,%s,%s,avx2,%s,\"%s\",%s,%s,%s,%s,%d,%d,%s,affine,%ld,%ld,1,1,%s,%d,%.6e,%.6e,%.4f,%.3e\n",
-              tstamp,envs("MFG_GIT_SHA","unknown"),envs("MFG_JOB_ID","local"),envs("MFG_ALLOC_ID","0"),
-              envs("MFG_NODE","local"),envs("MFG_ARCH","unknown"),envs("MFG_COMPILER","unknown"),envs("MFG_FLAGS",""),
+              tstamp,mfg::prov::git().c_str(),envs("MFG_JOB_ID","local"),envs("MFG_ALLOC_ID","0"),
+              mfg::prov::node().c_str(),mfg::prov::cpu().c_str(),mfg::prov::compiler().c_str(),mfg::prov::flags().c_str(),
               vn_full,layout.c_str(),eo,tile,p,nq,opname,nelem,mesh.ndofs,envs("MFG_BINDING","unknown"),r,ts[r],
               mesh.ndofs/ts[r],flops/ts[r]*1e-9,relerr);
         }

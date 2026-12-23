@@ -22,6 +22,8 @@
 //
 // Run pinned: taskset -c 0 ./bench_quad_W8_q1 --csv out.csv [--reps 11] [--min-ms 5] [--pmax 8]
 // Correctness only (no timing, for machines that must not be used for timing): --check-only
+#include "eo_basis.hpp"
+#include "provenance.hpp"
 #include "fixed.hpp"
 #include "numerics.hpp"
 #include "../perf_counters.hpp"
@@ -87,10 +89,11 @@ std::vector<double> matrix_for(const mfgq::Entry& e) {
     }
   }
   const std::vector<double>& M = e.deriv ? dB : B;
-  if (std::strcmp(e.orient, "interp") == 0) return M;  // nq x nd
+  if (std::strcmp(e.orient, "interp") == 0) { std::vector<double> R = M; mfg::eo_extend(R, e.nq, e.nd); return R; }  // nq x nd (+ even-odd tables)
   std::vector<double> T((size_t)e.nd * e.nq);           // integration: nd x nq (transpose)
   for (int q = 0; q < e.nq; ++q)
     for (int i = 0; i < e.nd; ++i) T[(size_t)i * e.nq + q] = M[(size_t)q * e.nd + i];
+  mfg::eo_extend(T, e.nd, e.nq);   // even-odd tables, once
   return T;
 }
 
@@ -206,8 +209,8 @@ int main(int argc, char** argv) {
         if (eff > 0) std::snprintf(effs, sizeof(effs), "%.4f", eff);
         std::fprintf(f,
                      "%ld,%s,%s,%s,%s,%s,\"%s\",%d,%d,%d,%d,%d,%s,%s,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.6e,%.4f,%.3e,%.3f,%s,%s\n",
-                     tstamp, envs("MFG_GIT_SHA", "unknown"), envs("MFG_JOB_ID", "local"), envs("MFG_ALLOC_ID", "0"),
-                     envs("MFG_NODE", "local"), envs("MFG_COMPILER", "unknown"), envs("MFG_FLAGS", ""), W, e.rule,
+                     tstamp, mfg::prov::git().c_str(), envs("MFG_JOB_ID", "local"), envs("MFG_ALLOC_ID", "0"),
+                     mfg::prov::node().c_str(), mfg::prov::compiler().c_str(), mfg::prov::flags().c_str(), W, e.rule,
                      e.nq, e.nd, e.p, e.orient, e.name, e.alg, e.qb, e.kb, (int)e.deriv, R, C, no, ni, inner, rep, dt,
                      flops / dt * 1e-9, err, nominal, effs, ctr.csv_values().c_str());
       }

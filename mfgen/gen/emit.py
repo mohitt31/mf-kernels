@@ -37,7 +37,29 @@ R = {4: 16, 8: 32}
 # MFG_OPAQUE-bounded loop. The env overrides exist only for the ablation in the notes.
 EO_UNROLL_MAX_BLOCKS = int(os.environ.get("MFG_EO_UNROLL_MAX", "4"))
 EO2_UNROLL_MAX_BLOCKS = int(os.environ.get("MFG_EO2_UNROLL_MAX", str(EO_UNROLL_MAX_BLOCKS)))   # track M: same rule for Track D schedules
-FIRST_MUL = os.environ.get("MFG_FIRST_MUL", "1") == "1"   # Track K: first term as multiply (env only for the ablation)
+FIRST_MUL = os.environ.get("MFG_FIRST_MUL", "1") == "1"
+# Equal standard (track Q): every block keeps >= MIN_CHAINS independent accumulator chains
+# (FMA latency x FMA ports, 4 x 2 on Skylake-SP / Golden Cove / Zen 3). A block with fewer
+# chains (row remainder, odd middle row) splits its sum over i into NA partial accumulators.
+MIN_CHAINS = int(os.environ.get("MFG_MIN_CHAINS", "8"))
+
+
+def nsplit(chains, terms):
+    n = 1 if chains >= MIN_CHAINS else -(-MIN_CHAINS // max(chains, 1))
+    return max(1, min(n, terms))
+
+
+def eo_table_view(NQ, ND, deriv):
+    """Even-odd kernels read the halved P / M tables that eo_extend (kernels/eo_basis.hpp)
+    appends to the basis matrix at setup: no per-call table build, no 1/2 at recombination."""
+    HQ, HD = NQ // 2, ND // 2
+    HS = HD + 1
+    off = (NQ * ND + 7) & ~7
+    px, py = ("M", "P") if deriv else ("P", "M")
+    return [f"  const double* MFG_RESTRICT PT = S + {off}; const double* MFG_RESTRICT MT = PT + {max(HQ, 1) * HS};"
+            f"   // tables built once at setup (eo_extend)",
+            f"  const double (*CX)[{HS}] = reinterpret_cast<const double (*)[{HS}]>({px}T);",
+            f"  const double (*CY)[{HS}] = reinterpret_cast<const double (*)[{HS}]>({py}T);"]   # Track K: first term as multiply (env only for the ablation)
 
 # (alg, W, QB, KB, bmem)
 CONFIGS = [
@@ -64,7 +86,7 @@ def ename(W, NQ, ND, QB, KB, deriv, sched=""):
 # ------------------------------------------------------------------ track D
 # Even-odd register planning. Live vectors in one q-block body of the "r" schedule:
 #   accumulators 2*rows*KB (X and Y), coefficient broadcasts held for the current term
-#   (cx, cy per row: 2*rows), 2 temporaries for a non-resident E/O pair, 1 for 'half',
+#   (cx, cy per row: 2*rows), 2 temporaries for a non-resident E/O pair, 1 spare,
 #   plus the resident E/O vectors. "x": one channel at a time -> rows*KB + rows + 1 + 1.
 RESERVE = 1
 
@@ -178,24 +200,25 @@ def _eo2_body(W, NQ, ND, QB, KB, deriv, split, R, unroll_q=None, first_mul=None)
     def qblock(p, rows, q0expr, ind, first_pass, last_pass):
         out = []
         chans = p["chans"]
+        tl = [t for t in terms if t[0] in chans]
+        byi = {}
+        for ch, k in tl:
+            byi.setdefault(k[1], []).append((ch, k))
+        na = nsplit(len(chans) * rows * KB, len(byi))   # keep >= MIN_CHAINS chains (row remainder)
+        sfx = lambda j: f"_{j}" if na > 1 else ""
         if staged:
             out.append(ind + "const double* eop = eob; MFG_OPAQUE(eop);   // reload, never hoist")
         if first_mul:
             # Track K idea, ported (track M): the first term of each channel initialises the
             # accumulator with a multiply instead of an FMA onto a zeroed register (bit-identical).
             for a in range(rows):
-                out.append(ind + "T " + ", ".join(f"{c}{a}_{b}" for c in chans for b in range(KB)) + ";")
+                out.append(ind + "T " + ", ".join(f"{c}{a}_{b}{sfx(j)}" for c in chans for b in range(KB) for j in range(na)) + ";")
         else:
             for a in range(rows):
-                out.append(ind + "T " + ", ".join(f"{c}{a}_{b} = V::zero()" for c in chans for b in range(KB)) + ";")
+                out.append(ind + "T " + ", ".join(f"{c}{a}_{b}{sfx(j)} = V::zero()" for c in chans for b in range(KB) for j in range(na)) + ";")
         started = set()
-        tl = [t for t in terms if t[0] in chans]
-        # group terms by index i: (X,E_i),(Y,O_i) share i
-        byi = {}
-        for ch, k in tl:
-            i = k[1]
-            byi.setdefault(i, []).append((ch, k))
-        for i, chs in byi.items():
+        for pos, (i, chs) in enumerate(byi.items()):
+            j = pos % na
             out.append(ind + "{")
             for ch, k in chs:
                 arr = "CX" if ch == "X" else "CY"
@@ -208,26 +231,36 @@ def _eo2_body(W, NQ, ND, QB, KB, deriv, split, R, unroll_q=None, first_mul=None)
                     else:
                         out.append(ind + f"  const T t{ch}{b} = V::load(eop + {slot[(b, k)] * W});")
                         src = f"t{ch}{b}"
-                    first = first_mul and (ch, b) not in started
-                    started.add((ch, b))
+                    first = first_mul and (ch, b, j) not in started
+                    started.add((ch, b, j))
                     for a in range(rows):
+                        nm = f"{ch}{a}_{b}{sfx(j)}"
                         if first:
-                            out.append(ind + f"  {ch}{a}_{b} = c{ch}{a} * {src};")
+                            out.append(ind + f"  {nm} = c{ch}{a} * {src};")
                         else:
-                            out.append(ind + f"  {ch}{a}_{b} = V::fma(c{ch}{a}, {src}, {ch}{a}_{b});")
+                            out.append(ind + f"  {nm} = V::fma(c{ch}{a}, {src}, {nm});")
             out.append(ind + "}")
+        if first_mul:
+            for ch in chans:
+                for b in range(KB):
+                    for j in range(na):
+                        if (ch, b, j) not in started:
+                            for a in range(rows):
+                                out.append(ind + f"{ch}{a}_{b}{sfx(j)} = V::zero();")
+        tot = lambda ch, a, b: " + ".join(f"{ch}{a}_{b}{sfx(j)}" for j in range(na))
         for a in range(rows):
             for b in range(KB):
                 guard = f"if ({b} < nkb) " if b > 0 else ""
                 q = f"({q0expr} + {a})"
                 if not split:
-                    out.append(ind + f"{guard}{{ V::store(vp{b} + (size_t){q} * is, (X{a}_{b} + Y{a}_{b}) * half);"
-                               f" V::store(vp{b} + (size_t)({NQ - 1} - {q}) * is, (X{a}_{b} - Y{a}_{b}) * half); }}")
+                    out.append(ind + f"{guard}{{ const T xs = {tot('X', a, b)}, ys = {tot('Y', a, b)};"
+                               f" V::store(vp{b} + (size_t){q} * is, xs + ys);"
+                               f" V::store(vp{b} + (size_t)({NQ - 1} - {q}) * is, xs - ys); }}")
                 elif chans == ("X",):
-                    out.append(ind + f"{guard}{{ const T h = X{a}_{b} * half; V::store(vp{b} + (size_t){q} * is, h);"
+                    out.append(ind + f"{guard}{{ const T h = {tot('X', a, b)}; V::store(vp{b} + (size_t){q} * is, h);"
                                f" V::store(vp{b} + (size_t)({NQ - 1} - {q}) * is, h); }}")
                 else:
-                    out.append(ind + f"{guard}{{ const T h = Y{a}_{b} * half; double* p0 = vp{b} + (size_t){q} * is;"
+                    out.append(ind + f"{guard}{{ const T h = {tot('Y', a, b)}; double* p0 = vp{b} + (size_t){q} * is;"
                                f" double* p1 = vp{b} + (size_t)({NQ - 1} - {q}) * is;"
                                f" V::store(p0, V::load(p0) + h); V::store(p1, V::load(p1) - h); }}")
         return out
@@ -258,12 +291,15 @@ def _eo2_body(W, NQ, ND, QB, KB, deriv, split, R, unroll_q=None, first_mul=None)
         for b in range(KB):
             ins = [("O", i) if deriv else ("E", i) for i in range(HD)] + ([("E", HD)] if (ODDD and not deriv) else [])
             sidx = [HQ * ND + i for i in range(HD)] + ([HQ * ND + HD] if (ODDD and not deriv) else [])
+            na = nsplit(KB, len(ins))   # KB chains: split the middle-row sum over i
             parts = []
-            for k, si in zip(ins, sidx):
+            for t, (k, si) in enumerate(zip(ins, sidx)):
                 src = vn(b, k) if (b, k) in any_res else f"V::load(eop + {slot[(b, k)] * W})"
-                parts.append(f"m = V::fma(V::bcast(S + {si}), {src}, m);")
+                parts.append(f"m{t % na} = V::fma(V::bcast(S + {si}), {src}, m{t % na});")
             guard = f"if ({b} < nkb) " if b > 0 else ""
-            L.append(f"      {guard}{{ T m = V::zero(); {' '.join(parts)} V::store(vp{b} + (size_t){HQ} * is, m); }}")
+            init = " ".join(f"T m{j} = V::zero();" for j in range(na))
+            tot = " + ".join(f"m{j}" for j in range(na))
+            L.append(f"      {guard}{{ {init} {' '.join(parts)} V::store(vp{b} + (size_t){HQ} * is, {tot}); }}")
         L.append("    }")
     decl = sorted(any_res, key=lambda x: slot[x])
     return decl, L, vn
@@ -276,18 +312,7 @@ def emit_eo2(W, NQ, ND, QB, KB, deriv, sched):
     split = sched == "x"
     name = ename(W, NQ, ND, QB, KB, deriv, sched)
     L = [HEAD.format(name=name, W=W)]
-    hq1 = max(HQ, 1)
-    L.append(f"  alignas(64) double CX[{hq1}][{HD + 1}], CY[{hq1}][{HD + 1}];")
-    L.append(f"  for (int q = 0; q < {HQ}; ++q) {{")
-    L.append(f"    for (int i = 0; i < {HD}; ++i) {{")
-    L.append(f"      const double p = S[q * {ND} + i] + S[q * {ND} + {ND - 1} - i];")
-    L.append(f"      const double m = S[q * {ND} + i] - S[q * {ND} + {ND - 1} - i];")
-    L.append(f"      CX[q][i] = {'m' if deriv else 'p'}; CY[q][i] = {'p' if deriv else 'm'};")
-    L.append("    }")
-    mid = f"2.0 * S[q * {ND} + {HD}]" if ODDD else "0.0"
-    L.append(f"    CX[q][{HD}] = {'0.0' if deriv else mid}; CY[q][{HD}] = {mid if deriv else '0.0'};")
-    L.append("  }")
-    L.append("  const T half = V::bcast_val(0.5);")
+    L += eo_table_view(NQ, ND, deriv)
     L.append(f"  for (int s = 0; s < n_spec; s += {KB}) {{")
     L.append(f"    const int nkb = (s + {KB} <= n_spec) ? {KB} : n_spec - s;")
     for b in range(KB):
@@ -314,10 +339,16 @@ def emit_eo2(W, NQ, ND, QB, KB, deriv, sched):
         L += body(32)
     L.append("  }")
     L.append("}")
+    L.append(unit_wrapper(name))
     return "\n".join(L)
 
 
-HEAD = """MFG_INLINE void {name}(const double* MFG_RESTRICT S, const double* MFG_RESTRICT u, double* MFG_RESTRICT v, int n_out, int n_in) {{
+# Every kernel body is a template on UNIT (n_in == 1: contracted index contiguous, the spectator
+# walk is a plain increment); the public function dispatches on n_in. Same as fixed.hpp: g++ -O3
+# otherwise versions some kernels for a unit stride on its own and not others.
+HEAD = """template <bool UNIT>
+MFG_INLINE void {name}_s(const double* MFG_RESTRICT S, const double* MFG_RESTRICT u, double* MFG_RESTRICT v, int n_out, int n_in_) {{
+  const int n_in = UNIT ? 1 : n_in_;
   using V = Vec<{W}>;
   using T = typename V::T;
   (void)sizeof(T);
@@ -325,6 +356,11 @@ HEAD = """MFG_INLINE void {name}(const double* MFG_RESTRICT S, const double* MFG
   const int n_spec = n_out * n_in;
   SpecWalk w(n_in);
 """
+
+
+def unit_wrapper(name):
+    return (f"MFG_INLINE void {name}(const double* MFG_RESTRICT S, const double* MFG_RESTRICT u, double* MFG_RESTRICT v, int n_out, int n_in) {{\n"
+            f"  if (n_in == 1) {name}_s<true>(S, u, v, n_out, 1); else {name}_s<false>(S, u, v, n_out, n_in);\n}}")
 
 
 def emit_direct(W, NQ, ND, QB, KB, bmem):
@@ -342,9 +378,12 @@ def emit_direct(W, NQ, ND, QB, KB, bmem):
     def block(rows, q0expr, indent):
         ind = " " * indent
         out = []
+        na = nsplit(rows * KB, ND)          # partial accumulators so the block keeps >= MIN_CHAINS chains
+        acc = lambda a, b, k: f"a{a}_{b}" + (f"_{k}" if na > 1 else "")
         for a in range(rows):
-            out.append(ind + "T " + ", ".join(f"a{a}_{b} = V::zero()" for b in range(KB)) + ";")
+            out.append(ind + "T " + ", ".join(f"{acc(a, b, k)} = V::zero()" for b in range(KB) for k in range(na)) + ";")
         for i in range(ND):
+            k = i % na
             out.append(ind + "{")
             for b in range(KB):
                 out.append(ind + f"  const T x{b} = V::load(up{b} + {i} * is);")
@@ -352,15 +391,16 @@ def emit_direct(W, NQ, ND, QB, KB, bmem):
                 sidx = f"({q0expr} + {a}) * {ND} + {i}"
                 if bmem:
                     for b in range(KB):
-                        out.append(ind + f"  a{a}_{b} = fma_b1to8(S + {sidx}, x{b}, a{a}_{b});")
+                        out.append(ind + f"  {acc(a, b, k)} = fma_b1to8(S + {sidx}, x{b}, {acc(a, b, k)});")
                 else:
                     out.append(ind + f"  const T s{a} = V::bcast(S + {sidx});")
                     for b in range(KB):
-                        out.append(ind + f"  a{a}_{b} = V::fma(s{a}, x{b}, a{a}_{b});")
+                        out.append(ind + f"  {acc(a, b, k)} = V::fma(s{a}, x{b}, {acc(a, b, k)});")
             out.append(ind + "}")
         for a in range(rows):
             for b in range(KB):
-                out.append(ind + f"V::store(vp{b} + (size_t)({q0expr} + {a}) * is, a{a}_{b});")
+                tot = " + ".join(acc(a, b, k) for k in range(na))
+                out.append(ind + f"V::store(vp{b} + (size_t)({q0expr} + {a}) * is, {tot});")
         return out
 
     if QFULL:
@@ -394,6 +434,7 @@ def emit_direct(W, NQ, ND, QB, KB, bmem):
         L.append("    }")
     L.append("  }")
     L.append("}")
+    L.append(unit_wrapper(dname(W, NQ, ND, QB, KB, bmem)))
     return "\n".join(L)
 
 
@@ -405,18 +446,7 @@ def emit_eo(W, NQ, ND, QB, KB, deriv, unroll_q=None, first_mul=FIRST_MUL):
     NI = HD + ODDD
     name = ename(W, NQ, ND, QB, KB, deriv)
     L = [HEAD.format(name=name, W=W)]
-    hq1 = max(HQ, 1)
-    L.append(f"  alignas(64) double CX[{hq1}][{HD + 1}], CY[{hq1}][{HD + 1}];")
-    L.append(f"  for (int q = 0; q < {HQ}; ++q) {{")
-    L.append(f"    for (int i = 0; i < {HD}; ++i) {{")
-    L.append(f"      const double p = S[q * {ND} + i] + S[q * {ND} + {ND - 1} - i];")
-    L.append(f"      const double m = S[q * {ND} + i] - S[q * {ND} + {ND - 1} - i];")
-    L.append(f"      CX[q][i] = {'m' if deriv else 'p'}; CY[q][i] = {'p' if deriv else 'm'};")
-    L.append("    }")
-    mid = f"2.0 * S[q * {ND} + {HD}]" if ODDD else "0.0"
-    L.append(f"    CX[q][{HD}] = {'0.0' if deriv else mid}; CY[q][{HD}] = {mid if deriv else '0.0'};")
-    L.append("  }")
-    L.append("  const T half = V::bcast_val(0.5);")
+    L += eo_table_view(NQ, ND, deriv)
     L.append(f"  for (int s = 0; s < n_spec; s += {KB}) {{")
     L.append(f"    const int nkb = (s + {KB} <= n_spec) ? {KB} : n_spec - s;")
     for b in range(KB):
@@ -446,40 +476,62 @@ def emit_eo(W, NQ, ND, QB, KB, deriv, unroll_q=None, first_mul=FIRST_MUL):
     def block(rows, q0expr, indent):
         ind = " " * indent
         out = []
+        na = nsplit(2 * rows * KB, NI)      # X and Y: 2*rows*KB chains; split the sum over i if fewer than MIN_CHAINS
+        sfx = lambda k: f"_{k}" if na > 1 else ""
         if first_mul:
             # Track K: the first term initialises each accumulator with a multiply
             # (3-operand, non-destructive) instead of an FMA onto a zero register.
             # Bit-identical: fma(c, e, 0) rounds c*e exactly like c*e.
             for a in range(rows):
-                out.append(ind + "T " + ", ".join(f"X{a}_{b}, Y{a}_{b}" for b in range(KB)) + ";")
+                out.append(ind + "T " + ", ".join(f"X{a}_{b}{sfx(k)}, Y{a}_{b}{sfx(k)}" for b in range(KB) for k in range(na)) + ";")
         else:
             for a in range(rows):
-                out.append(ind + "T " + ", ".join(f"X{a}_{b} = V::zero(), Y{a}_{b} = V::zero()" for b in range(KB)) + ";")
+                out.append(ind + "T " + ", ".join(f"X{a}_{b}{sfx(k)} = V::zero(), Y{a}_{b}{sfx(k)} = V::zero()" for b in range(KB) for k in range(na)) + ";")
+        seen = set()
         for i in range(NI):
+            k = i % na
             midterm = ODDD and i == HD
             for a in range(rows):
                 if not midterm or not deriv:
                     out.append(ind + f"{{ const T cx = V::bcast(&CX[{q0expr} + {a}][{i}]);")
                     for b in range(KB):
-                        if first_mul and i == 0:
-                            out.append(ind + f"  X{a}_{b} = cx * {xin(i, b)};")
+                        nm = f"X{a}_{b}{sfx(k)}"
+                        if first_mul and ("X", a, b, k) not in seen:
+                            out.append(ind + f"  {nm} = cx * {xin(i, b)};")
                         else:
-                            out.append(ind + f"  X{a}_{b} = V::fma(cx, {xin(i, b)}, X{a}_{b});")
+                            out.append(ind + f"  {nm} = V::fma(cx, {xin(i, b)}, {nm});")
+                        seen.add(("X", a, b, k))
                     out.append(ind + "}")
                 if not midterm or deriv:
                     out.append(ind + f"{{ const T cy = V::bcast(&CY[{q0expr} + {a}][{i}]);")
                     for b in range(KB):
-                        if first_mul and i == 0:
-                            out.append(ind + f"  Y{a}_{b} = cy * {yin(i, b)};")
+                        nm = f"Y{a}_{b}{sfx(k)}"
+                        if first_mul and ("Y", a, b, k) not in seen:
+                            out.append(ind + f"  {nm} = cy * {yin(i, b)};")
                         else:
-                            out.append(ind + f"  Y{a}_{b} = V::fma(cy, {yin(i, b)}, Y{a}_{b});")
+                            out.append(ind + f"  {nm} = V::fma(cy, {yin(i, b)}, {nm});")
+                        seen.add(("Y", a, b, k))
                     out.append(ind + "}")
+        # a partial accumulator that never received a term (first_mul) is zero
+        for a in range(rows):
+            for b in range(KB):
+                for ch in "XY":
+                    for k in range(na):
+                        if first_mul and (ch, a, b, k) not in seen:
+                            out.append(ind + f"{ch}{a}_{b}{sfx(k)} = V::zero();")
         for a in range(rows):
             for b in range(KB):
                 guard = f"if ({b} < nkb) " if b > 0 else ""
-                out.append(ind + f"{guard}{{ const int q = {q0expr} + {a};"
-                           f" V::store(vp{b} + (size_t)q * is, (X{a}_{b} + Y{a}_{b}) * half);"
-                           f" V::store(vp{b} + (size_t)({NQ - 1} - q) * is, (X{a}_{b} - Y{a}_{b}) * half); }}")
+                xs = " + ".join(f"X{a}_{b}{sfx(k)}" for k in range(na))
+                ys = " + ".join(f"Y{a}_{b}{sfx(k)}" for k in range(na))
+                if na > 1:
+                    out.append(ind + f"{guard}{{ const int q = {q0expr} + {a}; const T xs = {xs}, ys = {ys};"
+                               f" V::store(vp{b} + (size_t)q * is, xs + ys);"
+                               f" V::store(vp{b} + (size_t)({NQ - 1} - q) * is, xs - ys); }}")
+                else:
+                    out.append(ind + f"{guard}{{ const int q = {q0expr} + {a};"
+                               f" V::store(vp{b} + (size_t)q * is, X{a}_{b} + Y{a}_{b});"
+                               f" V::store(vp{b} + (size_t)({NQ - 1} - q) * is, X{a}_{b} - Y{a}_{b}); }}")
         return out
 
     HFULL = (HQ // QB) * QB
@@ -508,11 +560,15 @@ def emit_eo(W, NQ, ND, QB, KB, deriv, unroll_q=None, first_mul=FIRST_MUL):
             if ODDD and not deriv:
                 terms.append((f"S + {HQ * ND + HD}", f"E{HD}_{b}"))
             guard = f"if ({b} < nkb) " if b > 0 else ""
-            body = "T m = V::zero(); " + " ".join(f"m = V::fma(V::bcast({sp}), {x}, m);" for sp, x in terms)
-            L.append(f"      {guard}{{ {body} V::store(vp{b} + (size_t){HQ} * is, m); }}")
+            na = nsplit(KB, len(terms))     # the middle row has KB chains: split its sum over i
+            body = " ".join(f"T m{k} = V::zero();" for k in range(na)) + " " + \
+                " ".join(f"m{t % na} = V::fma(V::bcast({sp}), {x}, m{t % na});" for t, (sp, x) in enumerate(terms))
+            tot = " + ".join(f"m{k}" for k in range(na))
+            L.append(f"      {guard}{{ {body} V::store(vp{b} + (size_t){HQ} * is, {tot}); }}")
         L.append("    }")
     L.append("  }")
     L.append("}")
+    L.append(unit_wrapper(name))
     return "\n".join(L)
 
 
@@ -545,7 +601,9 @@ def main():
          "namespace mfg { namespace gen {",
          "using GenFn = void (*)(const double*, const double*, double*, int, int);",
          "// keep a value opaque to the optimiser (stops complete unrolling of short loops)",
+         "#ifndef MFG_OPAQUE",
          "#define MFG_OPAQUE(x) asm(\"\" : \"+r\"(x))",
+         "#endif",
          "#if defined(__AVX512F__)",
          "// FMA with an embedded {1to8} broadcast operand, forced (intrinsics get canonicalised)",
          "MFG_INLINE __m512d fma_b1to8(const double* s, __m512d x, __m512d acc) {",

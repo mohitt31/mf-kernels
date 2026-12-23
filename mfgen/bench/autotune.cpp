@@ -1,6 +1,7 @@
 // autotune.cpp - review row 5: the autotuning baseline the model has to beat.
 //
-// For every shape (W in {4, 8}, p = 1..8, n_q = p+2, n_d = p+1, middle pass, in cache, the
+// For every shape (W in {4, 8}, p = 1..8, n_q = p+2, n_d = p+1, x pass (n_out = n_q*n_d,
+// n_in = 1, contracted index contiguous), in cache, the
 // fair-comparison setup of test_tiled.cpp) it times EVERY fair candidate (direct fx_any and
 // even-odd eo_any tiles) and keeps the fastest: that is an exhaustive autotuner. It records the
 // tuning wall time (all candidate timings for that shape, calibration included) and, in a separate
@@ -12,6 +13,8 @@
 // --tune-reps: repetitions per candidate while tuning (default = --reps); a cheaper tuner uses fewer.
 // --check: correctness of every candidate vs the scalar reference only, no timing.
 // Output CSV rows: phase (tune|eval), W, p, kernel, role, median_s, gflops, tune_wall_s.
+#include "eo_basis.hpp"
+#include "provenance.hpp"
 #include "tiled.hpp"
 #include "fixed.hpp"
 #include <algorithm>
@@ -67,6 +70,7 @@ static void make_sym(std::vector<double>& S, int nq, int nd, std::mt19937_64& rn
       double a = S[q * nd + i], b = S[(nq - 1 - q) * nd + (nd - 1 - i)];
       S[q * nd + i] = S[(nq - 1 - q) * nd + (nd - 1 - i)] = 0.5 * (a + b);
     }
+  mfg::eo_extend(S, nq, nd);   // even-odd tables, once per matrix
 }
 
 struct Shape {
@@ -159,7 +163,7 @@ int main(int argc, char** argv) {
   std::map<std::pair<int, int>, std::map<std::string, std::string>> picks;
   if (picks_path) picks = read_picks(picks_path, rules);
   FILE* f = csv ? fopen(csv, "w") : nullptr;
-  if (f) fprintf(f, "phase,W,p,kernel,role,median_s,gflops,tune_wall_s\n");
+  if (f) fprintf(f, "phase,W,p,kernel,role,median_s,gflops,tune_wall_s,%s\n", mfg::prov::header());
   const double min_block_s = 0.02;
   double total_tune = 0;
   for (int W : {4, 8}) {
@@ -186,8 +190,8 @@ int main(int argc, char** argv) {
       total_tune += wall;
       const K* best = *std::min_element(cand.begin(), cand.end(), [&](const K* a, const K* b) { return tmed[a->name] < tmed[b->name]; });
       for (const K* k : cand)
-        if (f) fprintf(f, "tune,%d,%d,%s,%s,%.6e,%.4f,%.4f\n", W, p, k->name, k == best ? "autotuner_pick" : "candidate",
-                       tmed[k->name], fl / tmed[k->name] * 1e-9, wall);
+        if (f) fprintf(f, "tune,%d,%d,%s,%s,%.6e,%.4f,%.4f,%s\n", W, p, k->name, k == best ? "autotuner_pick" : "candidate",
+                       tmed[k->name], fl / tmed[k->name] * 1e-9, wall, mfg::prov::row().c_str());
       // ---- evaluate: tuner pick and model picks, interleaved round-robin (same clock for all)
       std::vector<std::pair<std::string, const K*>> roles = {{"autotuner", best}};
       for (const auto& r : rules) {
@@ -200,7 +204,7 @@ int main(int argc, char** argv) {
         for (size_t i = 0; i < roles.size(); ++i) ts[i].push_back(one_block(*roles[i].second, sh, inner[roles[i].second->name]));
       for (size_t i = 0; i < roles.size(); ++i) {
         double m = median(ts[i]);
-        if (f) fprintf(f, "eval,%d,%d,%s,%s,%.6e,%.4f,\n", W, p, roles[i].second->name, roles[i].first.c_str(), m, fl / m * 1e-9);
+        if (f) fprintf(f, "eval,%d,%d,%s,%s,%.6e,%.4f,,%s\n", W, p, roles[i].second->name, roles[i].first.c_str(), m, fl / m * 1e-9, mfg::prov::row().c_str());
       }
       printf("W=%d p=%d: tuned %zu candidates in %.2f s, pick %s\n", W, p, cand.size(), wall, best->name);
       free(sh.u); free(sh.v);

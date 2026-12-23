@@ -15,6 +15,8 @@
 //       -Imfgen/kernels -Imfgen/kernels/gen mfgen/bench/cg_bp3.cpp -o cg_bp3
 // Run:  ./cg_bp3 [--target 200000] [--pmin 1] [--pmax 8] [--tol 1e-10] [--maxit 2000]
 //                [--variant naive,fx_eo4q2k2,mfgen_gen,col_t4q2k4,col_eo4q2k2,col_mfgen_gen] [--csv out.csv] [--n 4 (fixed mesh, error must fall with p)]
+#include "eo_basis.hpp"
+#include "provenance.hpp"
 #include "numerics.hpp"
 #include "apply_1d.hpp"
 #include "bp_operator.hpp"
@@ -72,7 +74,7 @@ int main(int argc, char** argv) {
   for (const auto& v : all) if (strstr(var_sel, v.name)) variants.push_back(v);
   if (variants.empty() || strcmp(variants[0].name, "naive")) variants.insert(variants.begin(), all[0]);   // reference first
   FILE* f = csv ? fopen(csv, "w") : nullptr;
-  if (f) fprintf(f, "p,n,elems,ndofs,variant,iters,rel_residual,err_max,err_rms,s_per_iter,max_diff_vs_naive\n");
+  if (f) fprintf(f, "p,n,elems,ndofs,variant,iters,rel_residual,err_max,err_rms,s_per_iter,max_diff_vs_naive,%s\n", mfg::prov::header());
   printf("%-3s %-4s %-9s %-11s %6s %10s %10s %10s %11s %10s\n", "p", "n", "ndofs", "variant", "iters", "relres",
          "err_max", "err_rms", "s/iter", "diff");
   const int lanes = mfk::lanes;
@@ -99,6 +101,7 @@ int main(int argc, char** argv) {
     mfg::build_colloc_D(qx, Dc, Dct);
     std::vector<double> Bt(nd * nq), dBt(nd * nq);
     for (int i = 0; i < nd; ++i) for (int q = 0; q < nq; ++q) { Bt[i * nq + q] = B[q * nd + i]; dBt[i * nq + q] = dB[q * nd + i]; }
+    mfg::eo_extend(B, nq, nd); mfg::eo_extend(dB, nq, nd); mfg::eo_extend(Bt, nd, nq); mfg::eo_extend(dBt, nd, nq);   // setup, once
     const double h = 1.0 / n, detJ = std::pow(h * 0.5, 3), mscale = h * 0.5;
     std::vector<double> qd1((size_t)nq3 * lanes), qd6((size_t)nq3 * 6 * lanes);
     for (int q1 = 0; q1 < nq; ++q1) for (int q2 = 0; q2 < nq; ++q2) for (int q3 = 0; q3 < nq; ++q3) {
@@ -200,7 +203,7 @@ int main(int argc, char** argv) {
       const bool same = diff <= 1e-8 * std::max(1.0, emax);
       if (!conv || !same) { ++fails; printf("FAIL p=%d %s: converged=%d same_as_naive=%d\n", p, V.name, conv, same); }
       printf("%-3d %-4d %-9ld %-11s %6d %10.2e %10.3e %10.3e %11.4e %10.2e\n", p, n, ndofs, V.name, it, relres, emax, erms, spi, diff);
-      if (f) fprintf(f, "%d,%d,%ld,%ld,%s,%d,%.6e,%.6e,%.6e,%.6e,%.3e\n", p, n, nelem, ndofs, V.name, it, relres, emax, erms, spi, diff);
+      if (f) fprintf(f, "%d,%d,%ld,%ld,%s,%d,%.6e,%.6e,%.6e,%.6e,%.3e,%s\n", p, n, nelem, ndofs, V.name, it, relres, emax, erms, spi, diff, mfg::prov::row().c_str());
       if (V.Mv == nullptr) {   // naive: the convergence check across p uses it
         if (p > pmin && emax > prev_err && n >= 4) printf("note: error did not fall from p=%d to p=%d (%.3e -> %.3e)\n", p - 1, p, prev_err, emax);
         prev_err = emax;

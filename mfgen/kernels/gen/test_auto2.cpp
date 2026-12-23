@@ -4,6 +4,7 @@
 #ifndef MFG_TEST_W
 #define MFG_TEST_W 4
 #endif
+#include "../eo_basis.hpp"
 #if MFG_TEST_W == 4
 #include "mfgen_auto2_W4.hpp"
 #else
@@ -38,6 +39,7 @@ static void make_S(std::vector<double>& S, int nq, int nd, int kind, std::mt1993
       if (kind == 1) S[q2 * nd + i2] = x;
       else { S[q2 * nd + i2] = -x; if (q == q2 && i == i2) S[q * nd + i] = 0.0; }
     }
+  mfg::eo_extend(S, nq, nd);
 }
 
 int main() {

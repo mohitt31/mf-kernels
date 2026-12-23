@@ -4,6 +4,7 @@
 // derivatives an anti-centrosymmetric S (the even-odd preconditions).
 // Build (both widths):  g++/clang++ -O3 -march=skylake-avx512 -std=c++17 -Imfgen/kernels
 // AVX2-only build:      ... -march=skylake  (registry8 compiled out)
+#include "../eo_basis.hpp"
 #include "gen/gen_kernels.hpp"
 #include <cmath>
 #include <cstdio>
@@ -32,6 +33,7 @@ static int run(const gen::GenKernel* reg, size_t nreg, std::mt19937_64& rng, lon
         S[q2 * ND + i2] = sg * S[q * ND + i];
       }
     }
+    mfg::eo_extend(S, NQ, ND);
     const int a = (NQ > ND) ? NQ : ND, b = (NQ > ND) ? ND : NQ;   // nq, nd of the operator
     const int geo[][2] = {{b * b, 1}, {b, a}, {1, a * a}, {a * a, 1}, {a, b}, {1, b * b}, {3, 7}, {1, 5}, {2, 1}};
     for (auto& g : geo) {

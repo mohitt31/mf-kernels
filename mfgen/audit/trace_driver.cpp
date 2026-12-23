@@ -3,6 +3,7 @@
 // call with ptrace and records every RIP. audit_eo.py maps the RIPs to the
 // disassembly and replays the executed sequence through llvm-mca (skylake-avx512).
 // Usage: trace_driver <kernel_symbol> <NQ> <ND> <n_in> <out.rip>
+#include "../kernels/eo_basis.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -33,6 +34,7 @@ int main(int argc, char** argv) {
     double a = S[q * ND + i], b = S[(NQ - 1 - q) * ND + ND - 1 - i];
     S[q * ND + i] = S[(NQ - 1 - q) * ND + ND - 1 - i] = 0.5 * (a + b);
   }
+  mfg::eo_extend(S, NQ, ND);
   double* u = (double*)aligned_alloc(64, (size_t)ND * ni * 8 * 8 + 64);
   double* v = (double*)aligned_alloc(64, (size_t)NQ * ni * 8 * 8 + 64);
   for (size_t j = 0; j < (size_t)ND * ni * 8; ++j) u[j] = d(rng);
