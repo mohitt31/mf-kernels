@@ -1,0 +1,14 @@
+useful GFLOP/s (unpadded)    p=   1       2       3       4       5       6       7       8
+neon_bcast_k2         ok      ok      ok      ok      ok      ok      ok      ok
+neon_scalar_k2        ok      ok      ok      ok      ok      ok      ok      ok
+neon_perm_k2          ok      ok      ok      ok      ok      ok      ok      ok
+neon_lane_k2          ok      ok      ok      ok      ok      ok      ok      ok
+neon_bcast_k4         ok      ok      ok      ok      ok      ok      ok      ok
+neon_scalar_k4        ok      ok      ok      ok      ok      ok      ok      ok
+neon_perm_k4          ok      ok      ok      ok      ok      ok      ok      ok
+neon_lane_k4          ok      ok      ok      ok      ok      ok      ok      ok
+neon_bcast_k8         ok      ok      ok      ok      ok      ok      ok      ok
+neon_scalar_k8        ok      ok      ok      ok      ok      ok      ok      ok
+neon_perm_k8          ok      ok      ok      ok      ok      ok      ok      ok
+neon_lane_k8          ok      ok      ok      ok      ok      ok      ok      ok
+correctness: all pass

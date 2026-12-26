@@ -1,0 +1,24 @@
+date: 2026-12-26T14:25:08Z
+git: 4cef0c7de3189f9985071679e605b63fe1c7ad48
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+cpu: Apple M4
+hw.ncpu: 10
+hw.perflevel0.physicalcpu: 4
+hw.perflevel1.physicalcpu: 6
+hw.memsize: 17179869184
+hw.perflevel0.l1dcachesize: 131072
+hw.perflevel0.l2cachesize: 16777216
+hw.l1dcachesize: 65536
+hw.l2cachesize: 4194304
+hw.cachelinesize: 128
+hw.optional.arm.FEAT_SME: 1
+hw.optional.arm.FEAT_BF16: 1
+power: Now drawing from 'AC Power'  -InternalBattery-0 (id=22806627)	11%; charging; (no estimate) present: true 
+lowpowermode: 0
+Apple clang version 21.0.0 (clang-2100.1.1.101)
+Target: arm64-apple-darwin27.2.0
+Thread model: posix
+InstalledDir: /Library/Developer/CommandLineTools/usr/bin
+flags: -O3 -mcpu=apple-m4 -std=c++17 -DNDEBUG

@@ -1,0 +1,57 @@
+==== frozen_pred_m4_v1n_1.{txt,csv}, model v1.1, rules: PREREG_v2 as written in the frozen file
+0) frozen inputs (verified)
+  OK   results/frozen_pred_m4_v1n_1.txt
+  OK   results/frozen_pred_m4_v1n_1.csv
+  OK   heldout/predict_v1_1.py
+  OK   heldout/predict_heldout.py
+  OK   model/model_v1_1.py
+  OK   model/model_v1.py
+  OK   model/model_v0.py
+  OK   gen/mfgen.py
+  OK   model/model_v1n_1.py
+  OK   model/model_v1n.py
+  OK   results/PREREG_v2.md
+  OK   machines/apple_m4_v1n.yaml
+  OK   predict_v1_1.py m4 reproduces frozen_pred_m4_v1n_1.txt
+  OK   predict_v1_1.py m4 reproduces frozen_pred_m4_v1n_1.csv
+tie margin m = 0.03 (from the frozen file), secondary 0.05
+
+O) full element operator, even-odd / direct (bench_op_neon), three-way; X) crossover
+   apple-clang BP1: model 7/8  | always even-odd 5/8, always direct 2/8, even-odd p>=2 6/8, even-odd p>=3 7/8, even-odd p>=9 2/8, best threshold (oracle, p>=3) 7/8  -> claim does NOT hold (must beat every reference)
+      measured calls D D T E E E E E   predicted D D D E E E E E
+      X crossover: predicted first-win 4, always-wins 4; measured first-win 4, always-wins 4
+   apple-clang BP3: model 6/8  | always even-odd 4/8, always direct 2/8, even-odd p>=2 5/8, even-odd p>=3 6/8, even-odd p>=9 2/8, best threshold (oracle, p>=3) 6/8  -> claim does NOT hold (must beat every reference)
+      measured calls D D T T E E E E   predicted D D D E E E E E
+      X crossover: predicted first-win 4, always-wins 4; measured first-win 4, always-wins 4
+
+W1-W3) within_bench_neon; L1-L2) layout_bench_neon (three-way)
+   L1 references: always C 3/8, always W 2/8
+   W1: 9/24 hits
+   W2: 12/24 hits
+   W3: 1/24 hits
+   L1: 6/8 hits
+   L2: 7/8 hits
+
+==== frozen_pred_m4_v1.txt, model v1, v1-era rules of compare_frozen.py (the file states no rules of its own)
+0) frozen inputs (verified)
+  OK   results/frozen_pred_m4_v1.txt
+  OK   heldout/predict_heldout.py
+  OK   model/model_v1.py
+  OK   model/model_v0.py
+  OK   machines/apple_m4.yaml
+R1 rule on the full-operator even-odd / direct ratio (section 4)
+   apple-clang BP1: R1 5/8 (class only 4/8)  | trivial, class only: always even-odd 4/8, always direct 2/8, threshold p>=3 6/8
+      R2 crossover: pred 4, meas 4 -> HIT
+   apple-clang BP3: R1 4/8 (class only 4/8)  | trivial, class only: always even-odd 4/8, always direct 2/8, threshold p>=3 6/8
+      R2 crossover: pred 4, meas 4 -> HIT
+
+SUMMARY (hits / decidable; NO DATA not counted; REPORTED/REF rows are not hit rules)
+   v1    R1-op     apple-clang    9 /  16
+   v1    R2        apple-clang    2 /   2
+   v1.1  L1        apple-clang    6 /   8
+   v1.1  L2        apple-clang    7 /   8
+   v1.1  O         apple-clang   13 /  16
+   v1.1  W1        apple-clang    9 /  24
+   v1.1  W2        apple-clang   12 /  24
+   v1.1  W3        apple-clang    1 /  24
+wrote /Users/mohit/mf-kernels-m4/results_m4/20261226_195508/verdict_m4_v1_1.csv

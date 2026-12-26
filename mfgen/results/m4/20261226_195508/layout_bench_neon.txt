@@ -1,0 +1,14 @@
+BP1 mass operator, NEON W=2, useful GFLOP/s per element                 p=   1       2       3       4       5       6       7       8
+ws KiB cross  W=2                1.6     4.2     8.7    15.8    26.0    39.8    57.9    80.8
+ws KiB within W=2                1.0     2.2     5.0     8.3    14.4    20.7    31.3    41.6
+cross  neon_q2k4              26.06   33.47   41.66   47.15   47.77   47.98   37.27   49.91
+cross  neon_q4k2              24.53   40.24   40.92   44.89   47.89   46.76   46.16   47.28
+within neon_bcast_k2          16.82   38.41   35.13   42.27   42.41   46.64   43.71   47.01
+within neon_bcast_k4          17.19   39.54   34.51   43.61   42.41   48.33   43.51   48.41
+within neon_scalar_k2         19.22   39.12   34.69   47.74   44.73   46.90   47.23   48.05
+within neon_scalar_k4         18.92   41.81   36.32   46.00   44.76   49.32   45.78   49.50
+within neon_perm_k2           17.94   38.29   34.52   44.48   42.90   47.91   44.69   46.50
+within neon_perm_k4           18.53   39.92   35.93   42.73   43.20   50.00   42.42   48.85
+within neon_lane_k2           18.02   40.61   35.70   46.03   43.73   48.59   44.37   49.94
+within neon_lane_k4           19.13   41.03   34.85   46.51   44.05   48.73   43.97   47.71
+correctness: all pass

@@ -1,0 +1,12 @@
+BP1 mass operator, NEON W=2, correctness only                 p=   1       2       3       4       5       6       7       8
+cross  neon_q2k4                 ok      ok      ok      ok      ok      ok      ok      ok
+cross  neon_q4k2                 ok      ok      ok      ok      ok      ok      ok      ok
+within neon_bcast_k2             ok      ok      ok      ok      ok      ok      ok      ok
+within neon_bcast_k4             ok      ok      ok      ok      ok      ok      ok      ok
+within neon_scalar_k2            ok      ok      ok      ok      ok      ok      ok      ok
+within neon_scalar_k4            ok      ok      ok      ok      ok      ok      ok      ok
+within neon_perm_k2              ok      ok      ok      ok      ok      ok      ok      ok
+within neon_perm_k4              ok      ok      ok      ok      ok      ok      ok      ok
+within neon_lane_k2              ok      ok      ok      ok      ok      ok      ok      ok
+within neon_lane_k4              ok      ok      ok      ok      ok      ok      ok      ok
+correctness: all pass

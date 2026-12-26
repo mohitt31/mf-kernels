@@ -1,0 +1,106 @@
+0) frozen inputs
+  OK   results/frozen_pred_m4_v1n.txt
+  OK   results/frozen_pred_m4_v1n.csv
+  OK   heldout/predict_m4_v1n.py
+  OK   model/model_v1n.py
+  OK   model/model_v1.py
+  OK   model/model_v0.py
+  OK   machines/apple_m4_v1n.yaml
+  OK   render() reproduces frozen_pred_m4_v1n.txt
+  OK   render() reproduces frozen_pred_m4_v1n.csv
+1) per case
+  W1 k2 p1    MISS  predicted bcast, measured best perm (0.76)
+  W2 k2 p1    MISS  lane/perm measured 0.71
+  W3 k2 p1    MISS  bcast/scalar measured 0.80
+  W1 k2 p2    MISS  predicted bcast, measured best scalar (0.84)
+  W2 k2 p2    HIT   lane/perm measured 1.01
+  W3 k2 p2    MISS  bcast/scalar measured 0.84
+  W1 k2 p3    MISS  predicted bcast, measured best lane (0.78)
+  W2 k2 p3    HIT   lane/perm measured 1.27
+  W3 k2 p3    MISS  bcast/scalar measured 0.81
+  W1 k2 p4    MISS  predicted bcast, measured best lane (0.74)
+  W2 k2 p4    HIT   lane/perm measured 1.29
+  W3 k2 p4    MISS  bcast/scalar measured 0.75
+  W1 k2 p5    MISS  predicted bcast, measured best lane (0.79)
+  W2 k2 p5    HIT   lane/perm measured 1.39
+  W3 k2 p5    MISS  bcast/scalar measured 0.85
+  W1 k2 p6    MISS  predicted bcast, measured best scalar (0.78)
+  W2 k2 p6    HIT   lane/perm measured 1.25
+  W3 k2 p6    MISS  bcast/scalar measured 0.78
+  W1 k2 p7    MISS  predicted bcast, measured best scalar (0.82)
+  W2 k2 p7    HIT   lane/perm measured 1.09
+  W3 k2 p7    MISS  bcast/scalar measured 0.82
+  W1 k2 p8    MISS  predicted bcast, measured best lane (0.88)
+  W2 k2 p8    HIT   lane/perm measured 1.09
+  W3 k2 p8    MISS  bcast/scalar measured 0.88
+  W1 k4 p1    MISS  predicted bcast, measured best lane (0.93)
+  W2 k4 p1    HIT   lane/perm measured 1.09
+  W3 k4 p1    MISS  bcast/scalar measured 1.33
+  W1 k4 p2    MISS  predicted bcast, measured best scalar (0.76)
+  W2 k4 p2    HIT   lane/perm measured 1.22
+  W3 k4 p2    MISS  bcast/scalar measured 0.76
+  W1 k4 p3    MISS  predicted bcast, measured best lane (0.77)
+  W2 k4 p3    HIT   lane/perm measured 1.28
+  W3 k4 p3    MISS  bcast/scalar measured 0.79
+  W1 k4 p4    MISS  predicted bcast, measured best lane (0.74)
+  W2 k4 p4    HIT   lane/perm measured 1.28
+  W3 k4 p4    MISS  bcast/scalar measured 0.75
+  W1 k4 p5    MISS  predicted bcast, measured best lane (0.83)
+  W2 k4 p5    HIT   lane/perm measured 1.16
+  W3 k4 p5    MISS  bcast/scalar measured 0.85
+  W1 k4 p6    MISS  predicted bcast, measured best scalar (0.82)
+  W2 k4 p6    HIT   lane/perm measured 1.16
+  W3 k4 p6    MISS  bcast/scalar measured 0.82
+  W1 k4 p7    MISS  predicted bcast, measured best scalar (0.95)
+  W2 k4 p7    HIT   lane/perm measured 0.97
+  W3 k4 p7    HIT   bcast/scalar measured 0.95
+  W1 k4 p8    MISS  predicted bcast, measured best lane (0.91)
+  W2 k4 p8    HIT   lane/perm measured 1.06
+  W3 k4 p8    HIT   bcast/scalar measured 0.95
+  W1 k8 p1    MISS  predicted bcast, measured best lane (0.72)
+  W2 k8 p1    HIT   lane/perm measured 1.38
+  W3 k8 p1    MISS  bcast/scalar measured 0.73
+  W1 k8 p2    MISS  predicted bcast, measured best scalar (0.72)
+  W2 k8 p2    HIT   lane/perm measured 1.45
+  W3 k8 p2    MISS  bcast/scalar measured 0.72
+  W1 k8 p3    HIT   predicted bcast, measured best lane (0.96)
+  W2 k8 p3    HIT   lane/perm measured 1.21
+  W3 k8 p3    HIT   bcast/scalar measured 1.04
+  W1 k8 p4    MISS  predicted bcast, measured best lane (0.91)
+  W2 k8 p4    HIT   lane/perm measured 1.15
+  W3 k8 p4    HIT   bcast/scalar measured 1.04
+  W1 k8 p5    HIT   predicted bcast, measured best bcast (1.00)
+  W2 k8 p5    HIT   lane/perm measured 1.08
+  W3 k8 p5    MISS  bcast/scalar measured 1.13
+  W1 k8 p6    HIT   predicted bcast, measured best bcast (1.00)
+  W2 k8 p6    HIT   lane/perm measured 1.13
+  W3 k8 p6    MISS  bcast/scalar measured 1.16
+  W1 k8 p7    MISS  predicted bcast, measured best lane (0.79)
+  W2 k8 p7    HIT   lane/perm measured 1.38
+  W3 k8 p7    MISS  bcast/scalar measured 1.14
+  W1 k8 p8    MISS  predicted bcast, measured best lane (0.80)
+  W2 k8 p8    HIT   lane/perm measured 1.41
+  W3 k8 p8    HIT   bcast/scalar measured 1.03
+  L1 p1       HIT   predicted cross, measured cross (1.00)
+  L2 p1       MISS  predicted neon_bcast_k4, measured best neon_scalar_k2 (0.89)
+  L1 p2       HIT   predicted cross, measured within (0.96)
+  L2 p2       MISS  predicted neon_bcast_k4, measured best neon_scalar_k4 (0.95)
+  L1 p3       HIT   predicted cross, measured cross (1.00)
+  L2 p3       HIT   predicted neon_bcast_k4, measured best neon_scalar_k4 (0.95)
+  L1 p4       HIT   predicted cross, measured within (0.99)
+  L2 p4       MISS  predicted neon_bcast_k4, measured best neon_scalar_k2 (0.91)
+  L1 p5       HIT   predicted cross, measured cross (1.00)
+  L2 p5       MISS  predicted neon_bcast_k4, measured best neon_scalar_k4 (0.95)
+  L1 p6       HIT   predicted within, measured within (1.00)
+  L2 p6       HIT   predicted neon_bcast_k4, measured best neon_perm_k4 (0.97)
+  L1 p7       HIT   predicted cross, measured within (0.98)
+  L2 p7       MISS  predicted neon_bcast_k4, measured best neon_scalar_k2 (0.92)
+  L1 p8       HIT   predicted within, measured within (1.00)
+  L2 p8       HIT   predicted neon_bcast_k4, measured best neon_lane_k2 (0.97)
+2) summary (rules as frozen in results/frozen_pred_m4_v1n.txt)
+  L1: 8/8 hits
+  L2: 3/8 hits
+  W1: 3/24 hits
+  W2: 23/24 hits
+  W3: 5/24 hits
+wrote /Users/mohit/mf-kernels-m4/results_m4/20261226_195508/verdict_m4_v1n.csv

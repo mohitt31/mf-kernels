@@ -1,0 +1,129 @@
+file,rule,compiler,case,predicted,measured,verdict,note
+v1.1,O,apple-clang,BP1 p=1,D,0.8899,HIT,"measured D (range 0.890-0.890, n=1); at 0.05: D"
+v1.1,O,apple-clang,BP1 p=2,D,0.844,HIT,"measured D (range 0.844-0.844, n=1); at 0.05: D"
+v1.1,O,apple-clang,BP1 p=3,D,0.9805,MISS,"measured T (range 0.980-0.980, n=1); at 0.05: T"
+v1.1,O,apple-clang,BP1 p=4,E,1.0404,HIT,"measured E (range 1.040-1.040, n=1); at 0.05: T"
+v1.1,O,apple-clang,BP1 p=5,E,1.0629,HIT,"measured E (range 1.063-1.063, n=1); at 0.05: E"
+v1.1,O,apple-clang,BP1 p=6,E,1.1804,HIT,"measured E (range 1.180-1.180, n=1); at 0.05: E"
+v1.1,O,apple-clang,BP1 p=7,E,1.3703,HIT,"measured E (range 1.370-1.370, n=1); at 0.05: E"
+v1.1,O,apple-clang,BP1 p=8,E,1.2236,HIT,"measured E (range 1.224-1.224, n=1); at 0.05: E"
+v1.1,O-headline,apple-clang,BP1,7/8,,FAILS,"always even-odd 5/8; always direct 2/8; even-odd p>=2 6/8; even-odd p>=3 7/8; even-odd p>=9 2/8; best threshold (oracle, p>=3) 7/8"
+v1.1,X,apple-clang,BP1,"first 4, always 4","first 4, always 4",REPORTED,
+v1.1,O,apple-clang,BP3 p=1,D,0.8918,HIT,"measured D (range 0.892-0.892, n=1); at 0.05: D"
+v1.1,O,apple-clang,BP3 p=2,D,0.8697,HIT,"measured D (range 0.870-0.870, n=1); at 0.05: D"
+v1.1,O,apple-clang,BP3 p=3,D,0.9898,MISS,"measured T (range 0.990-0.990, n=1); at 0.05: T"
+v1.1,O,apple-clang,BP3 p=4,E,1.0294,MISS,"measured T (range 1.029-1.029, n=1); at 0.05: T"
+v1.1,O,apple-clang,BP3 p=5,E,1.0631,HIT,"measured E (range 1.063-1.063, n=1); at 0.05: E"
+v1.1,O,apple-clang,BP3 p=6,E,1.1497,HIT,"measured E (range 1.150-1.150, n=1); at 0.05: E"
+v1.1,O,apple-clang,BP3 p=7,E,1.3659,HIT,"measured E (range 1.366-1.366, n=1); at 0.05: E"
+v1.1,O,apple-clang,BP3 p=8,E,1.2726,HIT,"measured E (range 1.273-1.273, n=1); at 0.05: E"
+v1.1,O-headline,apple-clang,BP3,6/8,,FAILS,"always even-odd 4/8; always direct 2/8; even-odd p>=2 5/8; even-odd p>=3 6/8; even-odd p>=9 2/8; best threshold (oracle, p>=3) 6/8"
+v1.1,X,apple-clang,BP3,"first 4, always 4","first 4, always 4",REPORTED,
+v1.1,W1,apple-clang,k2 p=1,T,,MISS,measured perm
+v1.1,W2,apple-clang,k2 p=1,T,,MISS,measured P
+v1.1,W3,apple-clang,k2 p=1,T,,MISS,measured S
+v1.1,W1,apple-clang,k2 p=2,T,,MISS,measured scalar
+v1.1,W2,apple-clang,k2 p=2,T,,HIT,measured T
+v1.1,W3,apple-clang,k2 p=2,T,,MISS,measured S
+v1.1,W1,apple-clang,k2 p=3,T,,MISS,measured lane
+v1.1,W2,apple-clang,k2 p=3,T,,MISS,measured L
+v1.1,W3,apple-clang,k2 p=3,T,,MISS,measured S
+v1.1,W1,apple-clang,k2 p=4,T,,HIT,measured T
+v1.1,W2,apple-clang,k2 p=4,T,,MISS,measured L
+v1.1,W3,apple-clang,k2 p=4,T,,MISS,measured S
+v1.1,W1,apple-clang,k2 p=5,T,,MISS,measured lane
+v1.1,W2,apple-clang,k2 p=5,T,,MISS,measured L
+v1.1,W3,apple-clang,k2 p=5,T,,MISS,measured S
+v1.1,W1,apple-clang,k2 p=6,T,,HIT,measured T
+v1.1,W2,apple-clang,k2 p=6,T,,MISS,measured L
+v1.1,W3,apple-clang,k2 p=6,T,,MISS,measured S
+v1.1,W1,apple-clang,k2 p=7,T,,MISS,measured scalar
+v1.1,W2,apple-clang,k2 p=7,T,,MISS,measured L
+v1.1,W3,apple-clang,k2 p=7,T,,MISS,measured S
+v1.1,W1,apple-clang,k2 p=8,T,,HIT,measured T
+v1.1,W2,apple-clang,k2 p=8,T,,MISS,measured L
+v1.1,W3,apple-clang,k2 p=8,T,,MISS,measured S
+v1.1,W1,apple-clang,k4 p=1,T,,MISS,measured lane
+v1.1,W2,apple-clang,k4 p=1,T,,MISS,measured L
+v1.1,W3,apple-clang,k4 p=1,T,,MISS,measured B
+v1.1,W1,apple-clang,k4 p=2,T,,MISS,measured scalar
+v1.1,W2,apple-clang,k4 p=2,T,,MISS,measured L
+v1.1,W3,apple-clang,k4 p=2,T,,MISS,measured S
+v1.1,W1,apple-clang,k4 p=3,T,,HIT,measured T
+v1.1,W2,apple-clang,k4 p=3,T,,MISS,measured L
+v1.1,W3,apple-clang,k4 p=3,T,,MISS,measured S
+v1.1,W1,apple-clang,k4 p=4,T,,HIT,measured T
+v1.1,W2,apple-clang,k4 p=4,T,,MISS,measured L
+v1.1,W3,apple-clang,k4 p=4,T,,MISS,measured S
+v1.1,W1,apple-clang,k4 p=5,T,,HIT,measured T
+v1.1,W2,apple-clang,k4 p=5,L,,HIT,measured L
+v1.1,W3,apple-clang,k4 p=5,T,,MISS,measured S
+v1.1,W1,apple-clang,k4 p=6,T,,HIT,measured T
+v1.1,W2,apple-clang,k4 p=6,L,,HIT,measured L
+v1.1,W3,apple-clang,k4 p=6,T,,MISS,measured S
+v1.1,W1,apple-clang,k4 p=7,T,,MISS,measured scalar
+v1.1,W2,apple-clang,k4 p=7,L,,MISS,measured T
+v1.1,W3,apple-clang,k4 p=7,T,,MISS,measured S
+v1.1,W1,apple-clang,k4 p=8,T,,MISS,measured lane
+v1.1,W2,apple-clang,k4 p=8,L,,HIT,measured L
+v1.1,W3,apple-clang,k4 p=8,T,,MISS,measured S
+v1.1,W1,apple-clang,k8 p=1,T,,HIT,measured T
+v1.1,W2,apple-clang,k8 p=1,L,,HIT,measured L
+v1.1,W3,apple-clang,k8 p=1,T,,MISS,measured S
+v1.1,W1,apple-clang,k8 p=2,T,,HIT,measured T
+v1.1,W2,apple-clang,k8 p=2,L,,HIT,measured L
+v1.1,W3,apple-clang,k8 p=2,T,,MISS,measured S
+v1.1,W1,apple-clang,k8 p=3,T,,MISS,measured lane
+v1.1,W2,apple-clang,k8 p=3,L,,HIT,measured L
+v1.1,W3,apple-clang,k8 p=3,T,,MISS,measured B
+v1.1,W1,apple-clang,k8 p=4,T,,MISS,measured lane
+v1.1,W2,apple-clang,k8 p=4,L,,HIT,measured L
+v1.1,W3,apple-clang,k8 p=4,T,,MISS,measured B
+v1.1,W1,apple-clang,k8 p=5,T,,MISS,measured bcast
+v1.1,W2,apple-clang,k8 p=5,L,,HIT,measured L
+v1.1,W3,apple-clang,k8 p=5,T,,MISS,measured B
+v1.1,W1,apple-clang,k8 p=6,T,,MISS,measured bcast
+v1.1,W2,apple-clang,k8 p=6,L,,HIT,measured L
+v1.1,W3,apple-clang,k8 p=6,T,,MISS,measured B
+v1.1,W1,apple-clang,k8 p=7,T,,MISS,measured lane
+v1.1,W2,apple-clang,k8 p=7,L,,HIT,measured L
+v1.1,W3,apple-clang,k8 p=7,T,,MISS,measured B
+v1.1,W1,apple-clang,k8 p=8,T,,MISS,measured lane
+v1.1,W2,apple-clang,k8 p=8,L,,HIT,measured L
+v1.1,W3,apple-clang,k8 p=8,T,,HIT,measured T
+v1.1,L1,apple-clang,p=1,C,0.7376,HIT,measured C
+v1.1,L2,apple-clang,p=1,T,,HIT,measured T
+v1.1,L1,apple-clang,p=2,C,1.0388,MISS,measured W
+v1.1,L2,apple-clang,p=2,T,,HIT,measured T
+v1.1,L1,apple-clang,p=3,C,0.8718,HIT,measured C
+v1.1,L2,apple-clang,p=3,T,,HIT,measured T
+v1.1,L1,apple-clang,p=4,T,1.0126,HIT,measured T
+v1.1,L2,apple-clang,p=4,T,,HIT,measured T
+v1.1,L1,apple-clang,p=5,C,0.9346,HIT,measured C
+v1.1,L2,apple-clang,p=5,T,,HIT,measured T
+v1.1,L1,apple-clang,p=6,W,1.0421,HIT,measured W
+v1.1,L2,apple-clang,p=6,T,,HIT,measured T
+v1.1,L1,apple-clang,p=7,T,1.0232,HIT,measured T
+v1.1,L2,apple-clang,p=7,T,,MISS,measured scalar
+v1.1,L1,apple-clang,p=8,W,1.0006,MISS,measured T
+v1.1,L2,apple-clang,p=8,T,,HIT,measured T
+v1,R1-op,apple-clang,BP1 p=1,1.07,0.8899,MISS,"pred EO, meas DIRECT"
+v1,R1-op,apple-clang,BP1 p=2,0.91,0.844,HIT,"pred DIRECT, meas DIRECT"
+v1,R1-op,apple-clang,BP1 p=3,0.99,0.9805,HIT,"pred TIE, meas TIE"
+v1,R1-op,apple-clang,BP1 p=4,1.09,1.0404,HIT,"pred EO, meas TIE"
+v1,R1-op,apple-clang,BP1 p=5,1.11,1.0629,HIT,"pred EO, meas EO"
+v1,R1-op,apple-clang,BP1 p=6,1.02,1.1804,MISS,"pred TIE, meas EO"
+v1,R1-op,apple-clang,BP1 p=7,1.08,1.3703,HIT,"pred EO, meas EO"
+v1,R1-op,apple-clang,BP1 p=8,1.02,1.2236,MISS,"pred TIE, meas EO"
+v1,R1-op-ref,apple-clang,BP1,4/8,,REF,always even-odd 4/8; always direct 2/8; threshold p>=3 6/8
+v1,R2,apple-clang,BP1,4,4,HIT,
+v1,R1-op,apple-clang,BP3 p=1,1.07,0.8918,MISS,"pred EO, meas DIRECT"
+v1,R1-op,apple-clang,BP3 p=2,0.92,0.8697,HIT,"pred DIRECT, meas DIRECT"
+v1,R1-op,apple-clang,BP3 p=3,0.99,0.9898,HIT,"pred TIE, meas TIE"
+v1,R1-op,apple-clang,BP3 p=4,1.09,1.0294,MISS,"pred EO, meas TIE"
+v1,R1-op,apple-clang,BP3 p=5,1.11,1.0631,HIT,"pred EO, meas EO"
+v1,R1-op,apple-clang,BP3 p=6,1.02,1.1497,MISS,"pred TIE, meas EO"
+v1,R1-op,apple-clang,BP3 p=7,1.08,1.3659,HIT,"pred EO, meas EO"
+v1,R1-op,apple-clang,BP3 p=8,1.03,1.2726,MISS,"pred TIE, meas EO"
+v1,R1-op-ref,apple-clang,BP3,4/8,,REF,always even-odd 4/8; always direct 2/8; threshold p>=3 6/8
+v1,R2,apple-clang,BP3,4,4,HIT,

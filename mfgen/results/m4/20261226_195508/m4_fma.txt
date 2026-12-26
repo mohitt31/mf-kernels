@@ -1,0 +1,12 @@
+clock estimate (dependent add chain): 4.256 GHz
+  chains       FMA/ns   FMA/cycle(est)
+       1        1.412            0.332
+       2        2.761            0.649
+       4        5.311            1.248
+       8        8.348            1.962
+      12       11.733            2.757
+      16       14.119            3.318
+      20       15.392            3.617
+      24       12.383            2.910
+
+FMA latency ~ 3.01 cycles, plateau ~ 2.91 FMA/cycle -> chains needed ~ 9
