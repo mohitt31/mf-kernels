@@ -1,0 +1,25 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx,booktabs,amsmath}
+\graphicspath{{figures/}}
+\title{Supplement: Within-Element Layout and the Port Cost of Lane Permutes}
+\author{(anonymized for review)}
+\date{}
+\begin{document}
+\maketitle
+The main paper places $W$ elements in the SIMD lanes (cross-element). This supplement compares that layout with a within-element layout, in which the contiguous $x$ direction fills the lanes and $n_q$ is padded to a multiple of $W$, and measures what lane permutes cost on the issue ports. All numbers are from the development machine (Golden Cove-class cores, AVX2 and AVX-512) unless stated; held-out measurements are pending.
+
+\section{Lane permutes compete with FMAs on 512-bit ports}
+A within-element contraction along $x$ needs each input coefficient in every lane, either by broadcast from memory (load port) or by an in-register lane broadcast (\texttt{vpermpd}, shuffle port). On Skylake-SP a 512-bit permute occupies the port of the second FMA unit; a 256-bit permute does not. A port microbenchmark on the development machine, whose 512-bit port design matches Skylake-SP, reproduces the model within a few percent (16 FMAs with 8 permutes: 11.79 measured against 12.0 modelled cycles), and in AVX2 mode up to 4 permutes per 8 FMAs cost no FMA slots. Under llvm-mca for Skylake-SP (Clang, $p=6$), forced permutes cost 30.6 against 28.1 cycles with AVX2 and 28.1 against 17.7 cycles with AVX-512, where FMA throughput drops from 1.59 to 1.00 per cycle. On the development machine, AVX-512 broadcast beats permute by about 20--40\% at $p\ge4$; AVX2 is mixed.
+
+Compilers do not preserve the choice: written with intrinsics, a load-then-permute kernel was compiled back into broadcast loads by Clang and into stack round-trips by GCC, with no \texttt{vpermpd} emitted. Permutes must be forced with inline assembly, so a generator that wants this trade-off needs control over instruction selection, not only loop structure.
+
+\begin{figure}[h]\centering\includegraphics[width=0.8\linewidth]{fig_permute.pdf}\caption{Broadcast from memory against in-register permute, within-element contraction.}\end{figure}
+
+\section{Cross-element layout wins up to $p=8$}
+On the full BP1 operator, best configuration per layout, median of 6 runs, the within-element layout reaches 0.31 ($p=1$) to 0.94 ($p=6$) of cross-element speed with AVX-512, then 0.62--0.68 at $p=7$--8; with AVX2 it reaches 0.65--0.99, tying at $p=2$. For $p=9$--15 (2 runs) the layouts are roughly level; within-element wins slightly only at $p=13$--14 with AVX-512 (1.03--1.08) and at $p=9$ and 14 with AVX2.
+
+Within-element speed follows lane padding, not L1 capacity: it peaks where $n_q$ is a multiple of $W$ ($p=6$ for $W=8$, $n_q=8$; $p=14$, $n_q=16$) and drops right after ($p=7$, $n_q=9$ padded to 16). The cross-element scratch leaves L1 at $p=4$ ($W=8$: 63~KiB) and reaches 1.4~MiB at $p=14$, yet cross-element speed barely falls, because the scratch is streamed in order and L2 keeps up on this machine. A layout switch at an L1 working-set limit is therefore not supported; if a switch exists, it is an L2-bandwidth effect.
+
+\begin{figure}[h]\centering\includegraphics[width=0.8\linewidth]{fig_layout.pdf}\caption{Within-element over cross-element speed, full BP1 operator.}\end{figure}
+\end{document}

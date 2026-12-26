@@ -176,7 +176,7 @@ def fig_crossover(res, machine, size, tag):
         ax.set_xticks(range(1, 9))
         ax.margins(x=0.04)
     axes[0][0].set_ylabel("Even-odd / direct speed")
-    fig.legend(loc="outside lower center", ncols=4 if not POSTER else 2, columnspacing=0.8,
+    fig.legend(loc="outside lower center", ncols=2, columnspacing=0.8,
                handlelength=1.6, handletextpad=0.4)
     caption = (f"One 1D pass with contiguous contracted index (x pass, n_out = n_q n_d, n_in = 1, in cache), best tile "
                f"per algorithm, one panel per compiler. Line: median, band: min-max over the compiler's {n_runs} runs "
