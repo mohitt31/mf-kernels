@@ -12,7 +12,7 @@
 #SBATCH --exclusive
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=40
-#SBATCH -t 04:00:00
+#SBATCH -t 05:00:00
 #SBATCH -o logs/%x-%j.out
 set -euo pipefail
 
@@ -40,8 +40,20 @@ DEVICES=(cpu ceed-cpu:/cpu/self/opt/blocked ceed-cpu:/cpu/self/avx/blocked ceed-
 
 # part 1: single core, pinned
 for d in "${DEVICES[@]}"; do
-  MFG_BINDING="core0_taskset" taskset -c 0 "$BIN" --device "$d" --op both --target 2000000 --reps 31 --csv "$OUT/single.csv"
+  MFG_BINDING="core0_taskset" env -u CEED_CONTRACT_USE_EVEN_ODD taskset -c 0 "$BIN" --device "$d" --op both --target 2000000 --reps 31 --csv "$OUT/single.csv"
 done
+
+# part 1b: libCEED with its generic even-odd forced on (CEED_CONTRACT_USE_EVEN_ODD=1), same driver, sizes and reps;
+# rows relabelled eo_mode=even_odd_forced (bp_baseline writes library_default), then appended to single.csv
+for d in ceed-cpu:/cpu/self/opt/blocked ceed-cpu:/cpu/self/avx/blocked ceed-cpu:/cpu/self/xsmm/blocked; do
+  MFG_BINDING="core0_taskset" CEED_CONTRACT_USE_EVEN_ODD=1 taskset -c 0 "$BIN" --device "$d" --op both --target 2000000 --reps 31 --csv "$OUT/forced_raw.csv"
+done
+if [ -s "$OUT/forced_raw.csv" ]; then
+  sed 's/,libceed_blocked8,library_default,/,libceed_blocked8,even_odd_forced,/' "$OUT/forced_raw.csv" | tail -n +2 >> "$OUT/single.csv"
+  rm "$OUT/forced_raw.csv"
+fi
+# error check (same as the dev run): every row's max_rel_err_vs_naive must stay at round-off
+awk -F, 'NR>1 && $27+0 > 1e-10 {bad++} END {if (bad) {print bad " rows with max_rel_err_vs_naive > 1e-10" > "/dev/stderr"; exit 1} else print "single.csv: all rows max_rel_err_vs_naive <= 1e-10"}' "$OUT/single.csv" | tee "$OUT/err_check.txt"
 
 # part 2: node throughput, 1..40 cores (MFEM PA, best libCEED backend, mf-gen backend, and our own bench_op)
 TARGET_PER_RANK="${TARGET_PER_RANK:-200000}"

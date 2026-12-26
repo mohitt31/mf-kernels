@@ -20,6 +20,14 @@ source "${MFG_CONF:-$ROOT/mfgen/slurm/shakti.conf}"
 cd "$ROOT"
 RUN="${MFG_OUTROOT:-mfgen/results/shakti/calibrate_local}"
 mkdir -p "$RUN"
+# frozen-prediction gate: every timing job waits afterok on this job, so a mismatch stops the whole chain.
+# frozen_pred_skylake_v1.sha256 also hashes model_v1.py, which changed after that freeze; its prediction file is
+# checked here and the model line is verified against git by compare_frozen.py in the analysis job.
+( cd mfgen && for h in results/frozen_pred_*.sha256; do
+    if [ "$(basename "$h")" = frozen_pred_skylake_v1.sha256 ]; then grep ' results/frozen_pred_skylake_v1.txt$' "$h" | sha256sum -c --quiet -
+    else sha256sum -c --quiet "$h"; fi || { echo "FROZEN PREDICTION HASH MISMATCH: $h" >&2; exit 1; }
+  done ) | tee "$RUN/frozen_hash_check.txt" || exit 1
+echo "frozen predictions: all hashes OK" | tee -a "$RUN/frozen_hash_check.txt"
 module purge 2>/dev/null || true
 for c in $COMPILERS; do
   case "$c" in

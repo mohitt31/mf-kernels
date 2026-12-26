@@ -67,4 +67,9 @@ fi
 } 2>&1 | tee "$RUN/EXTRA_SUMMARY.txt"
 ( cd "$RUN" && tar czf "../shakti_$(basename "$RUN")_sendback.tgz" --exclude='asm' --exclude='asm_audit' . )
 echo "send back: $(dirname "$RUN")/shakti_$(basename "$RUN")_sendback.tgz"
+# paper_numbers.py reads kernel runs as <results>/fair_<cc>_r<k>.csv; bench jobs write <cc>_<job>/tiled.csv
+for c in gcc icx clang; do
+  k=0; for t in $(ls -d "$RUN"/${c}_*/tiled.csv 2>/dev/null | sort); do k=$((k+1)); cp "$t" "$RUN/fair_${c}_r${k}.csv"; done
+  echo "fair_${c}_r*.csv: $k runs"
+done
 if [ -n "${MFG_MARKER:-}" ]; then touch "$MFG_MARKER"; fi

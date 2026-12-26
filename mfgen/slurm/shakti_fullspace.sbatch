@@ -29,7 +29,7 @@ MFG_CC="${MFG_CC:-gcc}"
 module purge
 case "$MFG_CC" in
   icx)   module load $SHAKTI_ICX_MODULE; CXX=icpx ;;
-  clang) module load ${SHAKTI_CLANG_MODULE:-CHANGE_ME_clang_module}; CXX=clang++ ;;
+  clang) module load $SHAKTI_GCC_MODULE ${SHAKTI_CLANG_MODULE:-CHANGE_ME_clang_module}; CXX=clang++ ;;   # gcc module first: libstdc++ for clang
   *)     module load $SHAKTI_GCC_MODULE; CXX=g++ ;;
 esac
 
