@@ -407,7 +407,11 @@ def build(res, machine):
         B.put(nm, fmt(pct_loss(float(r["regret_geomean_over_tuning_runs"])), 1),
               f"boot_autotune_dev.csv: held-out loss % (tuned on one run, scored on the other five), {r['tuner']}, W={r['W']}, "
               f"{r['kernel_timings_for_8_degrees']} kernel timings")
-    for tag, cn in (("dev_gcc", "Gcc"), ("dev_clang", "Clang")):
+    # Per-compiler autotuning proxy. Development: boot_autotune_dev_{gcc,clang}.csv. Cluster: the analysis job's
+    # boot_select.py --tag shakti_{g,clang} (shell ${bc%%+*} turns g++ into "g"), whose model v2 rankings come from the
+    # node's own calibrate outputs (audit_v2_skylake-avx512.csv + tile_trace_shakti.csv), the inputs freeze_v2.py froze.
+    # The autotune job's autotune_r*.csv (pick_v2_* from compare_selection_dev.csv) is never read here.
+    for tag, cn in (("dev_gcc", "Gcc"), ("dev_clang", "Clang"), ("shakti_g", "Gcc"), ("shakti_clang", "Clang")):
         for r in rows(os.path.join(res, f"boot_autotune_{tag}.csv")):
             if r["tuner"] in TN:
                 B.put("tune" + TN[r["tuner"]] + cn + WN[r["W"]], fmt(pct_loss(float(r["regret_geomean_over_tuning_runs"])), 1),
